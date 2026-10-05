@@ -152,3 +152,13 @@ não usa o login do técnico nem o `X-Api-Token`.
 
 Se a ONU foi trocada na mesma posição, o histórico começa na troca
 (`historico_desde`), para não misturar o sinal do aparelho antigo.
+
+## Versões
+
+Histórico em [CHANGELOG.md](CHANGELOG.md) ([Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/),
+[SemVer](https://semver.org/lang/pt-BR/)). A nota de cada release do GitHub é montada a partir dele:
+
+```bash
+python tools/notas_release.py 1.6.7            # mostra a nota
+python tools/notas_release.py 1.6.7 --aplicar  # grava título e nota na release (gh)
+```
