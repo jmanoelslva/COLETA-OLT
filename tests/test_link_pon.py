@@ -1,4 +1,4 @@
-"""Link da PON inferido na C-DATA (RX do SFP sem luz ou nenhuma ONU online)."""
+"""Link da PON inferido na C-DATA (nenhuma ONU online = sem link)."""
 
 import pytest
 
@@ -20,7 +20,7 @@ def banco(tmp_path):
 
 @pytest.mark.parametrize("porta,rx,esperado", [
     (1, -22.75, "up"),
-    (1, -40.0, "down"),   # SFP sem luz, mesmo com ONU marcada online (lista ainda não atualizou)
+    (1, -40.0, "up"),     # SFP da PON lê -40 com ONUs online (rajadas do GPON): vale a ONU online
     (2, -22.75, "down"),  # nenhuma ONU online
     (3, -40.0, None),     # porta sem ONUs cadastradas: não acusa
     (1, None, "up"),

@@ -154,8 +154,8 @@ def diagnosticar_olt(onus: list[dict], ativos: list[dict], quedas_15min: list[di
                             "A OLT não reconhece o módulo SFP desta porta. Confirmar modelo/compatibilidade.",
                             porta=a["porta"]))
 
-    # Porta sem link: Datacom informa ("show interface gpon"); C-DATA é inferido pelo RX do SFP sem luz
-    # ou por nenhuma ONU online. Se a OLT já acusa LOS na PON, o incidente acima basta.
+    # Porta sem link: Datacom informa ("show interface gpon"); C-DATA é inferido por nenhuma ONU
+    # online (ver coletas.inferir_link). Se a OLT já acusa LOS na PON, o incidente acima basta.
     com_los = {a["porta"] for a in ativos if a["codigo"] == "los_pon"}
     for pt in portas or []:
         if pt.get("admin") != "disabled" and pt.get("link") == "down" and pt["porta"] not in com_los:

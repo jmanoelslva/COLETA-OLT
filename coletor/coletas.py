@@ -134,23 +134,22 @@ def coletar_sistema(s: SessaoCData, olt: OltConfig, banco: Banco, estado: Estado
     return {"portas_sfp": len(sfps), "erros_sfp": erros}
 
 
-# RX do SFP da PON nessa faixa = sem luz chegando (a C-DATA mostra -40 dBm).
-RX_SEM_LUZ_DBM = -35.0
-
-
 def inferir_link(c, olt_id: str, porta: int, sfp: dict) -> str | None:
-    """A CLI da C-DATA não informa o link da PON. Inferimos: porta com ONUs
-    cadastradas está sem link se o RX do SFP indica sem luz ou se nenhuma ONU
-    está online. Porta sem ONUs cadastradas fica indefinida (None)."""
+    """A CLI da C-DATA não informa o link da PON. Inferimos pelas ONUs: porta
+    com ONUs cadastradas está sem link só se nenhuma estiver online. Porta sem
+    ONUs cadastradas fica indefinida (None).
+
+    O RX do SFP da PON não entra na conta: em GPON as ONUs transmitem em
+    rajadas e a leitura do SFP na OLT dá -40 dBm com a porta funcionando
+    (visto com 85 de 89 ONUs online). Fibra cortada aparece pelo alarme de LOS
+    da PON e, na coleta seguinte de ONUs, por nenhuma ONU online."""
     r = c.execute(
         "SELECT COUNT(*) total, SUM(run_state = 'online') online FROM onus WHERE olt_id = ? AND porta = ?",
         (olt_id, porta),
     ).fetchone()
     if not r["total"]:
         return None
-    if sfp.get("rx") is not None and sfp["rx"] <= RX_SEM_LUZ_DBM:
-        return "down"
-    return "down" if not r["online"] else "up"
+    return "up" if r["online"] else "down"
 
 
 def _gravar_sfp(c, olt_id: str, porta: int, agora: str, sfp: dict) -> None:

@@ -7,6 +7,16 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não lançado]
 
+## [1.6.7] - 2026-10-05
+
+### Corrigido
+
+- Porta PON da C-DATA aparecia "Sem link" com as ONUs online (ex.: 85 de 89).
+  O link é inferido, e o RX do SFP da PON em -40 dBm contava como "sem luz";
+  em GPON as ONUs transmitem em rajadas e essa leitura do SFP dá -40 com a
+  porta funcionando. Agora a porta só fica sem link quando nenhuma ONU dela
+  está online; fibra cortada continua aparecendo pelo alarme de LOS da PON.
+
 ## [1.6.6] - 2026-10-03
 
 ### Alterado
@@ -278,7 +288,8 @@ SQLite e interface web para o técnico.
 - Testes dos parsers e das coletas contra saídas reais anonimizadas
   (`tests/fixtures`), simulador e OLT de desenvolvimento (`tools/`).
 
-[Não lançado]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.6.6...HEAD
+[Não lançado]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.6.7...HEAD
+[1.6.7]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.6.6...v1.6.7
 [1.6.6]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.6.5...v1.6.6
 [1.6.5]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.6.4...v1.6.5
 [1.6.4]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.6.3...v1.6.4
