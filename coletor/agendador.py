@@ -137,37 +137,44 @@ class ColetorOlt(threading.Thread):
     def run(self) -> None:
         while not self.parar.is_set():
             try:
-                pedido = self.fila.get_nowait()
+                self._passo()
+            except Exception:  # noqa: BLE001 — erro fora da coleta (ex.: banco) não pode matar a thread
+                log.exception("[%s] erro no laço do coletor; tenta de novo em 10s", self.name)
+                self.parar.wait(10)
+        self.sessao.fechar()
+
+    def _passo(self) -> None:
+        try:
+            pedido = self.fila.get_nowait()
+        except queue.Empty:
+            pedido = None
+        if pedido is not None:
+            self._atender(pedido)
+            return
+
+        tipo, espera = self._proxima_agendada()
+        if tipo is None:
+            try:
+                pedido = self.fila.get(timeout=min(max(espera, 0.5), 30.0))
             except queue.Empty:
-                pedido = None
+                self._manter_viva()
+                return
             if pedido is not None:
                 self._atender(pedido)
-                continue
+            return
 
-            tipo, espera = self._proxima_agendada()
-            if tipo is None:
-                try:
-                    pedido = self.fila.get(timeout=min(max(espera, 0.5), 30.0))
-                except queue.Empty:
-                    self._manter_viva()
-                    continue
-                if pedido is not None:
-                    self._atender(pedido)
-                continue
-
-            if tipo == "urgente":
-                self._rodar_seguro("onu", self.driver.consultar_onu, self._urgentes().pop(0), "agendada")
-            elif tipo == "rx_olt":
+        if tipo == "urgente":
+            self._rodar_seguro("onu", self.driver.consultar_onu, self._urgentes().pop(0), "agendada")
+        elif tipo == "rx_olt":
+            if not self.rx_pendentes:
+                self.rx_pendentes = self.driver.itens_rx(self.olt, self.banco, self.estado)
+                self.ultima["rx_olt"] = time.monotonic()
                 if not self.rx_pendentes:
-                    self.rx_pendentes = self.driver.itens_rx(self.olt, self.banco, self.estado)
-                    self.ultima["rx_olt"] = time.monotonic()
-                    if not self.rx_pendentes:
-                        continue
-                self._rodar_seguro("rx_olt", self.driver.funcao_rx, self.rx_pendentes.pop(0), "agendada")
-            else:
-                self.ultima[tipo] = time.monotonic()
-                self._rodar_seguro(tipo, self.driver.tipos[tipo][2], {}, "agendada")
-        self.sessao.fechar()
+                    return
+            self._rodar_seguro("rx_olt", self.driver.funcao_rx, self.rx_pendentes.pop(0), "agendada")
+        else:
+            self.ultima[tipo] = time.monotonic()
+            self._rodar_seguro(tipo, self.driver.tipos[tipo][2], {}, "agendada")
 
     def _manter_viva(self) -> None:
         if self.sessao.conectada and time.monotonic() - self.sessao.ultimo_uso > OCIOSO_KEEPALIVE_S:

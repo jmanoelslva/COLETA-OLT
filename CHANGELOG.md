@@ -7,6 +7,17 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não lançado]
 
+## [1.6.8] - 2026-10-22
+
+### Corrigido
+
+- Coleta parada em todas as OLTs depois de um erro de banco (ex.: disco cheio
+  no servidor em 18/10). O erro acontecia fora da rotina de coleta, ao ler os
+  parâmetros, e encerrava a thread da OLT sem aviso; "Coletar agora" entrava
+  na fila e nunca era atendido até reiniciar o serviço. Agora o erro vai para
+  o log e a coleta tenta de novo a cada 10 s, voltando sozinha quando o banco
+  se recupera.
+
 ### Alterado
 
 - Notas das releases no GitHub montadas pelo `tools/notas_release.py` a partir
@@ -295,7 +306,8 @@ SQLite e interface web para o técnico.
 - Testes dos parsers e das coletas contra saídas reais anonimizadas
   (`tests/fixtures`), simulador e OLT de desenvolvimento (`tools/`).
 
-[Não lançado]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.6.7...HEAD
+[Não lançado]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.6.8...HEAD
+[1.6.8]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.6.7...v1.6.8
 [1.6.7]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.6.6...v1.6.7
 [1.6.6]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.6.5...v1.6.6
 [1.6.5]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.6.4...v1.6.5
