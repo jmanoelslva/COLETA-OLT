@@ -86,3 +86,23 @@ def test_login_troca_de_senha_e_bloqueio(api):
         c.post("/api/admin/entrar", json={"usuario": "admin", "senha": "chute"})
     r = c.post("/api/admin/entrar", json={"usuario": "admin", "senha": "nova-senha-789"})
     assert r.status_code == 429
+
+
+def test_busca_em_todas_as_olts(api):
+    from fastapi.testclient import TestClient
+
+    m, b = api
+    with b.conexao() as c:
+        for olt in ("a", "b"):
+            c.execute("INSERT INTO olts (id, nome, portas_pon) VALUES (?, ?, '[1]')", (olt, f"OLT-{olt.upper()}"))
+        c.execute("INSERT INTO onus (olt_id, porta, onu_id, sn, descricao, run_state, primeiro_visto, visto_em) "
+                  "VALUES ('a', 1, 3, 'ZTEG0001', 'MARIA-SILVA', 'online', 'x', 'x')")
+        c.execute("INSERT INTO onus (olt_id, porta, onu_id, sn, descricao, run_state, last_down_cause, "
+                  "primeiro_visto, visto_em) VALUES ('b', 1, 7, 'ZTEG0002', 'JOSE-MARIA', 'offline', 'LOSi', 'x', 'x')")
+        c.execute("INSERT INTO sinais_onu (olt_id, porta, onu_id, coletado_em, rx) VALUES ('a', 1, 3, 'x', -21.5)")
+    r = TestClient(m.app).get("/api/busca", params={"q": "maria"}).json()
+    # Quem começa com o termo vem primeiro.
+    assert [(x["olt_nome"], x["descricao"], x["online"], x["rx"]) for x in r] == [
+        ("OLT-A", "MARIA-SILVA", True, -21.5), ("OLT-B", "JOSE-MARIA", False, None)]
+    assert TestClient(m.app).get("/api/busca", params={"q": "zteg0002"}).json()[0]["onu_id"] == 7
+    assert TestClient(m.app).get("/api/busca", params={"q": "x"}).status_code == 422

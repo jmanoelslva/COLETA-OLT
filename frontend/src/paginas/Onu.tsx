@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom'
 import { api } from '../api'
 import { GraficoSinal } from '../componentes/GraficoSinal'
 import { Estado, useDados } from '../componentes/comum'
-import { ROTULO_CLASSE, dbm, duracao, ha, num } from '../formatos'
+import { ROTULO_CLASSE, dataOlt, dbm, duracao, estadoOlt, ha, haDataOlt, num, textoOffline } from '../formatos'
 import { useParametros } from '../parametros'
 import { AbaHistorico } from './abas/AbaHistorico'
 import { Voltar } from '../componentes/Voltar'
@@ -51,9 +51,15 @@ export function Onu() {
           <>
             <section className={`estado-onu grav-${onu.gravidade}`}>
               <div className="estado-linha">
-                <strong className={onu.online ? 'online' : 'offline'}>{onu.online ? 'Online' : 'Offline'}</strong>
+                <strong className={onu.online ? 'online' : 'offline'}>
+                  {onu.online ? 'Online' : textoOffline(onu.last_down_cause)}
+                </strong>
                 <span className="sutil">
-                  {onu.online ? `há ${duracao(onu.online_seg)}` : onu.last_down ? `desde ${onu.last_down}` : ''}
+                  {onu.online
+                    ? (onu.online_seg != null ? `há ${duracao(onu.online_seg)}`
+                      : onu.last_up ? `desde ${dataOlt(onu.last_up)}`
+                      : onu.last_down && haDataOlt(onu.last_down) ? `desde a última queda, há ${haDataOlt(onu.last_down)}` : '')
+                    : onu.last_down ? `desde ${dataOlt(onu.last_down)}` : ''}
                 </span>
                 <button className="botao-sec" onClick={atualizar} disabled={atualizando}>
                   {atualizando ? 'Lendo na OLT…' : 'Ler agora na OLT'}
@@ -65,11 +71,11 @@ export function Onu() {
                 <>
                   <dl className="leituras">
                     <div className={`v-${onu.classe_rx}`}>
-                      <dt>▼ RX ONU</dt><dd>{dbm(onu.rx)}<small> dBm</small></dd>
+                      <dt>Sinal na ONU <small>RX ONU</small></dt><dd>{dbm(onu.rx)}<small> dBm</small></dd>
                       <span>{ROTULO_CLASSE[onu.classe_rx]}</span>
                     </div>
                     <div className={`v-${onu.classe_rx_olt}`}>
-                      <dt>▲ RX OLT</dt><dd>{dbm(onu.rx_olt)}<small> dBm</small></dd>
+                      <dt>Sinal na OLT <small>RX OLT</small></dt><dd>{dbm(onu.rx_olt)}<small> dBm</small></dd>
                       <span>{ROTULO_CLASSE[onu.classe_rx_olt]}</span>
                     </div>
                     <div>
@@ -131,10 +137,10 @@ export function Onu() {
                 {onu.modelo_onu && <div><dt>Modelo da ONU</dt><dd>{onu.modelo_onu}{onu.versao_onu ? `, ${onu.versao_onu}` : ''}</dd></div>}
                 <div><dt>Perfil de linha</dt><dd>{onu.line_profile ?? '—'}</dd></div>
                 <div><dt>Perfil de serviço</dt><dd>{onu.service_profile ?? '—'}</dd></div>
-                <div><dt>Última queda</dt><dd>{onu.last_down ?? '—'}{onu.last_down_cause ? ` (${onu.last_down_cause})` : ''}</dd></div>
-                <div><dt>Último dying gasp</dt><dd>{onu.last_dying_gasp ?? '—'}</dd></div>
-                <div><dt>Subiu em</dt><dd>{onu.last_up ?? '—'}</dd></div>
-                <div><dt>Estado na OLT</dt><dd>{[onu.control_flag, onu.config_state, onu.match_state].filter(Boolean).join(', ')}</dd></div>
+                <div><dt>Última queda</dt><dd>{dataOlt(onu.last_down)}{onu.last_down_cause ? ` (${textoOffline(onu.last_down_cause).replace(/^Offline,? ?/, '') || onu.last_down_cause})` : ''}</dd></div>
+                <div><dt>Última falta de energia</dt><dd>{dataOlt(onu.last_dying_gasp)}</dd></div>
+                <div><dt>Subiu em</dt><dd>{dataOlt(onu.last_up)}</dd></div>
+                <div><dt>Estado na OLT</dt><dd>{[onu.control_flag, onu.config_state, onu.match_state].filter(Boolean).map(v => estadoOlt(v!)).join(', ') || '—'}</dd></div>
               </dl>
             </section>
 

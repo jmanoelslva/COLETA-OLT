@@ -3,7 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useAdmin } from '../admin'
 import { api, type DetalheOlt } from '../api'
 import { Estado, useDados } from '../componentes/comum'
-import { duracao, ha, quando } from '../formatos'
+import { NOME_COLETA, duracao, ha, quando } from '../formatos'
 import { AbaAlarmes } from './abas/AbaAlarmes'
 import { AbaDiagnostico } from './abas/AbaDiagnostico'
 import { AbaEquipamento } from './abas/AbaEquipamento'
@@ -117,11 +117,11 @@ function ColetarAgora({ olt, aoTerminar }: { olt: DetalheOlt; aoTerminar: () => 
   return (
     <div className="coletar">
       <button className="botao-sec" aria-expanded={aberto} onClick={() => setAberto(a => !a)}>
-        Coletar agora
+        Atualizar da OLT agora
       </button>
       {emExecucao.length > 0 && (
         <span className="sutil coletando">
-          Coletando {emExecucao.map(e => e!.tipo).join(' e ')} desde {quando(emExecucao[0]!.inicio)}
+          Agora: {emExecucao.map(e => NOME_COLETA[e!.tipo] ?? e!.tipo).join(' e ')}, desde {quando(emExecucao[0]!.inicio)}
         </span>
       )}
       {aberto && (

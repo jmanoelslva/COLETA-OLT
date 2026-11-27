@@ -53,6 +53,15 @@ export function Sev({ s }: { s: Severidade }) {
   return <span className={`sev sev-${s}`}>{ROTULO_SEV[s]}</span>
 }
 
+/** Seta "abre detalhe" no fim das linhas clicáveis. */
+export function Seta() {
+  return (
+    <svg className="seta" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+
 export function Pilula({ classe, children }: { classe: string; children: ReactNode }) {
   return <span className={`pilula ${classe}`}>{children}</span>
 }

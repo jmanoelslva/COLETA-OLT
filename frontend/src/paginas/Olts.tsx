@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useAdmin } from '../admin'
-import { api, type Incidente, type ResumoOlt } from '../api'
-import { Estado, Sev, useDados } from '../componentes/comum'
-import { duracao, ha, num } from '../formatos'
+import { api, type Incidente, type ResultadoBusca, type ResumoOlt } from '../api'
+import { Estado, Seta, Sev, useDados } from '../componentes/comum'
+import { dbm, duracao, ha, num, textoOffline } from '../formatos'
 
 type Saude = 'ok' | 'atencao' | 'critico' | 'sem_dados' | 'pausada'
 
@@ -37,6 +37,7 @@ export function Olts() {
         <h1>Rede</h1>
         {admin && <Link to="/olts/nova" className="botao-sec">Cadastrar OLT</Link>}
       </header>
+      <BuscaGlobal />
       <Estado erro={erro} carregando={carregando} vazio={!dados} tentar={recarregar}>
         {dados?.length === 0 && (
           <p className="vazio">Nenhuma OLT cadastrada ainda. O admin do coletor cadastra em Cadastrar OLT (entre em Admin, no alto da tela).</p>
@@ -53,6 +54,67 @@ export function Olts() {
         )}
       </Estado>
     </main>
+  )
+}
+
+/** Cliente ou serial em todas as OLTs. O termo fica na URL: voltar da ONU mantém o resultado. */
+function BuscaGlobal() {
+  const [params, setParams] = useSearchParams()
+  const [texto, setTexto] = useState(params.get('busca') ?? '')
+  const [res, setRes] = useState<ResultadoBusca[] | null>(null)
+  const [erro, setErro] = useState<string | null>(null)
+  const termo = texto.trim()
+
+  useEffect(() => {
+    const n = new URLSearchParams(params)
+    if (termo) n.set('busca', termo); else n.delete('busca')
+    if (n.toString() !== params.toString()) setParams(n, { replace: true })
+    if (termo.length < 2) { setRes(null); setErro(null); return }
+    let vivo = true
+    const t = setTimeout(() => {
+      api.buscar(termo)
+        .then(r => { if (vivo) { setRes(r); setErro(null) } })
+        .catch(e => vivo && setErro(e instanceof Error ? e.message : String(e)))
+    }, 250)
+    return () => { vivo = false; clearTimeout(t) }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [termo])
+
+  return (
+    <section className="busca-global" aria-label="Buscar cliente">
+      <div className="busca-campo">
+        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+          <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" strokeWidth="2.2" />
+          <path d="M20 20l-4-4" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" />
+        </svg>
+        <input type="search" value={texto} onChange={e => setTexto(e.target.value)} enterKeyHint="search"
+          placeholder="Buscar cliente ou serial em todas as OLTs" aria-label="Buscar cliente ou serial em todas as OLTs" />
+        {texto && <button className="busca-limpar" onClick={() => setTexto('')} aria-label="Limpar busca">×</button>}
+      </div>
+      {erro && <p className="aviso-erro" role="alert">{erro}</p>}
+      {res && (
+        res.length === 0 ? <p className="vazio">Nenhuma ONU com “{termo}”.</p> : (
+          <ul className="resultados-busca">
+            {res.map(r => (
+              <li key={`${r.olt_id}/${r.porta}/${r.onu_id}`}>
+                <Link to={`/olt/${r.olt_id}/onu/${r.porta}/${r.onu_id}`} className="resultado">
+                  <span className={`ponto ${r.online ? 'ponto-on' : 'ponto-off'}`} aria-hidden="true" />
+                  <span className="resultado-quem">
+                    <strong>{r.descricao ?? r.sn ?? 'Sem descrição'}</strong>
+                    <span className="sutil">{r.olt_nome} · PON {r.porta} · ONU {r.onu_id}{r.descricao && r.sn ? ` · ${r.sn}` : ''}</span>
+                  </span>
+                  <span className={r.online ? 'resultado-estado' : 'resultado-estado off'}>
+                    {r.online ? (r.rx != null ? `${dbm(r.rx)} dBm` : 'Online') : textoOffline(r.last_down_cause)}
+                  </span>
+                  <Seta />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )
+      )}
+      {res && res.length >= 30 && <p className="sutil">Mostrando as 30 primeiras. Digite mais do nome para refinar.</p>}
+    </section>
   )
 }
 

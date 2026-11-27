@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api, type DetalheOlt, type Onu } from '../../api'
-import { Estado, useDados } from '../../componentes/comum'
-import { ROTULO_CLASSE, ROTULO_MOTIVO, dbm, motivoOffline, type MotivoOffline } from '../../formatos'
+import { Estado, Seta, useDados } from '../../componentes/comum'
+import { ROTULO_CLASSE, ROTULO_MOTIVO, dbm, motivoOffline, textoOffline, type MotivoOffline } from '../../formatos'
 
 type Filtro = 'todas' | 'problemas' | 'offline'
 
@@ -76,12 +76,7 @@ export function AbaOnus({ olt }: { olt: DetalheOlt }) {
           <button className="chip" onClick={() => mudar('motivo', null)}>Ver todas as offline</button>
         </p>
       )}
-      <p className="legenda-regua sutil">
-        {buscandoTudo && <span>Resultado da busca em todas as PONs.</span>}
-        <span className="marca-desc">▼</span> RX ONU, sinal que chega na ONU
-        <span className="marca-sub">▲</span> RX OLT, sinal da ONU que chega na OLT
-        <span>Toque numa ONU para ver o gráfico do sinal e todos os detalhes.</span>
-      </p>
+      {buscandoTudo && <p className="legenda-regua sutil">Resultado da busca em todas as PONs desta OLT.</p>}
       <Estado erro={erro} carregando={carregando} vazio={!dados} tentar={recarregar}>
         {lista.length === 0 && (
           <p className="vazio">
@@ -89,6 +84,12 @@ export function AbaOnus({ olt }: { olt: DetalheOlt }) {
               : filtro === 'problemas' ? 'Nenhuma ONU com problema nesta porta.'
               : filtro === 'offline' ? 'Nenhuma ONU offline nesta porta.' : 'Nenhuma ONU nesta porta.'}
           </p>
+        )}
+        {lista.length > 0 && (
+          <div className="onu-cabecalho" aria-hidden="true">
+            <span>ONU</span><span>Cliente</span>
+            <span className="onu-col-sinal"><span title="Sinal que chega na ONU (RX ONU)">Na ONU</span><span title="Sinal da ONU que chega na OLT (RX OLT)">Na OLT</span></span>
+          </div>
         )}
         <ul className="lista-onus">
           {lista.map(o => <LinhaOnu key={`${o.porta}/${o.onu_id}`} o={o} oltId={olt.id} />)}
@@ -108,12 +109,17 @@ function LinhaOnu({ o, oltId }: { o: Onu; oltId: string }) {
         </span>
         {o.online ? (
           <span className="onu-sinal">
-            <span className={`v-${o.classe_rx}`} title={`RX ONU: ${ROTULO_CLASSE[o.classe_rx]}`}>▼ {dbm(o.rx)}</span>
-            <span className={`v-${o.classe_rx_olt}`} title={`RX OLT: ${ROTULO_CLASSE[o.classe_rx_olt]}`}>▲ {dbm(o.rx_olt)}</span>
+            <span className={`sinal v-${o.classe_rx}`} title={`Sinal na ONU (RX ONU): ${ROTULO_CLASSE[o.classe_rx]}`}>
+              <small>ONU</small>{dbm(o.rx)}
+            </span>
+            <span className={`sinal v-${o.classe_rx_olt}`} title={`Sinal na OLT (RX OLT): ${ROTULO_CLASSE[o.classe_rx_olt]}`}>
+              <small>OLT</small>{dbm(o.rx_olt)}
+            </span>
           </span>
         ) : (
-          <span className="onu-off">Offline{o.last_down_cause ? `: ${o.last_down_cause}` : ''}</span>
+          <span className={`onu-off motivo-${motivoOffline(o.last_down_cause)}`}>{textoOffline(o.last_down_cause)}</span>
         )}
+        <Seta />
         {o.alertas.length > 0 && <span className="onu-alerta">{o.alertas[0]}{o.alertas.length > 1 ? ` (+${o.alertas.length - 1})` : ''}</span>}
       </Link>
     </li>

@@ -75,6 +75,11 @@ export interface Incidente {
   porta?: number; onus?: number[]; descricao?: string | null
 }
 
+export interface ResultadoBusca {
+  olt_id: string; olt_nome: string; porta: number; onu_id: number; sn: string | null; descricao: string | null
+  run_state: string | null; last_down_cause: string | null; rx: number | null; online: boolean
+}
+
 export type Parametros = Record<string, number>
 
 export interface Limites {
@@ -160,6 +165,7 @@ export const api = {
     return pedir<{ eventos: Alarme[]; contagem: { codigo: string; acao: string; n: number }[]; limite_atingido: boolean }>(
       `/olts/${id}/alarmes/historico?${p}`)
   },
+  buscar: (q: string) => pedir<ResultadoBusca[]>(`/busca?q=${encodeURIComponent(q)}`),
   onus: (id: string, porta?: number) => pedir<Onu[]>(`/olts/${id}/onus${porta ? `?porta=${porta}` : ''}`),
   onu: (id: string, porta: number, onu: number) => pedir<Onu>(`/olts/${id}/onus/${porta}/${onu}`),
   atualizarOnu: (id: string, porta: number, onu: number) =>

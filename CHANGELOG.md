@@ -7,6 +7,35 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não lançado]
 
+### Adicionado
+
+- Busca de cliente ou serial em todas as OLTs, no alto da tela inicial
+  (`GET /api/busca`): mostra OLT, PON, situação e sinal, e abre a ONU num toque.
+
+### Alterado
+
+- Lista de ONUs: colunas com título ("Na ONU", "Na OLT") no lugar das setas ▼▲,
+  sinal em etiquetas, motivo offline em português ("sem sinal (LOS)", "sem energia")
+  com cor por motivo e seta de "abrir" em cada linha.
+- Diagnóstico separado em "Portas PON e equipamento" (cartões com botão
+  "Ver ONUs da PON") e "ONUs com problema" (lista compacta, a linha inteira abre a ONU).
+- Tela da ONU: "Sinal na ONU" e "Sinal na OLT", datas no formato "26/11 07:20",
+  estado na OLT e motivo da queda em português; online sem uptime mostra desde quando.
+- "Coletar agora" virou "Atualizar da OLT agora" e o andamento aparece em português
+  ("lendo o sinal na OLT" no lugar de "rx_olt").
+
+### Corrigido
+
+- ONU removida da OLT continuava no coletor por até 90 dias: contava como
+  offline nos totais e, na Datacom, era consultada a cada ciclo de RX OLT
+  (216 falhas por dia "syntax error: incomplete path" na OLT-VSJ). Agora,
+  quando a lista da porta não traz mais a ONU, ela sai do banco junto com a
+  série de sinais. Só apaga com lista confirmada (C-DATA: bate com o total do
+  rodapé ou a OLT diz que a porta está vazia; Datacom: porta com ONUs listadas).
+- Lista de ONUs e Diagnóstico levavam ~4 s numa OLT de 600 ONUs: a última
+  leitura de cada ONU passou a ser buscada pelo índice e a média de 7 dias
+  fica em cache por 10 minutos.
+
 ## [1.6.8] - 2026-10-22
 
 ### Corrigido

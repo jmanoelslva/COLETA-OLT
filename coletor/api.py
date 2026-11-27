@@ -452,6 +452,25 @@ def listar_onus(olt_id: str, porta: int | None = None, busca: str | None = None)
     return onus
 
 
+@app.get("/api/busca", dependencies=[rotas])
+def buscar_onus(q: str = Query(..., min_length=2, max_length=64), limite: int = Query(30, ge=1, le=100)) -> list[dict]:
+    """Cliente (descrição) ou serial em todas as OLTs, para a busca da tela inicial."""
+    termo = f"%{q.strip().lower()}%"
+    with banco.conexao() as c:
+        rows = c.execute(
+            """SELECT o.olt_id, l.nome AS olt_nome, o.porta, o.onu_id, o.sn, o.descricao, o.run_state,
+                      o.last_down_cause,
+                      (SELECT s.rx FROM sinais_onu s WHERE s.olt_id = o.olt_id AND s.porta = o.porta
+                         AND s.onu_id = o.onu_id ORDER BY s.coletado_em DESC LIMIT 1) AS rx
+               FROM onus o JOIN olts l ON l.id = o.olt_id
+               WHERE lower(COALESCE(o.descricao, '')) LIKE :t OR lower(COALESCE(o.sn, '')) LIKE :t
+               ORDER BY (lower(COALESCE(o.descricao, '')) LIKE :ini) DESC, o.descricao, l.nome, o.porta, o.onu_id
+               LIMIT :lim""",
+            {"t": termo, "ini": f"{q.strip().lower()}%", "lim": limite},
+        ).fetchall()
+    return [{**dict(r), "online": r["run_state"] == "online"} for r in rows]
+
+
 @app.get("/api/olts/{olt_id}/diagnostico", dependencies=[rotas])
 def diagnostico(olt_id: str) -> list[dict]:
     _olt_ou_404(olt_id)

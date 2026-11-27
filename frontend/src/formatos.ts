@@ -58,6 +58,44 @@ export const ROTULO_MOTIVO: Record<MotivoOffline, string> = {
   sem_registro: 'não subiram desde que a OLT ligou',
 }
 
+/** "Offline, sem sinal (LOS)" — motivo em português no lugar do código da OLT. */
+export function textoOffline(causa: string | null | undefined): string {
+  const m = motivoOffline(causa)
+  if (m === 'sem_registro') return 'Offline'
+  if (m === 'outro') return `Offline, ${causa}`
+  return `Offline, ${ROTULO_MOTIVO[m]}`
+}
+
+/** Data da OLT ("2026-11-26 07:20:28", hora local dela) → "26/11 07:20" ou "hoje 07:20". */
+export function dataOlt(v: string | null | undefined): string {
+  const m = v?.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})/)
+  if (!m) return v || '—'
+  const hoje = new Date()
+  const mesmoDia = Number(m[1]) === hoje.getFullYear() && Number(m[2]) === hoje.getMonth() + 1 && Number(m[3]) === hoje.getDate()
+  return mesmoDia ? `hoje ${m[4]}:${m[5]}` : `${m[3]}/${m[2]} ${m[4]}:${m[5]}`
+}
+
+/** Há quanto tempo, a partir de uma data da OLT (hora local do navegador ≈ da OLT). */
+export function haDataOlt(v: string | null | undefined): string | null {
+  const m = v?.match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2}):?(\d{2})?/)
+  if (!m) return null
+  const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), Number(m[6] ?? 0))
+  const s = (Date.now() - d.getTime()) / 1000
+  return s > 0 ? duracao(s) : null
+}
+
+const ESTADO_OLT: Record<string, string> = {
+  active: 'ativa', deactive: 'desativada', success: 'configurada', failed: 'falha na configuração',
+  match: 'modelo confere', mismatch: 'modelo não confere', initial: 'inicial',
+}
+export const estadoOlt = (v: string) => ESTADO_OLT[v.toLowerCase()] ?? v
+
+/** O que o coletor está fazendo na OLT, em português. */
+export const NOME_COLETA: Record<string, string> = {
+  alarmes: 'lendo alarmes', sistema: 'lendo o equipamento', onus: 'lendo as ONUs',
+  rx_olt: 'lendo o sinal na OLT', onu: 'lendo uma ONU',
+}
+
 /** Mesma regra de coletor/analise.py::motivo_offline. */
 export function motivoOffline(causa: string | null | undefined): MotivoOffline {
   const c = (causa ?? '').trim().toLowerCase().replace(/ /g, '-')
