@@ -74,6 +74,41 @@ for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) {
 }
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault() }, { passive: false })
 
+// Puxar para atualizar próprio. O do navegador arrasta a página inteira (e a
+// barra de abas fixa junto); com overscroll-behavior: none no CSS ele não
+// acontece, e aqui só um indicador desce no topo — o resto da tela fica parado.
+const LIMIAR_PX = 80
+const indicador = document.createElement('div')
+indicador.className = 'puxar'
+indicador.setAttribute('aria-hidden', 'true')
+document.body.appendChild(indicador)
+let inicioY: number | null = null
+let puxado = 0
+document.addEventListener('touchstart', e => {
+  inicioY = window.scrollY <= 0 && e.touches.length === 1 ? e.touches[0].clientY : null
+  puxado = 0
+}, { passive: true })
+document.addEventListener('touchmove', e => {
+  if (inicioY === null) return
+  puxado = Math.max(0, e.touches[0].clientY - inicioY)
+  if (window.scrollY > 0) { inicioY = null; puxado = 0 }
+  const p = Math.min(puxado / LIMIAR_PX, 1)
+  indicador.style.transform = `translate(-50%, ${Math.min(puxado, LIMIAR_PX) * 0.7}px) rotate(${p * 270}deg)`
+  indicador.style.opacity = String(p)
+  indicador.classList.toggle('pronto', p >= 1)
+}, { passive: true })
+document.addEventListener('touchend', () => {
+  if (inicioY !== null && puxado >= LIMIAR_PX) {
+    indicador.classList.add('girando')
+    window.location.reload()
+    return
+  }
+  inicioY = null
+  indicador.style.opacity = '0'
+  indicador.style.transform = ''
+  indicador.classList.remove('pronto')
+}, { passive: true })
+
 createRoot(document.getElementById('raiz')!).render(
   <StrictMode>
     <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '') || '/'}>

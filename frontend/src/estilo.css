@@ -915,3 +915,17 @@ input, textarea, select, [contenteditable='true'] { -webkit-user-select: text; u
 .copiar:hover { color: var(--tinta); background: var(--linha); }
 .copiar:active { transform: scale(0.92); }
 .copiar.copiado { color: var(--bom); background: color-mix(in srgb, var(--bom) 14%, transparent); }
+
+/* ---------- puxar para atualizar (próprio; o do navegador mexia a barra de abas) ---------- */
+
+html, body { overscroll-behavior-y: none; }
+.puxar {
+  position: fixed; z-index: 40; left: 50%; top: calc(var(--altura-barra) + env(safe-area-inset-top) + 6px);
+  width: 36px; height: 36px; border-radius: 50%; opacity: 0; pointer-events: none;
+  transform: translate(-50%, 0);
+  background: var(--painel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235a6774' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7'/%3E%3C/svg%3E") center / 20px no-repeat;
+  box-shadow: 0 2px 10px rgb(16 24 40 / 0.18);
+}
+.puxar.pronto { background-color: color-mix(in srgb, var(--fibra) 45%, var(--painel)); }
+.puxar.girando { animation: girar 0.7s linear infinite; opacity: 1; }
+@keyframes girar { from { transform: translate(-50%, 56px) rotate(0); } to { transform: translate(-50%, 56px) rotate(360deg); } }
