@@ -929,3 +929,5 @@ html, body { overscroll-behavior-y: none; }
 .puxar.pronto { background-color: color-mix(in srgb, var(--fibra) 45%, var(--painel)); }
 .puxar.girando { animation: girar 0.7s linear infinite; opacity: 1; }
 @keyframes girar { from { transform: translate(-50%, 56px) rotate(0); } to { transform: translate(-50%, 56px) rotate(360deg); } }
+/* Link e imagem não "descolam" ao segurar e arrastar (como no app técnico). */
+a, img { -webkit-user-drag: none; }

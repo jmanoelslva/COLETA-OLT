@@ -84,19 +84,29 @@ indicador.setAttribute('aria-hidden', 'true')
 document.body.appendChild(indicador)
 let inicioY: number | null = null
 let puxado = 0
+// Como no app técnico: toque dentro de lista com rolagem própria é rolagem dela.
+const dentroDeRolagemPropria = (alvo: EventTarget | null) => {
+  for (let no = alvo instanceof Element ? alvo : null; no && no !== document.body; no = no.parentElement) {
+    const oy = getComputedStyle(no).overflowY
+    if (no.scrollHeight > no.clientHeight && (oy === 'auto' || oy === 'scroll')) return true
+  }
+  return false
+}
 document.addEventListener('touchstart', e => {
-  inicioY = window.scrollY <= 0 && e.touches.length === 1 ? e.touches[0].clientY : null
+  inicioY = window.scrollY <= 0 && e.touches.length === 1 && !dentroDeRolagemPropria(e.target) ? e.touches[0].clientY : null
   puxado = 0
 }, { passive: true })
 document.addEventListener('touchmove', e => {
   if (inicioY === null) return
   puxado = Math.max(0, e.touches[0].clientY - inicioY)
-  if (window.scrollY > 0) { inicioY = null; puxado = 0 }
+  if (window.scrollY > 0 || puxado <= 0) { inicioY = null; puxado = 0 }
+  // Cancela o gesto nativo enquanto puxa (iPhone sem overscroll-behavior arrastaria a página).
+  else e.preventDefault()
   const p = Math.min(puxado / LIMIAR_PX, 1)
   indicador.style.transform = `translate(-50%, ${Math.min(puxado, LIMIAR_PX) * 0.7}px) rotate(${p * 270}deg)`
   indicador.style.opacity = String(p)
   indicador.classList.toggle('pronto', p >= 1)
-}, { passive: true })
+}, { passive: false })
 document.addEventListener('touchend', () => {
   if (inicioY !== null && puxado >= LIMIAR_PX) {
     indicador.classList.add('girando')
