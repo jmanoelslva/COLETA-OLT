@@ -193,7 +193,9 @@ PARAMETROS_PADRAO: dict[str, Any] = {
     "intervalo_sistema_s": 300,
     "intervalo_onus_s": 900,
     "intervalo_rx_olt_s": 900,
-    "retencao_dias": 90,
+    "retencao_dias": 30,
+    # Sinais com mais de N dias viram uma média por hora (ver Banco.compactar_sinais).
+    "compactar_apos_dias": 7,
     # Faixas de sinal (dBm). Acima de "saturado" = forte demais.
     "rx_onu_saturado": -8.0,
     "rx_onu_atencao": -21.0,
@@ -310,3 +312,36 @@ class Banco:
             cur = c.execute("DELETE FROM onus WHERE visto_em < ?", (limite,))
             apagados["onus"] = cur.rowcount
         return apagados
+
+    def compactar_sinais(self, apos_dias: int, retencao_dias: int) -> dict[str, int]:
+        """Leituras de sinal com mais de `apos_dias` viram uma média por hora
+        (gráficos de 30 dias não precisam de um ponto a cada 15 min). Um dia por
+        transação, para não segurar o banco; idempotente (só mexe em hora com 2+ leituras)."""
+        fim = (agora_utc() - timedelta(days=apos_dias)).replace(minute=0, second=0)
+        dia = (agora_utc() - timedelta(days=retencao_dias)).replace(hour=0, minute=0, second=0)
+        removidas = {"sinais_onu": 0, "sinais_olt": 0}
+        colunas = {"sinais_onu": ("rx", "tx", "tensao", "bias", "temp"), "sinais_olt": ("rx_olt",)}
+        while dia < fim:
+            a, b = iso(dia), iso(min(dia + timedelta(days=1), fim))
+            with self.conexao() as c:
+                for tabela, cols in colunas.items():
+                    medias = ", ".join(f"ROUND(AVG({x}), 2) {x}" for x in cols)
+                    c.execute("DROP TABLE IF EXISTS temp.horas")
+                    c.execute(
+                        f"""CREATE TEMP TABLE horas AS
+                            SELECT olt_id, porta, onu_id, substr(coletado_em, 1, 13) || ':00:00Z' hora, {medias}
+                            FROM {tabela} WHERE coletado_em >= ? AND coletado_em < ?
+                            GROUP BY olt_id, porta, onu_id, substr(coletado_em, 1, 13) HAVING COUNT(*) > 1""",
+                        (a, b))
+                    cur = c.execute(
+                        f"""DELETE FROM {tabela} WHERE coletado_em >= ? AND coletado_em < ?
+                              AND (olt_id, porta, onu_id, substr(coletado_em, 1, 13)) IN
+                                  (SELECT olt_id, porta, onu_id, substr(hora, 1, 13) FROM temp.horas)""",
+                        (a, b))
+                    n = c.execute("SELECT COUNT(*) FROM temp.horas").fetchone()[0]
+                    c.execute(f"INSERT INTO {tabela} (olt_id, porta, onu_id, coletado_em, {', '.join(cols)}) "
+                              f"SELECT olt_id, porta, onu_id, hora, {', '.join(cols)} FROM temp.horas")
+                    removidas[tabela] += cur.rowcount - n
+                    c.execute("DROP TABLE temp.horas")
+            dia += timedelta(days=1)
+        return removidas

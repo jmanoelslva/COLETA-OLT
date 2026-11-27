@@ -337,6 +337,10 @@ class Agendador:
                 apagados = self.banco.limpar_antigos(dias)
                 if any(apagados.values()):
                     log.info("limpeza (%s dias): %s", dias, apagados)
+                apos = int(self.banco.parametros()["compactar_apos_dias"])
+                compactadas = self.banco.compactar_sinais(apos, dias)
+                if any(compactadas.values()):
+                    log.info("sinais com mais de %s dias compactados em médias por hora: %s", apos, compactadas)
             except Exception:  # noqa: BLE001
                 log.exception("limpeza falhou")
             self._parar.wait(6 * 3600)

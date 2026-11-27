@@ -26,6 +26,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - "Coletar agora" virou "Atualizar da OLT agora" e o andamento aparece em português
   ("lendo o sinal na OLT" no lugar de "rx_olt").
 
+- Histórico guardado por 30 dias (era 90). Sinais com mais de 7 dias viram uma
+  média por hora (novo parâmetro "Sinal completo por", em Configurações); a
+  compactação roda junto com a limpeza, a cada 6 h. Botões de período maiores
+  que o histórico guardado não aparecem mais.
+
 ### Corrigido
 
 - ONU removida da OLT continuava no coletor por até 90 dias: contava como

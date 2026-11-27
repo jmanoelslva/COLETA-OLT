@@ -180,3 +180,27 @@ def test_diagnostico_queda_em_massa_por_energia():
     quedas = [{"porta": 3, "onu_id": i, "codigo": "dgi"} for i in range(1, 5)]
     inc = analise.diagnosticar_olt(onus, [], quedas, None, PAR)
     assert inc[0]["categoria"] == "queda_energia"
+
+
+def test_compactar_sinais_em_media_por_hora(tmp_path):
+    from datetime import timedelta
+
+    from coletor import db
+
+    b = db.Banco(tmp_path / "t.sqlite3")
+    velho = (db.agora_utc() - timedelta(days=10)).replace(minute=0, second=0)
+    novo = (db.agora_utc() - timedelta(days=1)).replace(minute=0, second=0)
+    with b.conexao() as c:
+        for base in (velho, novo):
+            for m, rx in ((0, -20.0), (15, -21.0), (30, -22.0), (45, -23.0)):
+                c.execute("INSERT INTO sinais_onu (olt_id, porta, onu_id, coletado_em, rx) VALUES ('o', 1, 1, ?, ?)",
+                          (db.iso(base + timedelta(minutes=m)), rx))
+            c.execute("INSERT INTO sinais_olt (olt_id, porta, onu_id, coletado_em, rx_olt) VALUES ('o', 1, 1, ?, -25)",
+                      (db.iso(base + timedelta(minutes=5)),))
+    assert b.compactar_sinais(7, 30) == {"sinais_onu": 3, "sinais_olt": 0}
+    assert b.compactar_sinais(7, 30) == {"sinais_onu": 0, "sinais_olt": 0}  # idempotente
+    with b.conexao() as c:
+        antigas = c.execute("SELECT coletado_em, rx FROM sinais_onu WHERE coletado_em < ?", (db.iso(novo),)).fetchall()
+        recentes = c.execute("SELECT COUNT(*) FROM sinais_onu WHERE coletado_em >= ?", (db.iso(novo),)).fetchone()[0]
+    assert [(r[0], r[1]) for r in antigas] == [(db.iso(velho), -21.5)]
+    assert recentes == 4  # últimos 7 dias ficam completos

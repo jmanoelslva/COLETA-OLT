@@ -43,6 +43,7 @@ const GRUPOS: { titulo: string; texto: string; campos: Campo[] }[] = [
       { chave: 'oscilacao_eventos_1h', nome: 'Alarmes por hora para marcar "oscilando"', unidade: 'alarmes' },
       { chave: 'temp_onu_atencao', nome: 'ONU quente acima de', unidade: '°C' },
       { chave: 'retencao_dias', nome: 'Guardar histórico por', unidade: 'dias', ajuda: 'O que for mais antigo é apagado automaticamente.' },
+      { chave: 'compactar_apos_dias', nome: 'Sinal completo (a cada coleta) por', unidade: 'dias', ajuda: 'Depois disso, o sinal de cada ONU fica guardado como uma média por hora, até o fim do histórico.' },
     ],
   },
 ]

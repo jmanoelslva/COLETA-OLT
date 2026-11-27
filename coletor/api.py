@@ -794,6 +794,8 @@ def salvar_parametros(novos: dict[str, Any], request: Request) -> dict:
             erros[k] = "mínimo de 60 s"
         if k == "retencao_dias" and not 1 <= limpos[k] <= 3650:
             erros[k] = "entre 1 e 3650 dias"
+        if k == "compactar_apos_dias" and not 1 <= limpos[k] <= 3650:
+            erros[k] = "entre 1 e 3650 dias"
     if erros:
         raise HTTPException(422, erros)
     valores = banco.salvar_parametros(limpos)

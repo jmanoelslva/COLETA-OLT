@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { api, type DetalheOlt } from '../../api'
 import { Estado, Sev, useDados } from '../../componentes/comum'
 import { DataAlarme, Local } from './AbaAlarmes'
+import { useParametros } from '../../parametros'
 
 const PERIODOS = [
   { h: 1, nome: '1 h' }, { h: 6, nome: '6 h' }, { h: 24, nome: '24 h' },
@@ -20,6 +21,7 @@ const TIPOS = [
 
 export function AbaHistorico({ olt, porta, onuId }: { olt: DetalheOlt | { id: string; portas_pon: number[] }; porta?: number; onuId?: number }) {
   const [horas, setHoras] = useState(24)
+  const { valores } = useParametros()
   const [fPorta, setFPorta] = useState<number | ''>(porta ?? '')
   const [codigo, setCodigo] = useState('')
   const fixo = onuId != null
@@ -34,7 +36,7 @@ export function AbaHistorico({ olt, porta, onuId }: { olt: DetalheOlt | { id: st
     <>
       <div className="filtros">
         <div role="group" aria-label="Período" className="segmentado">
-          {PERIODOS.map(p => (
+          {PERIODOS.filter(p => p.h <= 24 * (valores?.retencao_dias ?? 90)).map(p => (
             <button key={p.h} className="chip" aria-pressed={horas === p.h} onClick={() => setHoras(p.h)}>{p.nome}</button>
           ))}
         </div>

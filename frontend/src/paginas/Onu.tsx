@@ -14,7 +14,8 @@ export function Onu() {
   const { id = '', porta: p = '', onu: n = '' } = useParams()
   const porta = Number(p)
   const onuId = Number(n)
-  const { limites } = useParametros()
+  const { limites, valores } = useParametros()
+  const periodos = PERIODOS.filter(x => x.h <= 24 * (valores?.retencao_dias ?? 90))
   const [horas, setHoras] = useState(72)
   const [atualizando, setAtualizando] = useState(false)
   const [erroAtualizar, setErroAtualizar] = useState<string | null>(null)
@@ -107,7 +108,7 @@ export function Onu() {
               <div className="titulo-secao">
                 <h2>Sinal no tempo</h2>
                 <div className="segmentado" role="group" aria-label="Período">
-                  {PERIODOS.map(x => (
+                  {periodos.map(x => (
                     <button key={x.h} className="chip" aria-pressed={horas === x.h} onClick={() => setHoras(x.h)}>{x.nome}</button>
                   ))}
                 </div>
