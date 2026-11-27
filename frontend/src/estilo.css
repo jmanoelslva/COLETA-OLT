@@ -1044,14 +1044,10 @@ html.folha-aberta { overflow: hidden; }
   border-radius: var(--raio-card); box-shadow: var(--sombra); overflow: hidden;
 }
 .alarme {
-  position: relative; display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 0.9rem 0.75rem 1.1rem;
+  display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 0.9rem;
   border-bottom: 1px solid var(--linha);
 }
 .alarme:last-child { border-bottom: 0; }
-.alarme::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--linha-forte); }
-.alarme.borda-critico::before { background: var(--critico); }
-.alarme.borda-maior::before { background: var(--atencao); }
-.alarme.borda-menor::before { background: var(--info); }
 .alarme-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 0.1rem; }
 .alarme-texto .sutil { font-size: 0.85rem; }
 .alarme-texto a { font-weight: 600; }
