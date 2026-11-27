@@ -77,7 +77,7 @@ export interface Incidente {
 
 export interface ResultadoBusca {
   olt_id: string; olt_nome: string; porta: number; onu_id: number; sn: string | null; descricao: string | null
-  run_state: string | null; last_down_cause: string | null; rx: number | null; online: boolean
+  run_state: string | null; last_down_cause: string | null; rx: number | null; online: boolean; classe_rx: ClasseRx
 }
 
 export type Parametros = Record<string, number>

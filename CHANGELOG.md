@@ -10,7 +10,8 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 ### Adicionado
 
 - Busca de cliente ou serial em todas as OLTs, no alto da tela inicial
-  (`GET /api/busca`): mostra OLT, PON, situação e sinal, e abre a ONU num toque.
+  (`GET /api/busca`): mostra OLT, PON, situação e sinal (na cor da faixa), e abre a ONU num toque.
+- Abas da OLT ficam fixas no alto ao rolar a página.
 
 ### Alterado
 

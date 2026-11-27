@@ -468,7 +468,10 @@ def buscar_onus(q: str = Query(..., min_length=2, max_length=64), limite: int = 
                LIMIT :lim""",
             {"t": termo, "ini": f"{q.strip().lower()}%", "lim": limite},
         ).fetchall()
-    return [{**dict(r), "online": r["run_state"] == "online"} for r in rows]
+    par = banco.parametros()
+    return [{**dict(r), "online": r["run_state"] == "online",
+             "classe_rx": analise.classe_rx(r["rx"], par["rx_onu_saturado"], par["rx_onu_atencao"], par["rx_onu_critico"])}
+            for r in rows]
 
 
 @app.get("/api/olts/{olt_id}/diagnostico", dependencies=[rotas])

@@ -3,7 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { useAdmin } from '../admin'
 import { api, type Incidente, type ResultadoBusca, type ResumoOlt } from '../api'
 import { Estado, Seta, Sev, useDados } from '../componentes/comum'
-import { dbm, duracao, ha, num, textoOffline } from '../formatos'
+import { ROTULO_CLASSE, dbm, duracao, ha, motivoOffline, num, textoOffline } from '../formatos'
 
 type Saude = 'ok' | 'atencao' | 'critico' | 'sem_dados' | 'pausada'
 
@@ -103,7 +103,8 @@ function BuscaGlobal() {
                     <strong>{r.descricao ?? r.sn ?? 'Sem descrição'}</strong>
                     <span className="sutil">{r.olt_nome} · PON {r.porta} · ONU {r.onu_id}{r.descricao && r.sn ? ` · ${r.sn}` : ''}</span>
                   </span>
-                  <span className={r.online ? 'resultado-estado' : 'resultado-estado off'}>
+                  <span className={r.online ? `resultado-estado v-${r.classe_rx}` : `resultado-estado off motivo-${motivoOffline(r.last_down_cause)}`}
+                    title={r.online && r.rx != null ? `Sinal na ONU: ${ROTULO_CLASSE[r.classe_rx]}` : undefined}>
                     {r.online ? (r.rx != null ? `${dbm(r.rx)} dBm` : 'Online') : textoOffline(r.last_down_cause)}
                   </span>
                   <Seta />

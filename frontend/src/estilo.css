@@ -190,6 +190,8 @@ input[type='search'] { flex: 1 1 260px; }
 .abas {
   display: flex; gap: 0.25rem; overflow-x: auto; border-bottom: 1px solid var(--linha-forte);
   margin: 0 -16px 1.25rem; padding: 0 16px; scrollbar-width: none;
+  /* Fica no alto ao rolar listas longas: trocar de aba sem voltar ao topo. */
+  position: sticky; top: 0; z-index: 5; background: var(--fundo);
 }
 .aba {
   background: none; border: 0; border-bottom: 3px solid transparent; color: var(--sutil);
@@ -332,7 +334,10 @@ input[type='search'] { flex: 1 1 260px; }
 .resultado-quem strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .resultado-quem .sutil { font-size: 0.82rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .resultado-estado { font: 600 0.95rem var(--fonte-cond); white-space: nowrap; }
-.resultado-estado.off { color: var(--critico); }
+.resultado-estado.off { color: var(--sutil); }
+.resultado-estado.off.motivo-sinal { color: var(--critico); }
+.resultado-estado.off.motivo-energia { color: var(--info); }
+.resultado-estado.off.motivo-ranging, .resultado-estado.off.motivo-gerencia { color: var(--atencao); }
 .ponto { width: 10px; height: 10px; border-radius: 50%; }
 .ponto-on { background: var(--bom); }
 .ponto-off { background: var(--critico); }
