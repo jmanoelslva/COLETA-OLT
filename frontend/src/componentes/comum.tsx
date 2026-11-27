@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import type { Severidade } from '../api'
 import { ROTULO_SEV } from '../formatos'
 import { Icone } from './Icone'
@@ -69,6 +69,37 @@ export function Esqueleto({ linhas = 5 }: { linhas?: number }) {
 
 export function Sev({ s }: { s: Severidade }) {
   return <span className={`sev sev-${s}`}>{ROTULO_SEV[s]}</span>
+}
+
+/** Copia um texto (ex.: serial da ONU). Dentro de uma linha clicável não abre o link. */
+export function BotaoCopiar({ texto, rotulo = 'Copiar' }: { texto: string; rotulo?: string }) {
+  const [copiado, setCopiado] = useState(false)
+  const copiar = async (e: MouseEvent) => {
+    e.preventDefault()
+    e.stopPropagation()
+    try {
+      await navigator.clipboard.writeText(texto)
+    } catch {
+      // Sem a API (HTTP ou navegador antigo): cópia pelo campo escondido.
+      const t = document.createElement('textarea')
+      t.value = texto
+      t.style.position = 'fixed'
+      t.style.opacity = '0'
+      document.body.appendChild(t)
+      t.select()
+      document.execCommand('copy')
+      t.remove()
+    }
+    setCopiado(true)
+    setTimeout(() => setCopiado(false), 1500)
+  }
+  return (
+    <button type="button" className={copiado ? 'copiar copiado' : 'copiar'} onClick={copiar}
+      aria-label={copiado ? 'Copiado' : `${rotulo} ${texto}`} title={copiado ? 'Copiado' : rotulo}>
+      <Icone nome={copiado ? 'vazio' : 'copiar'} tamanho={16} />
+      {copiado && <span>Copiado</span>}
+    </button>
+  )
 }
 
 /** Seta "abre detalhe" no fim das linhas clicáveis. */

@@ -8,6 +8,7 @@ const CAMINHOS = {
   erro: 'M12 8v5M12 16.5h.01M10.3 3.9 2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z',
   vazio: 'M5 12.5l4 4 10-10',
   atualizar: 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7',
+  copiar: 'M9 9h11v11H9zM5 15H4V4h11v1',
 } as const
 
 export type NomeIcone = keyof typeof CAMINHOS

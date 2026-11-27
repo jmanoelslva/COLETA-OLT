@@ -67,6 +67,13 @@ function App() {
   )
 }
 
+// Sem zoom, como no app técnico. O Safari do iPhone ignora user-scalable=no:
+// a pinça é bloqueada aqui; o toque duplo, pelo touch-action do CSS.
+for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) {
+  document.addEventListener(ev, e => e.preventDefault(), { passive: false })
+}
+document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault() }, { passive: false })
+
 createRoot(document.getElementById('raiz')!).render(
   <StrictMode>
     <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '') || '/'}>

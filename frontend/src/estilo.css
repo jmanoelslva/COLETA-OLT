@@ -567,24 +567,28 @@ input[aria-invalid='true'] { border-color: var(--critico); }
 /* ---------- tela inicial ---------- */
 
 .inicio h2 { font-size: 1.2rem; }
-.resumo-rede {
-  display: grid; gap: 1rem 2rem; grid-template-columns: 1fr; align-items: end;
-  background: var(--painel); border: 1px solid var(--linha); border-radius: var(--raio);
-  padding: 1rem 1.1rem; margin-bottom: 1.5rem;
+.kpis {
+  display: grid; gap: 0.6rem; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 1.75rem;
 }
-@media (min-width: 760px) { .resumo-rede { grid-template-columns: minmax(260px, 1.3fr) 2fr; } }
-.rr-principal { display: grid; gap: 0.15rem; }
-.rr-rotulo { font-size: 0.85rem; color: var(--sutil); }
-.rr-valor { font: 600 2.6rem/1 var(--fonte-cond); letter-spacing: -0.01em; }
-.rr-valor small { font-size: 1.2rem; color: var(--sutil); font-weight: 500; }
-.rr-barra { display: block; height: 6px; background: var(--z-critico); border-radius: 3px; overflow: hidden; margin: 0.45rem 0 0.2rem; }
-.rr-barra i { display: block; height: 100%; background: var(--bom); }
-.rr-nota { font-size: 0.85rem; color: var(--sutil); }
-.rr-numeros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem 1rem; margin: 0; }
-.rr-numeros dt { font-size: 0.82rem; color: var(--sutil); }
-.rr-numeros dd { margin: 0; font: 600 1.9rem/1.1 var(--fonte-cond); }
-.rr-numeros .ruim dd { color: var(--critico); }
-.rr-numeros .atento dd { color: var(--atencao); }
+.kpi {
+  display: grid; align-content: start; gap: 0.1rem; padding: 0.85rem 1rem;
+  background: var(--painel); border: 1px solid var(--linha); border-radius: var(--raio-card); box-shadow: var(--sombra);
+}
+.kpi-principal { grid-column: 1 / -1; }
+.kpi-rotulo { font-size: 0.82rem; font-weight: 600; color: var(--sutil); }
+.kpi-valor { font: 600 2rem/1.05 var(--fonte-cond); letter-spacing: -0.01em; }
+.kpi-principal .kpi-valor { font-size: 2.5rem; }
+.kpi-valor small { font-size: 0.5em; color: var(--sutil); font-weight: 500; }
+.kpi-nota { font-size: 0.8rem; color: var(--sutil); }
+.kpi.atento .kpi-valor { color: var(--atencao); }
+.kpi.ruim .kpi-valor { color: var(--critico); }
+@media (min-width: 760px) {
+  .kpis { grid-template-columns: 1.6fr repeat(3, minmax(0, 1fr)); }
+  .kpi-principal { grid-column: auto; }
+}
+.rr-barra { display: block; height: 6px; background: var(--z-critico); border-radius: 3px; overflow: hidden; margin: 0.4rem 0 0.25rem; }
+.rr-barra i { display: block; height: 100%; background: var(--bom); border-radius: 3px; }
+.topo-nota { font-size: 0.88rem; }
 
 .atencao { margin-bottom: 1.75rem; }
 .atencao h2 { margin: 0 0 0.6rem; }
@@ -611,26 +615,44 @@ input[aria-invalid='true'] { border-color: var(--critico); }
 .cartao-olt.saude-critico { --cor-saude: var(--critico); }
 .cartao-olt.saude-sem_dados { --cor-saude: var(--linha-forte); }
 .cartao-olt.saude-pausada { --cor-saude: var(--linha); }
-.co-cabeca { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.5rem 1rem; }
+.co-cabeca { display: flex; align-items: center; gap: 0.5rem 0.75rem; text-decoration: none; margin: -0.2rem 0; }
+.co-cabeca .co-nome { flex: 1; min-width: 0; }
+.co-cabeca:hover .seta { color: var(--tinta); transform: translateX(2px); }
+.co-cabeca:hover .co-nome strong { text-decoration: underline; text-underline-offset: 3px; }
 .co-nome { display: flex; flex-direction: column; text-decoration: none; }
 .co-nome strong { font: 600 1.45rem/1.15 var(--fonte-cond); }
 .co-nome:hover strong { text-decoration: underline; text-underline-offset: 3px; }
 .co-nome .sutil { font-size: 0.88rem; }
 .co-saude {
-  font: 600 0.85rem var(--fonte-cond); padding: 0.2rem 0.6rem; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: 0.35rem;
+  font: 600 0.82rem var(--fonte-cond); padding: 0.2rem 0.65rem; border-radius: 999px;
   color: var(--cor-saude, var(--bom)); border: 1px solid currentColor; white-space: nowrap;
 }
 .co-saude.saude-ok { color: var(--bom); }
 .co-saude.saude-atencao { color: var(--atencao); }
 .co-saude.saude-critico { color: #fff; background: var(--critico); border-color: var(--critico); }
 .co-saude.saude-sem_dados, .co-saude.saude-pausada { color: var(--sutil); }
-.co-numeros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem 1rem; margin: 0; }
-@media (min-width: 760px) { .co-numeros { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-.co-numeros dt { font-size: 0.8rem; color: var(--sutil); }
-.co-numeros dd { margin: 0; font: 600 1.35rem/1.15 var(--fonte-cond); }
-.co-numeros dd small { font: 400 0.82rem var(--fonte); color: var(--sutil); }
-.co-numeros .ruim dd { color: var(--critico); }
-.co-numeros .atento dd { color: var(--atencao); }
+.co-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+.co-stat {
+  display: grid; align-content: start; gap: 0.05rem; padding: 0.55rem 0.7rem; min-width: 0;
+  border-radius: var(--raio-ctl); background: var(--fundo); text-decoration: none;
+  transition: transform var(--anima), background-color var(--anima);
+}
+a.co-stat:hover { background: color-mix(in srgb, var(--fundo) 70%, var(--linha)); }
+a.co-stat:active { transform: var(--toque); }
+.co-stat-rotulo { font-size: 0.78rem; font-weight: 600; color: var(--sutil); }
+.co-stat b { font: 600 1.45rem/1.1 var(--fonte-cond); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.co-stat b small { font: 500 0.8rem var(--fonte); color: var(--sutil); }
+.co-stat.atento b { color: var(--atencao); }
+.co-stat.ruim b { color: var(--critico); }
+.mini-barra { display: block; height: 4px; border-radius: 2px; background: var(--z-critico); overflow: hidden; margin-top: 0.3rem; }
+.mini-barra i { display: block; height: 100%; background: var(--bom); }
+.co-meta { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.35rem; }
+.co-meta li {
+  font-size: 0.8rem; font-weight: 600; color: var(--sutil); padding: 0.15rem 0.6rem;
+  border: 1px solid var(--linha); border-radius: 999px;
+}
+.co-meta li.atento { color: var(--atencao); border-color: color-mix(in srgb, var(--atencao) 45%, transparent); }
 .co-pausada { margin: 0; }
 
 /* Fileira de PONs: lembra o painel frontal da OLT; o filete de cima é o "LED". */
@@ -838,3 +860,58 @@ a.motivo:hover b { background: var(--cor); color: var(--painel); }
 }
 .com-icone { display: inline-flex; align-items: center; gap: 0.45rem; }
 .com-icone .icone { color: var(--sutil); }
+
+/* ---------- tela inicial: acabamento ---------- */
+
+.co-saude i { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.co-saude.saude-critico i { background: #fff; }
+.cartao-olt { border-left-width: 1px; position: relative; overflow: hidden; padding-left: 1.15rem; }
+.cartao-olt::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 5px; background: var(--cor-saude); }
+.cartoes-olt { gap: 0.85rem; }
+.pon { border-radius: var(--raio-ctl); border-top-width: 3px; gap: 0.1rem; }
+.pon-qtd small { font-size: 0.75em; color: var(--sutil); font-weight: 500; }
+.pon-barra { display: block; height: 3px; border-radius: 2px; background: var(--linha); overflow: hidden; margin-top: 0.15rem; }
+.pon-barra i { display: block; height: 100%; background: var(--bom); }
+.co-rodape { padding-top: 0.7rem; }
+.co-links a.atalho {
+  gap: 0.35rem; color: var(--tinta); border-color: var(--linha-forte); background: var(--painel);
+  min-height: 38px; border-radius: var(--raio-ctl);
+}
+.co-links a.atalho .icone { color: var(--sutil); }
+.co-links a.atalho:hover { color: var(--tinta); background: var(--fundo); border-color: var(--tinta); }
+@media (max-width: 559px) {
+  .co-rodape { flex-direction: column; align-items: stretch; }
+  .co-links { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .co-links a.atalho { justify-content: center; padding: 0.25rem 0.3rem; font-size: 0.85rem; }
+  .co-stat { padding: 0.5rem 0.55rem; }
+  .co-stat b { font-size: 1.3rem; }
+}
+.atencao-item { align-items: center; border-left-width: 1px; position: relative; overflow: hidden; padding-left: 1rem; }
+.atencao-item::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--linha-forte); }
+.atencao-item.borda-critico::before { background: var(--critico); }
+.atencao-item.borda-maior::before { background: var(--atencao); }
+.atencao-item.borda-menor::before { background: var(--info); }
+
+/* ---------- jeito de app: sem seleção de texto e sem zoom ---------- */
+
+html { touch-action: pan-x pan-y; }
+body { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+input, textarea, select, [contenteditable='true'] { -webkit-user-select: text; user-select: text; }
+
+/* ---------- ONU: etiquetas do topo e copiar serial ---------- */
+
+.onu-meta { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.5rem; }
+.etiqueta {
+  display: inline-flex; align-items: center; gap: 0.3rem; min-height: 34px; padding: 0.15rem 0.7rem;
+  background: var(--painel); border: 1px solid var(--linha); border-radius: 999px; font-size: 0.9rem; box-shadow: var(--sombra);
+}
+.etiqueta strong { font: 600 0.95rem var(--fonte-mono, var(--fonte-cond)); letter-spacing: 0.02em; }
+.etiqueta-serial { padding-right: 0.2rem; }
+.copiar {
+  display: inline-flex; align-items: center; gap: 0.3rem; min-width: 32px; height: 30px; padding: 0 0.45rem;
+  border: 0; border-radius: 999px; background: var(--fundo); color: var(--sutil);
+  font: 600 0.8rem var(--fonte); transition: transform var(--anima), background-color var(--anima), color var(--anima);
+}
+.copiar:hover { color: var(--tinta); background: var(--linha); }
+.copiar:active { transform: scale(0.92); }
+.copiar.copiado { color: var(--bom); background: color-mix(in srgb, var(--bom) 14%, transparent); }

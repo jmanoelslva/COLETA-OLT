@@ -81,13 +81,12 @@ function Resumo({ olt }: { olt: DetalheOlt }) {
   const s = olt.status
   const ok = olt.coletas.alarmes?.ultimo_ok
   return (
-    <p className="sutil">
-      {olt.hostname ?? olt.host}
-      {s && <>, ligada há {duracao(s.uptime_s)}</>}
-      {s?.temp_placa != null && <>, {s.temp_placa.toFixed(0)} °C</>}
-      <br />
-      Alarmes lidos {ha(ok)}
-    </p>
+    <div className="onu-meta">
+      <span className="etiqueta">{olt.hostname ?? olt.host}</span>
+      {s && <span className="etiqueta">Ligada há {duracao(s.uptime_s)}</span>}
+      {s?.temp_placa != null && <span className="etiqueta">{s.temp_placa.toFixed(0)} °C</span>}
+      <span className="etiqueta sutil">Alarmes lidos {ha(ok)}</span>
+    </div>
   )
 }
 

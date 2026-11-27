@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { api } from '../api'
 import { GraficoSinal } from '../componentes/GraficoSinal'
-import { Estado, useDados } from '../componentes/comum'
+import { BotaoCopiar, Estado, useDados } from '../componentes/comum'
 import { ROTULO_CLASSE, dataOlt, dbm, duracao, estadoOlt, ha, haDataOlt, num, textoOffline } from '../formatos'
 import { useParametros } from '../parametros'
 import { AbaHistorico } from './abas/AbaHistorico'
@@ -41,10 +41,16 @@ export function Onu() {
         <Voltar para={`/olt/${id}?aba=onus&porta=${porta}`} rotulo={`ONUs da PON ${porta}`} />
         <h1>{onu?.descricao ?? `ONU ${porta}/${onuId}`}</h1>
         {onu && (
-          <p className="sutil">
-            ONU {porta}/{onuId}, serial {onu.sn ?? '—'}
-            {onu.distancia_m != null && <>, {(onu.distancia_m / 1000).toFixed(2)} km da OLT</>}
-          </p>
+          <div className="onu-meta">
+            <span className="etiqueta">ONU {porta}/{onuId}</span>
+            {onu.sn && (
+              <span className="etiqueta etiqueta-serial">
+                <span className="sutil">Serial</span> <strong>{onu.sn}</strong>
+                <BotaoCopiar texto={onu.sn} rotulo="Copiar serial" />
+              </span>
+            )}
+            {onu.distancia_m != null && <span className="etiqueta">{(onu.distancia_m / 1000).toFixed(2)} km da OLT</span>}
+          </div>
         )}
       </header>
       <Estado erro={erro} carregando={carregando} vazio={!onu} tentar={recarregar}>

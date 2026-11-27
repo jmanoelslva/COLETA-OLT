@@ -24,7 +24,13 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Carregamento com esqueleto da lista no lugar de "Carregando…", erro com ícone,
   estado vazio com sinal de "tudo certo" quando a falta de itens é boa notícia e
   resultado de "Atualizar da OLT agora" em faixa colorida.
-- Zoom manual desligado, como no app técnico.
+- Zoom manual desligado, como no app técnico (também a pinça no iPhone, que
+  ignora o `user-scalable=no`), e texto sem seleção fora dos campos.
+- Tela inicial refeita: quatro indicadores (online, offline, sem sinal, alarmes
+  críticos); cartão da OLT com cabeçalho que abre a OLT, offline e alarmes
+  clicáveis, etiquetas de equipamento (ligada há, temperatura, CPU), barra de
+  online em cada PON e atalhos com ícone.
+- Topo da OLT e da ONU em etiquetas; botão de copiar ao lado do serial da ONU.
 - Lista de ONUs: colunas com título ("Na ONU", "Na OLT") no lugar das setas ▼▲,
   sinal em etiquetas, motivo offline em português ("sem sinal (LOS)", "sem energia")
   com cor por motivo e seta de "abrir" em cada linha.

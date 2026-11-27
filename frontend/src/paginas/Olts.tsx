@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { useAdmin } from '../admin'
 import { api, type Incidente, type ResultadoBusca, type ResumoOlt } from '../api'
 import { Estado, Seta, Sev, useDados } from '../componentes/comum'
+import { Icone } from '../componentes/Icone'
 import { ROTULO_CLASSE, dbm, duracao, ha, motivoOffline, num, textoOffline } from '../formatos'
 
 type Saude = 'ok' | 'atencao' | 'critico' | 'sem_dados' | 'pausada'
@@ -30,11 +31,15 @@ export function Olts() {
   const { dados, erro, carregando, recarregar } = useDados(api.olts, [], 30_000)
   const incidentes = useIncidentes(dados)
   const { admin } = useAdmin()
+  const ultima = dados?.flatMap(o => Object.values(o.coletas).map(c => c.ultimo_ok)).filter(Boolean).sort().pop()
 
   return (
     <main className="pagina inicio">
       <header className="topo topo-acoes">
-        <h1>Rede</h1>
+        <div>
+          <h1>Rede</h1>
+          {dados && <p className="sutil topo-nota">{dados.length} {dados.length === 1 ? 'OLT' : 'OLTs'} · atualizada {ha(ultima)}</p>}
+        </div>
         {admin && <Link to="/olts/nova" className="botao-sec">Cadastrar OLT</Link>}
       </header>
       <BuscaGlobal />
@@ -46,7 +51,7 @@ export function Olts() {
           <>
             <ResumoRede olts={dados} />
             <Atencao olts={dados} incidentes={incidentes} />
-            <h2 className="titulo-olts">OLTs</h2>
+            <h2 className="titulo-grupo">OLTs <small>{dados.length}</small></h2>
             <ul className="cartoes-olt">
               {dados.map(o => <CartaoOlt key={o.id} o={o} saude={saudeDa(o, incidentes[o.id])} />)}
             </ul>
@@ -142,18 +147,28 @@ function ResumoRede({ olts }: { olts: ResumoOlt[] }) {
   const criticos = olts.reduce((s, o) => s + (o.alarmes_ativos.critico ?? 0), 0)
   const pct = total ? (online / total) * 100 : 0
   return (
-    <section className="resumo-rede" aria-label="Resumo da rede">
-      <div className="rr-principal">
-        <span className="rr-rotulo">ONUs online</span>
-        <span className="rr-valor">{online}<small>/{total}</small></span>
+    <section className="kpis" aria-label="Resumo da rede">
+      <div className="kpi kpi-principal">
+        <span className="kpi-rotulo">ONUs online</span>
+        <span className="kpi-valor">{online}<small>/{total}</small></span>
         <span className="rr-barra" aria-hidden="true"><i style={{ width: `${pct}%` }} /></span>
-        <span className="rr-nota">{pct.toFixed(1)}% da base em {olts.length} {olts.length === 1 ? 'OLT' : 'OLTs'}</span>
+        <span className="kpi-nota">{pct.toFixed(1)}% da base em {olts.length} {olts.length === 1 ? 'OLT' : 'OLTs'}</span>
       </div>
-      <dl className="rr-numeros">
-        <div className={total - online ? 'atento' : ''}><dt>Offline</dt><dd>{total - online}</dd></div>
-        <div className={los ? 'ruim' : ''}><dt>Sem sinal (LOS)</dt><dd>{los}</dd></div>
-        <div className={criticos ? 'ruim' : ''}><dt>Alarmes críticos</dt><dd>{criticos}</dd></div>
-      </dl>
+      <div className={`kpi ${total - online ? 'atento' : ''}`}>
+        <span className="kpi-rotulo">Offline</span>
+        <span className="kpi-valor">{total - online}</span>
+        <span className="kpi-nota">fora do ar agora</span>
+      </div>
+      <div className={`kpi ${los ? 'ruim' : ''}`}>
+        <span className="kpi-rotulo">Sem sinal (LOS)</span>
+        <span className="kpi-valor">{los}</span>
+        <span className="kpi-nota">fibra ou conector</span>
+      </div>
+      <div className={`kpi ${criticos ? 'ruim' : ''}`}>
+        <span className="kpi-rotulo">Alarmes críticos</span>
+        <span className="kpi-valor">{criticos}</span>
+        <span className="kpi-nota">ativos nas OLTs</span>
+      </div>
     </section>
   )
 }
@@ -180,7 +195,7 @@ function Atencao({ olts, incidentes }: { olts: ResumoOlt[]; incidentes: Record<s
 
   return (
     <section className="atencao" aria-labelledby="titulo-atencao">
-      <h2 id="titulo-atencao">Precisa de atenção agora</h2>
+      <h2 id="titulo-atencao" className="titulo-grupo">Precisa de atenção agora {infra.length > 0 && <small>{infra.length}</small>}</h2>
       {infra.length === 0 ? (
         <p className="atencao-vazia">Nenhum problema de porta PON ou de OLT agora.</p>
       ) : (
@@ -238,19 +253,18 @@ function CartaoOlt({ o, saude }: { o: ResumoOlt; saude: Saude }) {
   const ultima = Object.values(o.coletas).map(c => c.ultimo_ok).filter(Boolean).sort().pop()
   const m = o.offline_por_motivo ?? {}
   const motivos = MOTIVOS.filter(x => (m[x.chave] ?? 0) > 0)
+  const pct = o.onus.total ? (o.onus.online / o.onus.total) * 100 : 0
 
   return (
     <li className={`cartao-olt saude-${saude}`}>
-      <div className="co-cabeca">
-        <Link to={`/olt/${o.id}`} className="co-nome">
+      <Link to={`/olt/${o.id}`} className="co-cabeca">
+        <span className="co-nome">
           <strong>{o.nome}</strong>
-          <span className="sutil">
-            {o.modelo || o.fabricante_nome}
-            {o.status?.uptime_s != null && <>, ligada há {duracao(o.status.uptime_s)}</>}
-          </span>
-        </Link>
-        <span className={`co-saude saude-${saude}`}>{ROTULO_SAUDE[saude]}</span>
-      </div>
+          <span className="sutil">{o.modelo || o.fabricante_nome}</span>
+        </span>
+        <span className={`co-saude saude-${saude}`}><i aria-hidden="true" />{ROTULO_SAUDE[saude]}</span>
+        <Seta />
+      </Link>
 
       {saude === 'pausada' ? (
         <p className="sutil co-pausada">
@@ -258,15 +272,27 @@ function CartaoOlt({ o, saude }: { o: ResumoOlt; saude: Saude }) {
         </p>
       ) : (
         <>
-          <dl className="co-numeros">
-            <div><dt>Online</dt><dd>{o.onus.online}<small>/{o.onus.total}</small></dd></div>
-            <div className={offline ? 'atento' : ''}><dt>Offline</dt><dd>{offline}</dd></div>
-            <div className={crit ? 'ruim' : alto ? 'atento' : ''}>
-              <dt>Alarmes</dt><dd>{crit}<small> críticos{alto ? `, ${alto} altos` : ''}</small></dd>
+          <div className="co-stats">
+            <div className="co-stat">
+              <span className="co-stat-rotulo">Online</span>
+              <b>{o.onus.online}<small>/{o.onus.total}</small></b>
+              <span className="mini-barra" aria-hidden="true"><i style={{ width: `${pct}%` }} /></span>
             </div>
-            <div><dt>Temperatura</dt><dd>{num(o.status?.temp_placa, 0, ' °C')}</dd></div>
-            <div><dt>CPU</dt><dd>{num(o.status?.cpu, 0, '%')}</dd></div>
-          </dl>
+            <Link to={`/olt/${o.id}?aba=onus&porta=todas&mostrar=offline`} className={`co-stat ${offline ? 'atento' : ''}`}>
+              <span className="co-stat-rotulo">Offline</span>
+              <b>{offline}</b>
+            </Link>
+            <Link to={`/olt/${o.id}?aba=alarmes`} className={`co-stat ${crit ? 'ruim' : alto ? 'atento' : ''}`}>
+              <span className="co-stat-rotulo">Alarmes</span>
+              <b>{crit}<small> crít.{alto ? ` · ${alto} altos` : ''}</small></b>
+            </Link>
+          </div>
+
+          <ul className="co-meta" aria-label="Equipamento">
+            {o.status?.uptime_s != null && <li>Ligada há {duracao(o.status.uptime_s)}</li>}
+            {o.status?.temp_placa != null && <li className={o.status.temp_placa >= 65 ? 'atento' : ''}>{num(o.status.temp_placa, 0, ' °C')}</li>}
+            {o.status?.cpu != null && <li className={o.status.cpu >= 80 ? 'atento' : ''}>CPU {num(o.status.cpu, 0, '%')}</li>}
+          </ul>
 
           {o.portas && o.portas.length > 0 && <FileiraPons o={o} />}
 
@@ -289,22 +315,22 @@ function CartaoOlt({ o, saude }: { o: ResumoOlt; saude: Saude }) {
       )}
 
       <div className="co-rodape">
-        <span className={falhas.length ? 'ruim' : 'sutil'}>
+        <span className={falhas.length ? 'ruim co-situacao' : 'sutil co-situacao'}>
           {falhas.length
             ? `Falha na última coleta de ${falhas.map(([t]) => NOME_COLETA[t] ?? t).join(', ')}`
             : `Atualizada ${ha(ultima)}`}
         </span>
         <span className="co-links">
-          <Link to={`/olt/${o.id}?aba=alarmes`} className="atalho atalho-alarmes">Alarmes</Link>
-          <Link to={`/olt/${o.id}?aba=onus`} className="atalho atalho-onus">ONUs</Link>
-          <Link to={`/olt/${o.id}?aba=equipamento`} className="atalho atalho-equip">Equipamento</Link>
+          <Link to={`/olt/${o.id}?aba=alarmes`} className="atalho"><Icone nome="alarmes" tamanho={17} />Alarmes</Link>
+          <Link to={`/olt/${o.id}?aba=onus`} className="atalho"><Icone nome="onus" tamanho={17} />ONUs</Link>
+          <Link to={`/olt/${o.id}?aba=equipamento`} className="atalho"><Icone nome="equipamento" tamanho={17} />Equipamento</Link>
         </span>
       </div>
     </li>
   )
 }
 
-/** As portas PON como no painel da OLT: cor = estado, número = online/total. */
+/** As portas PON como no painel da OLT: cor = estado, barra = quanto está online. */
 function FileiraPons({ o }: { o: ResumoOlt }) {
   return (
     <ol className="fileira-pons" aria-label="Portas PON">
@@ -318,10 +344,11 @@ function FileiraPons({ o }: { o: ResumoOlt }) {
             <Link to={`/olt/${o.id}?aba=onus&porta=${p.porta}`} className={`pon pon-${estado}`}
               title={`PON ${p.porta}: ${dica}`} aria-label={`PON ${p.porta}: ${dica}`}>
               <span className="pon-num">PON {p.porta}</span>
-              <span className="pon-qtd">{p.total ? `${p.online}/${p.total}` : '—'}</span>
+              <span className="pon-qtd">{p.total ? <>{p.online}<small>/{p.total}</small></> : '—'}</span>
               {p.link === 'down'
                 ? <span className="pon-los">sem link</span>
-                : p.los > 0 && <span className="pon-los">{p.los} LOS</span>}
+                : p.los > 0 ? <span className="pon-los">{p.los} LOS</span>
+                : p.total > 0 && <span className="pon-barra" aria-hidden="true"><i style={{ width: `${(p.online / p.total) * 100}%` }} /></span>}
             </Link>
           </li>
         )
