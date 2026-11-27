@@ -12,7 +12,7 @@ from . import alarmes as cat
 from .cdata import parsers as p
 from .cdata.sessao import VIEW_CONFIG, VIEW_GPON, SessaoCData
 from .config import OltConfig
-from .db import Banco, agora_utc, iso
+from .db import Banco, agora_utc, iso, remover_ausentes
 
 log = logging.getLogger(__name__)
 
@@ -183,10 +183,13 @@ def _executar_lista(s: SessaoCData, comando: str) -> str | None:
 
 def coletar_onus(s: SessaoCData, olt: OltConfig, banco: Banco, estado: EstadoOlt,
                  portas: list[int] | None = None) -> dict:
-    total = 0
+    total = removidas = 0
     for porta in portas or olt.portas_pon:
         saida = _executar_lista(s, f"show ont info {porta} all")
         lista, totais = p.ont_info_todas(saida) if saida is not None else ([], {"total": 0, "online": 0})
+        # Só apaga ONUs sumidas com a lista confirmada: "nenhuma ONT" da OLT ou
+        # lista lida inteira (bate com o total do rodapé).
+        lista_confiavel = saida is None or bool(lista and (not totais or totais.get("total") == len(lista)))
         saida = _executar_lista(s, f"show ont optical-info {porta} all") if lista else None
         sinais = p.optical_todas(saida, porta) if saida is not None else []
         # Firmware V3 já traz o RX na OLT aqui: o ciclo lento (ddm with-onu-optical)
@@ -228,9 +231,11 @@ def coletar_onus(s: SessaoCData, olt: OltConfig, banco: Banco, estado: EstadoOlt
             if totais:
                 c.execute("INSERT INTO pon_resumo (olt_id, porta, coletado_em, total, online) VALUES (?,?,?,?,?)",
                           (olt.id, porta, agora, totais["total"], totais["online"]))
+            if lista_confiavel:
+                removidas += len(remover_ausentes(c, olt.id, porta, {o["onu_id"] for o in lista}))
         total += len(lista)
     _completar_descricoes(s, olt, banco)
-    return {"onus": total}
+    return {"onus": total, "removidas": removidas}
 
 
 def _completar_descricoes(s: SessaoCData, olt: OltConfig, banco: Banco, limite: int = 40) -> None:

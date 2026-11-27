@@ -17,7 +17,7 @@ from datetime import datetime, timedelta, timezone
 from .. import alarmes as cat
 from ..coletas import EstadoOlt, _gravar_sfp
 from ..config import OltConfig
-from ..db import Banco, agora_utc, iso
+from ..db import Banco, agora_utc, iso, remover_ausentes
 from . import parsers as p
 from .sessao import SessaoDatacom
 
@@ -135,7 +135,7 @@ def coletar_sistema(s: SessaoDatacom, olt: OltConfig, banco: Banco, estado: Esta
 
 def coletar_onus(s: SessaoDatacom, olt: OltConfig, banco: Banco, estado: EstadoOlt,
                  portas: list[int] | None = None) -> dict:
-    total = mudaram = 0
+    total = mudaram = removidas = 0
     urgentes: list[dict] = estado.extras.setdefault("urgentes", [])
     for porta in portas or olt.portas_pon:
         lista = p.onus_porta(s.executar(f"show interface gpon 1/1/{porta} onu"))
@@ -168,8 +168,13 @@ def coletar_onus(s: SessaoDatacom, olt: OltConfig, banco: Banco, estado: EstadoO
                     mudaram += 1
             c.execute("INSERT INTO pon_resumo (olt_id, porta, coletado_em, total, online) VALUES (?,?,?,?,?)",
                       (olt.id, porta, agora, len(lista), sum(o["run_state"] == "online" for o in lista)))
+            # Lista vazia pode ser leitura falha: só apaga com a OLT listando ONUs na porta.
+            if lista:
+                sumiram = remover_ausentes(c, olt.id, porta, {o["onu_id"] for o in lista})
+                removidas += len(sumiram)
+                urgentes[:] = [u for u in urgentes if not (u["porta"] == porta and u["onu_id"] in sumiram)]
         total += len(lista)
-    return {"onus": total, "mudaram_de_estado": mudaram}
+    return {"onus": total, "mudaram_de_estado": mudaram, "removidas": removidas}
 
 
 def _local(dt: datetime | None) -> str | None:

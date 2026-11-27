@@ -39,11 +39,46 @@ def ambiente(tmp_path):
 def test_porta_sem_ont(ambiente):
     banco, olt, estado = ambiente
     s = OltFalsa()
-    assert coletas.coletar_onus(s, olt, banco, estado) == {"onus": 34}
+    assert coletas.coletar_onus(s, olt, banco, estado) == {"onus": 34, "removidas": 0}
     assert "show ont optical-info 2 all" not in s.comandos
     with banco.conexao() as c:
         r = c.execute("SELECT total, online FROM pon_resumo WHERE olt_id = 'cd' AND porta = 2").fetchone()
     assert (r["total"], r["online"]) == (0, 0)
+
+
+def test_onu_que_sumiu_da_olt_sai_do_banco(ambiente):
+    banco, olt, estado = ambiente
+    with banco.conexao() as c:
+        for porta, onu in ((1, 120), (2, 5)):  # nenhuma das duas está na lista da OLT
+            c.execute("INSERT INTO onus (olt_id, porta, onu_id, primeiro_visto, visto_em) "
+                      "VALUES ('cd', ?, ?, 'x', 'x')", (porta, onu))
+            c.execute("INSERT INTO sinais_onu (olt_id, porta, onu_id, coletado_em, rx) VALUES ('cd', ?, ?, 'x', -20)",
+                      (porta, onu))
+    r = coletas.coletar_onus(OltFalsa(), olt, banco, estado)
+    assert r["removidas"] == 2
+    with banco.conexao() as c:
+        assert c.execute("SELECT COUNT(*) FROM onus WHERE (porta, onu_id) IN (VALUES (1, 120), (2, 5))").fetchone()[0] == 0
+        assert c.execute("SELECT COUNT(*) FROM sinais_onu WHERE (porta, onu_id) IN (VALUES (1, 120), (2, 5))").fetchone()[0] == 0
+        assert c.execute("SELECT COUNT(*) FROM onus WHERE porta = 1").fetchone()[0] == 34
+
+
+def test_lista_incompleta_nao_apaga(ambiente):
+    banco, olt, estado = ambiente
+
+    class Cortada(OltFalsa):
+        def executar(self, comando, view=None, timeout=60):
+            saida = super().executar(comando, view, timeout)
+            if comando == "show ont info 1 all":  # perde uma linha: não bate com o rodapé
+                linhas = saida.splitlines()
+                i = next(i for i, l in enumerate(linhas) if p._LINHA_ONT.match(l))
+                return "\n".join(linhas[:i] + linhas[i + 1:])
+            return saida
+
+    with banco.conexao() as c:
+        c.execute("INSERT INTO onus (olt_id, porta, onu_id, primeiro_visto, visto_em) VALUES ('cd', 1, 120, 'x', 'x')")
+    assert coletas.coletar_onus(Cortada(), olt, banco, estado)["removidas"] == 0
+    with banco.conexao() as c:
+        assert c.execute("SELECT COUNT(*) FROM onus WHERE onu_id = 120").fetchone()[0] == 1
 
 
 def test_rx_olt_desligado_na_cdata(tmp_path):

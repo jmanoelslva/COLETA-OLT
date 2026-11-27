@@ -387,24 +387,7 @@ def _onus_avaliadas(c, olt_id: str, porta: int | None = None) -> list[dict]:
     filtro_porta = "AND o.porta = :porta" if porta is not None else ""
     rows = c.execute(
         f"""
-        WITH ult_onu AS (
-            SELECT porta, onu_id, MAX(coletado_em) m FROM sinais_onu
-            WHERE olt_id = :olt AND coletado_em >= :d2 GROUP BY porta, onu_id),
-        sin_onu AS (
-            SELECT s.porta, s.onu_id, s.rx, s.tx, s.temp, s.tensao, s.bias, s.coletado_em
-            FROM sinais_onu s JOIN ult_onu u ON u.porta = s.porta AND u.onu_id = s.onu_id AND u.m = s.coletado_em
-            WHERE s.olt_id = :olt),
-        ult_olt AS (
-            SELECT porta, onu_id, MAX(coletado_em) m FROM sinais_olt
-            WHERE olt_id = :olt AND coletado_em >= :d2 GROUP BY porta, onu_id),
-        sin_olt AS (
-            SELECT s.porta, s.onu_id, s.rx_olt, s.coletado_em
-            FROM sinais_olt s JOIN ult_olt u ON u.porta = s.porta AND u.onu_id = s.onu_id AND u.m = s.coletado_em
-            WHERE s.olt_id = :olt),
-        media AS (
-            SELECT porta, onu_id, ROUND(AVG(rx), 2) rx_media_7d FROM sinais_onu
-            WHERE olt_id = :olt AND coletado_em >= :d7 AND rx IS NOT NULL GROUP BY porta, onu_id),
-        ev AS (
+        WITH ev AS (
             SELECT porta, onu_id, COUNT(*) eventos_1h FROM alarmes_eventos
             WHERE olt_id = :olt AND acao = 'alarme' AND data_utc >= :h1 AND onu_id IS NOT NULL
             GROUP BY porta, onu_id),
@@ -414,20 +397,48 @@ def _onus_avaliadas(c, olt_id: str, porta: int | None = None) -> list[dict]:
               ON u.porta = p.porta AND u.m = p.coletado_em
             WHERE p.olt_id = :olt)
         SELECT o.*, so.rx, so.tx, so.temp, so.tensao, so.bias, so.coletado_em AS sinal_em,
-               sl.rx_olt, sl.coletado_em AS rx_olt_em, m.rx_media_7d, COALESCE(ev.eventos_1h, 0) eventos_1h,
+               sl.rx_olt, sl.coletado_em AS rx_olt_em, COALESCE(ev.eventos_1h, 0) eventos_1h,
                sfp.sfp_tx
         FROM onus o
-        LEFT JOIN sin_onu so ON so.porta = o.porta AND so.onu_id = o.onu_id
-        LEFT JOIN sin_olt sl ON sl.porta = o.porta AND sl.onu_id = o.onu_id
-        LEFT JOIN media m ON m.porta = o.porta AND m.onu_id = o.onu_id
+        -- Última leitura de cada ONU por busca no índice (a junção com GROUP BY
+        -- varria os 90 dias da OLT inteira: ~4 s numa OLT de 600 ONUs).
+        LEFT JOIN sinais_onu so ON so.rowid = (
+            SELECT s.rowid FROM sinais_onu s WHERE s.olt_id = o.olt_id AND s.porta = o.porta
+              AND s.onu_id = o.onu_id AND s.coletado_em >= :d2 ORDER BY s.coletado_em DESC LIMIT 1)
+        LEFT JOIN sinais_olt sl ON sl.rowid = (
+            SELECT s.rowid FROM sinais_olt s WHERE s.olt_id = o.olt_id AND s.porta = o.porta
+              AND s.onu_id = o.onu_id AND s.coletado_em >= :d2 ORDER BY s.coletado_em DESC LIMIT 1)
         LEFT JOIN ev ON ev.porta = o.porta AND ev.onu_id = o.onu_id
         LEFT JOIN sfp ON sfp.porta = o.porta
         WHERE o.olt_id = :olt {filtro_porta}
         ORDER BY o.porta, o.onu_id
         """,
-        {"olt": olt_id, "d2": d2, "d7": d7, "h1": h1, **({"porta": porta} if porta is not None else {})},
+        {"olt": olt_id, "d2": d2, "h1": h1, **({"porta": porta} if porta is not None else {})},
     ).fetchall()
-    return [{**dict(r), **analise.avaliar_onu(dict(r), par)} for r in rows]
+    medias = _medias_7d(c, olt_id, d7)
+    out = []
+    for r in rows:
+        d = dict(r)
+        d["rx_media_7d"] = medias.get((d["porta"], d["onu_id"]))
+        out.append({**d, **analise.avaliar_onu(d, par)})
+    return out
+
+
+# Média de 7 dias do RX por ONU: muda devagar, então fica em cache por OLT.
+_MEDIAS_TTL_S = 600
+_medias_cache: dict[str, tuple[float, dict]] = {}
+
+
+def _medias_7d(c, olt_id: str, d7: str) -> dict[tuple[int, int], float]:
+    agora = time.monotonic()
+    em_cache = _medias_cache.get(olt_id)
+    if em_cache and agora - em_cache[0] < _MEDIAS_TTL_S:
+        return em_cache[1]
+    medias = {(r["porta"], r["onu_id"]): r["m"] for r in c.execute(
+        "SELECT porta, onu_id, ROUND(AVG(rx), 2) m FROM sinais_onu INDEXED BY ix_sinais_onu_tempo "
+        "WHERE olt_id = ? AND coletado_em >= ? AND rx IS NOT NULL GROUP BY porta, onu_id", (olt_id, d7))}
+    _medias_cache[olt_id] = (agora, medias)
+    return medias
 
 
 @app.get("/api/olts/{olt_id}/onus", dependencies=[rotas])

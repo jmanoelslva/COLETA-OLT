@@ -227,6 +227,17 @@ def de_iso(s: str | None) -> datetime | None:
     return datetime.strptime(s, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
 
 
+def remover_ausentes(c: sqlite3.Connection, olt_id: str, porta: int, vistas: set[int]) -> list[int]:
+    """Apaga as ONUs da porta que a OLT não lista mais (removidas/desprovisionadas),
+    com a série de sinais delas. Os eventos de alarme ficam (histórico da OLT)."""
+    sumiram = [r[0] for r in c.execute("SELECT onu_id FROM onus WHERE olt_id = ? AND porta = ?", (olt_id, porta))
+               if r[0] not in vistas]
+    for onu_id in sumiram:
+        for tabela in ("onus", "sinais_onu", "sinais_olt"):
+            c.execute(f"DELETE FROM {tabela} WHERE olt_id = ? AND porta = ? AND onu_id = ?", (olt_id, porta, onu_id))
+    return sumiram
+
+
 class Banco:
     def __init__(self, caminho: Path):
         self.caminho = caminho
