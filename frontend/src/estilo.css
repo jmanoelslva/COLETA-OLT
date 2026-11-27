@@ -1032,7 +1032,11 @@ html.folha-aberta { overflow: hidden; }
 
 /* ---------- alarmes ativos: gravidade e lista ---------- */
 
-.filtro-gravidade button { display: flex; flex-direction: column; align-items: center; gap: 0.05rem; min-height: 50px; line-height: 1.1; }
+.filtro-gravidade button {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  gap: 0.1rem; min-height: 52px; padding: 0.35rem 0.2rem; line-height: 1.1; min-width: 0;
+}
+.filtro-gravidade button b { display: block; }
 .filtro-gravidade button b { font: 600 1.1rem var(--fonte-cond); color: var(--tinta); }
 .filtro-gravidade button:disabled { opacity: 0.5; cursor: default; }
 .filtro-gravidade .g-critico b { color: var(--critico); }
