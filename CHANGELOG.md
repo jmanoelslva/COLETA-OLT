@@ -28,6 +28,16 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
   - ONU em cartões: situação com régua das faixas de sinal, dica de ação, ler
     agora, identificação com copiar serial, gráfico e eventos;
   - Diagnóstico com seletor Tudo / PON e equipamento / ONUs e ícones por tipo.
+  - PONs em grade (4 colunas, todas à vista, com online/total e barra), no
+    lugar da linha que rolava de lado.
+  - OLT: modelo, tempo ligada, temperatura e CPU num bloco único, com cor quando
+    alto e barra de CPU.
+  - Alarmes ativos: gravidade (Todos, Crítico, Alto, Baixo, Info) em controle
+    segmentado com a quantidade; lista em cartões no lugar da tabela.
+  - Histórico (da OLT e da ONU): período em controle segmentado e PON/tipo na
+    folha de Filtros, com os filtros ativos em chips.
+  - Textos unificados: "sinal na ONU" e "sinal na OLT" também em Atualizar e
+    Configurações; CSS sem as regras do layout antigo (−13 KB).
 - Visual renovado com cara de app: cartões com canto arredondado e sombra leve,
   padrões únicos (tokens) de cor, canto, sombra e animação, efeito de toque,
   campos com foco destacado, cabeçalho fixo respeitando a área segura do celular.

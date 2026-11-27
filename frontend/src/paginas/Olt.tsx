@@ -91,20 +91,30 @@ export function Olt() {
 function Resumo({ olt, admin }: { olt: DetalheOlt; admin: boolean }) {
   const s = olt.status
   return (
-    <div className="onu-meta topo-meta">
-      <span className="etiqueta">{olt.modelo || olt.fabricante_nome}</span>
-      {s && <span className="etiqueta">Ligada há {duracao(s.uptime_s)}</span>}
-      {s?.temp_placa != null && <span className="etiqueta">{s.temp_placa.toFixed(0)} °C</span>}
-      {s?.cpu != null && <span className="etiqueta">CPU {s.cpu.toFixed(0)}%</span>}
-      {admin && <Link to={`/olt/${olt.id}/editar`} className="etiqueta etiqueta-link">Editar cadastro</Link>}
-    </div>
+    <section className="info-olt" aria-label="Equipamento">
+      <dl>
+        <div className="io-modelo">
+          <dt>Modelo</dt>
+          <dd>{olt.modelo || olt.fabricante_nome}</dd>
+          {admin && <Link to={`/olt/${olt.id}/editar`} className="io-editar">Editar cadastro</Link>}
+        </div>
+        <div><dt>Ligada há</dt><dd>{s ? duracao(s.uptime_s) : '—'}</dd></div>
+        <div className={s?.temp_placa != null && s.temp_placa >= 65 ? 'atento' : ''}>
+          <dt>Temperatura</dt><dd>{s?.temp_placa != null ? `${s.temp_placa.toFixed(0)} °C` : '—'}</dd>
+        </div>
+        <div className={s?.cpu != null && s.cpu >= 80 ? 'atento' : ''}>
+          <dt>CPU</dt><dd>{s?.cpu != null ? `${s.cpu.toFixed(0)}%` : '—'}</dd>
+          {s?.cpu != null && <span className="io-barra" aria-hidden="true"><i style={{ width: `${Math.min(s.cpu, 100)}%` }} /></span>}
+        </div>
+      </dl>
+    </section>
   )
 }
 
 const TIPOS = [
   { id: 'alarmes', nome: 'Alarmes', dica: 'alguns segundos' },
-  { id: 'onus', nome: 'ONUs e RX ONU', dica: '~1 min' },
-  { id: 'rx_olt', nome: 'RX OLT', dica: 'entra na fila aos poucos' },
+  { id: 'onus', nome: 'ONUs e sinal na ONU', dica: '~1 min' },
+  { id: 'rx_olt', nome: 'Sinal na OLT', dica: 'entra na fila aos poucos' },
   { id: 'sistema', nome: 'Equipamento', dica: 'alguns segundos' },
 ]
 

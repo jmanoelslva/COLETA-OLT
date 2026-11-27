@@ -13,12 +13,12 @@ const GRUPOS: { titulo: string; texto: string; campos: Campo[] }[] = [
     campos: [
       { chave: 'intervalo_alarmes_s', nome: 'Alarmes', unidade: 'min' },
       { chave: 'intervalo_sistema_s', nome: 'Equipamento (CPU, temperatura, SFP)', unidade: 'min' },
-      { chave: 'intervalo_onus_s', nome: 'ONUs e RX ONU', unidade: 'min' },
-      { chave: 'intervalo_rx_olt_s', nome: 'RX OLT (Datacom)', unidade: 'min', ajuda: 'Na C-DATA fica desligado (pesava na CPU da OLT); na V3 o RX OLT vem junto das ONUs.' },
+      { chave: 'intervalo_onus_s', nome: 'ONUs e sinal na ONU', unidade: 'min' },
+      { chave: 'intervalo_rx_olt_s', nome: 'Sinal na OLT (Datacom)', unidade: 'min', ajuda: 'Na C-DATA fica desligado (pesava na CPU da OLT); na V3 o sinal na OLT vem junto das ONUs.' },
     ],
   },
   {
-    titulo: 'Faixas do RX ONU',
+    titulo: 'Faixas do sinal na ONU (RX ONU)',
     texto: 'Abaixo de "atenção" fica amarelo, abaixo de "crítico" fica vermelho, acima de "forte demais" pede atenuador.',
     campos: [
       { chave: 'rx_onu_atencao', nome: 'Atenção abaixo de', unidade: 'dBm', passo: 0.5 },
@@ -27,7 +27,7 @@ const GRUPOS: { titulo: string; texto: string; campos: Campo[] }[] = [
     ],
   },
   {
-    titulo: 'Faixas do RX OLT',
+    titulo: 'Faixas do sinal na OLT (RX OLT)',
     texto: 'A OLT costuma aceitar sinal mais fraco que a ONU.',
     campos: [
       { chave: 'rx_olt_atencao', nome: 'Atenção abaixo de', unidade: 'dBm', passo: 0.5 },

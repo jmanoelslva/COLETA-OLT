@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api, type ClasseRx, type DetalheOlt, type Onu } from '../../api'
 import { Estado, Seta, useDados } from '../../componentes/comum'
+import { BotaoFiltros, Folha, FiltrosAtivos, GradePons } from '../../componentes/Folha'
 import { ROTULO_CLASSE, ROTULO_MOTIVO, dbm, motivoOffline, textoOffline, type MotivoOffline } from '../../formatos'
 
 type Situacao = 'todas' | 'online' | 'offline' | 'problemas'
@@ -69,11 +70,11 @@ export function AbaOnus({ olt }: { olt: DetalheOlt }) {
   }, [dados, texto, buscandoTudo, situacao, motivos.join(), classes.join(), ordem])
 
   // Filtros ativos viram chips com × (o que a pessoa escolheu fica à vista).
-  const ativos: { rotulo: string; tirar: () => void; tom: string }[] = [
-    ...(situacao !== 'todas' ? [{ rotulo: SITUACOES.find(s => s.id === situacao)!.nome === 'Problema' ? 'Com problema' : SITUACOES.find(s => s.id === situacao)!.nome, tirar: () => mudar({ mostrar: null }), tom: 'ruim' }] : []),
-    ...motivos.map(m => ({ rotulo: ROTULO_MOTIVO[m], tirar: () => alternar('motivo', motivos, m), tom: 'ruim' })),
-    ...classes.map(c => ({ rotulo: `Sinal ${ROTULO_CLASSE[c].toLowerCase()}`, tirar: () => alternar('sinal', classes, c), tom: 'info' })),
-    ...(busca.get('ordem') ? [{ rotulo: ORDENS.find(o => o.id === ordem)!.nome, tirar: () => mudar({ ordem: null }), tom: 'info' }] : []),
+  const ativos: { rotulo: string; tirar: () => void; tom: 'ruim' | 'info' }[] = [
+    ...(situacao !== 'todas' ? [{ rotulo: SITUACOES.find(s => s.id === situacao)!.nome === 'Problema' ? 'Com problema' : SITUACOES.find(s => s.id === situacao)!.nome, tirar: () => mudar({ mostrar: null }), tom: 'ruim' as const }] : []),
+    ...motivos.map(m => ({ rotulo: ROTULO_MOTIVO[m], tirar: () => alternar('motivo', motivos, m), tom: 'ruim' as const })),
+    ...classes.map(c => ({ rotulo: `Sinal ${ROTULO_CLASSE[c].toLowerCase()}`, tirar: () => alternar('sinal', classes, c), tom: 'info' as const })),
+    ...(busca.get('ordem') ? [{ rotulo: ORDENS.find(o => o.id === ordem)!.nome, tirar: () => mudar({ ordem: null }), tom: 'info' as const }] : []),
   ]
   const nFiltros = ativos.length
 
@@ -86,33 +87,13 @@ export function AbaOnus({ olt }: { olt: DetalheOlt }) {
             <input type="search" placeholder="Cliente ou serial nesta OLT" value={texto} enterKeyHint="search"
               onChange={e => setTexto(e.target.value)} aria-label="Buscar ONU nesta OLT" />
           </label>
-          <button type="button" className="botao-filtros" onClick={() => setFolhaAberta(true)} aria-haspopup="dialog">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" /></svg>
-            Filtros{nFiltros > 0 && <span className="contador">{nFiltros}</span>}
-          </button>
+          <BotaoFiltros n={nFiltros} aoAbrir={() => setFolhaAberta(true)} />
         </div>
 
-        <div className="rolagem-x" role="group" aria-label="Porta PON">
-          <button className="chip" aria-pressed={!buscandoTudo && porta === undefined} onClick={() => mudar({ porta: 'todas' })}>Todas</button>
-          {olt.portas.map(p => (
-            <button key={p.porta} className="chip" aria-pressed={!buscandoTudo && porta === p.porta}
-              onClick={() => mudar({ porta: String(p.porta) })}>
-              PON {p.porta} <small>{p.onus_online}/{p.onus_total}</small>
-            </button>
-          ))}
-        </div>
+        <GradePons portas={olt.portas.map(p => ({ porta: p.porta, online: p.onus_online, total: p.onus_total }))}
+          atual={buscandoTudo ? null : porta ?? null} aoEscolher={p => mudar({ porta: p === null ? 'todas' : String(p) })} />
 
-        {(nFiltros > 0 || dados) && (
-          <div className="filtros-ativos">
-            {ativos.map(a => (
-              <span key={a.rotulo} className={`filtro-ativo tom-${a.tom}`}>
-                {a.rotulo}
-                <button type="button" onClick={a.tirar} aria-label={`Tirar filtro ${a.rotulo}`}>×</button>
-              </span>
-            ))}
-            {dados && <span className="contagem">{resultado.length} de {dados.length}{buscandoTudo ? ' na OLT' : ''}</span>}
-          </div>
-        )}
+        <FiltrosAtivos ativos={ativos} contagem={dados ? `${resultado.length} de ${dados.length}${buscandoTudo ? ' na OLT' : ''}` : undefined} />
       </div>
 
       <Estado erro={erro} carregando={carregando} vazio={!dados} tentar={recarregar}>
@@ -184,31 +165,6 @@ export function AbaOnus({ olt }: { olt: DetalheOlt }) {
         </Folha>
       )}
     </>
-  )
-}
-
-/** Folha que sobe de baixo (como num app). Fecha no fundo, no × ou no Esc. */
-export function Folha({ titulo, aoFechar, rodape, children }: {
-  titulo: string; aoFechar: () => void; rodape?: React.ReactNode; children: React.ReactNode
-}) {
-  useEffect(() => {
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && aoFechar()
-    document.addEventListener('keydown', esc)
-    document.documentElement.classList.add('folha-aberta')
-    return () => { document.removeEventListener('keydown', esc); document.documentElement.classList.remove('folha-aberta') }
-  }, [aoFechar])
-  return (
-    <div className="folha-fundo" onClick={aoFechar}>
-      <section className="folha" role="dialog" aria-modal="true" aria-label={titulo} onClick={e => e.stopPropagation()}>
-        <span className="folha-alca" aria-hidden="true" />
-        <header className="folha-cabeca">
-          <h2>{titulo}</h2>
-          <button type="button" className="folha-fechar" onClick={aoFechar} aria-label="Fechar">×</button>
-        </header>
-        <div className="folha-corpo">{children}</div>
-        {rodape && <footer className="folha-rodape">{rodape}</footer>}
-      </section>
-    </div>
   )
 }
 

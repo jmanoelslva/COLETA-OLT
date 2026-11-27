@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { BotaoFiltros, Folha, FiltrosAtivos, GradePons } from '../../componentes/Folha'
 import { api, type DetalheOlt } from '../../api'
 import { Estado, Sev, useDados } from '../../componentes/comum'
 import { DataAlarme, Local } from './AbaAlarmes'
@@ -6,7 +7,7 @@ import { useParametros } from '../../parametros'
 
 const PERIODOS = [
   { h: 1, nome: '1 h' }, { h: 6, nome: '6 h' }, { h: 24, nome: '24 h' },
-  { h: 24 * 7, nome: '7 dias' }, { h: 24 * 30, nome: '30 dias' }, { h: 24 * 90, nome: '90 dias' },
+  { h: 24 * 7, nome: '7 d' }, { h: 24 * 30, nome: '30 d' }, { h: 24 * 90, nome: '90 d' },
 ]
 
 const TIPOS = [
@@ -25,6 +26,7 @@ export function AbaHistorico({ olt, porta, onuId }: { olt: DetalheOlt | { id: st
   const [fPorta, setFPorta] = useState<number | ''>(porta ?? '')
   const [codigo, setCodigo] = useState('')
   const fixo = onuId != null
+  const [folha, setFolha] = useState(false)
   const { dados, erro, carregando, recarregar } = useDados(
     () => api.alarmesHistorico(olt.id, {
       horas, porta: fPorta === '' ? undefined : fPorta, onu_id: onuId, codigo: codigo || undefined,
@@ -34,22 +36,48 @@ export function AbaHistorico({ olt, porta, onuId }: { olt: DetalheOlt | { id: st
 
   return (
     <>
-      <div className="filtros">
-        <div role="group" aria-label="Período" className="segmentado">
-          {PERIODOS.filter(p => p.h <= 24 * (valores?.retencao_dias ?? 90)).map(p => (
-            <button key={p.h} className="chip" aria-pressed={horas === p.h} onClick={() => setHoras(p.h)}>{p.nome}</button>
-          ))}
+      <div className="barra-filtros">
+        <div className="linha-busca">
+          <div className="segmentos segmentos-cheios" role="group" aria-label="Período">
+            {PERIODOS.filter(p => p.h <= 24 * (valores?.retencao_dias ?? 90)).map(p => (
+              <button key={p.h} type="button" aria-pressed={horas === p.h} onClick={() => setHoras(p.h)}>{p.nome}</button>
+            ))}
+          </div>
+          <BotaoFiltros n={(fPorta !== '' && !fixo ? 1 : 0) + (codigo ? 1 : 0)} aoAbrir={() => setFolha(true)} />
         </div>
-        {!fixo && (
-          <select aria-label="Porta PON" value={fPorta} onChange={e => setFPorta(e.target.value === '' ? '' : Number(e.target.value))}>
-            <option value="">Todas as PONs</option>
-            {olt.portas_pon.map(p => <option key={p} value={p}>PON {p}</option>)}
-          </select>
-        )}
-        <select aria-label="Tipo de alarme" value={codigo} onChange={e => setCodigo(e.target.value)}>
-          {TIPOS.map(t => <option key={t.id} value={t.id}>{t.nome}</option>)}
-        </select>
+        <FiltrosAtivos
+          ativos={[
+            ...(fPorta !== '' && !fixo ? [{ rotulo: `PON ${fPorta}`, tirar: () => setFPorta('') }] : []),
+            ...(codigo ? [{ rotulo: TIPOS.find(t => t.id === codigo)!.nome, tirar: () => setCodigo('') }] : []),
+          ]}
+          contagem={dados ? `${dados.eventos.length}${dados.limite_atingido ? '+' : ''} eventos` : undefined} />
       </div>
+      {folha && (
+        <Folha titulo="Filtros" aoFechar={() => setFolha(false)}
+          rodape={<>
+            <button type="button" className="botao-sec" onClick={() => { if (!fixo) setFPorta(''); setCodigo('') }}>Limpar</button>
+            <button type="button" className="botao" onClick={() => setFolha(false)}>Ver eventos</button>
+          </>}>
+          {!fixo && (
+            <fieldset className="grupo-filtro">
+              <legend>Porta PON</legend>
+              <GradePons compacta portas={olt.portas_pon.map(p => ({ porta: p }))}
+                atual={fPorta === '' ? null : fPorta} aoEscolher={p => setFPorta(p ?? '')} />
+            </fieldset>
+          )}
+          <fieldset className="grupo-filtro">
+            <legend>Tipo de evento</legend>
+            <div className="opcoes-lista">
+              {TIPOS.map(t => (
+                <label key={t.id}>
+                  <input type="radio" name="tipo-evento" checked={codigo === t.id} onChange={() => setCodigo(t.id)} />
+                  {t.nome}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        </Folha>
+      )}
       <Estado erro={erro} carregando={carregando} vazio={!dados} tentar={recarregar}>
         {dados?.eventos.length === 0 && <p className="vazio">Nenhum evento nesse período.</p>}
         <ol className="linha-tempo">

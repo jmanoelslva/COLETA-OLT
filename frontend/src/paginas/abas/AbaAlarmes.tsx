@@ -25,6 +25,8 @@ export function DataAlarme({ a, segundos = false }: { a: Alarme; segundos?: bool
   )
 }
 
+const GRAVIDADES: Severidade[] = ['critico', 'maior', 'menor', 'info']
+
 export function AbaAlarmes({ olt }: { olt: DetalheOlt }) {
   const { dados, erro, carregando, recarregar } = useDados(() => api.alarmesAtivos(olt.id), [olt.id], 30_000)
   const [sev, setSev] = useState<Severidade | ''>('')
@@ -33,33 +35,37 @@ export function AbaAlarmes({ olt }: { olt: DetalheOlt }) {
 
   return (
     <Estado erro={erro} carregando={carregando} vazio={!dados} tentar={recarregar}>
-      <div className="filtros" role="group" aria-label="Filtrar por gravidade">
-        <button className="chip" aria-pressed={sev === ''} onClick={() => setSev('')}>Todos {dados?.length}</button>
-        {(['critico', 'maior', 'menor', 'info'] as Severidade[]).map(s => contagem(s) > 0 && (
-          <button key={s} className={`chip chip-${s}`} aria-pressed={sev === s} onClick={() => setSev(s)}>
-            {ROTULO_SEV[s]} {contagem(s)}
+      {/* Gravidade em controle segmentado: cada opção com a quantidade e a cor dela. */}
+      <div className="segmentos segmentos-cheios segmentos-topo filtro-gravidade" role="group" aria-label="Filtrar por gravidade">
+        <button type="button" aria-pressed={sev === ''} onClick={() => setSev('')}>
+          Todos<b>{dados?.length ?? 0}</b>
+        </button>
+        {GRAVIDADES.map(s => (
+          <button key={s} type="button" className={`g-${s}`} aria-pressed={sev === s} disabled={!contagem(s)}
+            onClick={() => setSev(s)}>
+            {ROTULO_SEV[s]}<b>{contagem(s)}</b>
           </button>
         ))}
       </div>
       {lista.length === 0 && <p className="vazio boa">Nenhum alarme ativo{sev ? ' com essa gravidade' : ''}.</p>}
-      <table className="tabela">
-        <thead>
-          <tr><th>Gravidade</th><th>Alarme</th><th>Onde</th><th>Desde</th></tr>
-        </thead>
-        <tbody>
+      {lista.length > 0 && (
+        <ul className="lista-alarmes">
           {lista.map(a => (
-            <tr key={String(a.id ?? a.chave)}>
-              <td><Sev s={a.severidade} /></td>
-              <td>
-                {a.rotulo}
-                {a.descricao && <span className="cliente">{a.descricao}</span>}
-              </td>
-              <td><Local a={a} oltId={olt.id} /></td>
-              <td><DataAlarme a={a} /></td>
-            </tr>
+            <li key={String(a.id ?? a.chave)} className={`alarme borda-${a.severidade}`}>
+              <span className="alarme-texto">
+                <strong>{a.rotulo}</strong>
+                <span className="sutil">
+                  <Local a={a} oltId={olt.id} />{a.descricao && <> · {a.descricao}</>}
+                </span>
+              </span>
+              <span className="alarme-lado">
+                <Sev s={a.severidade} />
+                <span className="sutil">desde <DataAlarme a={a} /></span>
+              </span>
+            </li>
           ))}
-        </tbody>
-      </table>
+        </ul>
+      )}
     </Estado>
   )
 }

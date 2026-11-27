@@ -111,6 +111,3 @@ export function Seta() {
   )
 }
 
-export function Pilula({ classe, children }: { classe: string; children: ReactNode }) {
-  return <span className={`pilula ${classe}`}>{children}</span>
-}
