@@ -79,7 +79,7 @@ export function AbaOnus({ olt }: { olt: DetalheOlt }) {
       {buscandoTudo && <p className="legenda-regua sutil">Resultado da busca em todas as PONs desta OLT.</p>}
       <Estado erro={erro} carregando={carregando} vazio={!dados} tentar={recarregar}>
         {lista.length === 0 && (
-          <p className="vazio">
+          <p className={filtro !== 'todas' && !buscandoTudo ? 'vazio boa' : 'vazio'}>
             {buscandoTudo ? 'Nenhuma ONU com esse cliente ou serial.'
               : filtro === 'problemas' ? 'Nenhuma ONU com problema nesta porta.'
               : filtro === 'offline' ? 'Nenhuma ONU offline nesta porta.' : 'Nenhuma ONU nesta porta.'}

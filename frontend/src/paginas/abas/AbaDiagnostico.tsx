@@ -12,7 +12,7 @@ export function AbaDiagnostico({ olt }: { olt: DetalheOlt }) {
   const deOnus = (dados ?? []).filter(ehDeUmaOnu)
   return (
     <Estado erro={erro} carregando={carregando} vazio={!dados} tentar={recarregar}>
-      {dados?.length === 0 && <p className="vazio">Nada fora do normal na última coleta.</p>}
+      {dados?.length === 0 && <p className="vazio boa">Nada fora do normal na última coleta.</p>}
 
       {gerais.length > 0 && (
         <>

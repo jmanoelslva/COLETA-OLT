@@ -41,7 +41,7 @@ export function AbaAlarmes({ olt }: { olt: DetalheOlt }) {
           </button>
         ))}
       </div>
-      {lista.length === 0 && <p className="vazio">Nenhum alarme ativo{sev ? ' com essa gravidade' : ''}.</p>}
+      {lista.length === 0 && <p className="vazio boa">Nenhum alarme ativo{sev ? ' com essa gravidade' : ''}.</p>}
       <table className="tabela">
         <thead>
           <tr><th>Gravidade</th><th>Alarme</th><th>Onde</th><th>Desde</th></tr>

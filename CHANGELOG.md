@@ -16,6 +16,15 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ### Alterado
 
+- Visual renovado com cara de app: cartões com canto arredondado e sombra leve,
+  padrões únicos (tokens) de cor, canto, sombra e animação, efeito de toque,
+  campos com foco destacado, cabeçalho fixo respeitando a área segura do celular.
+- No celular, as abas da OLT viram uma barra inferior com ícones (Diagnóstico,
+  Alarmes, Histórico, ONUs, Equipamento); no computador ficam no alto, também fixas.
+- Carregamento com esqueleto da lista no lugar de "Carregando…", erro com ícone,
+  estado vazio com sinal de "tudo certo" quando a falta de itens é boa notícia e
+  resultado de "Atualizar da OLT agora" em faixa colorida.
+- Zoom manual desligado, como no app técnico.
 - Lista de ONUs: colunas com título ("Na ONU", "Na OLT") no lugar das setas ▼▲,
   sinal em etiquetas, motivo offline em português ("sem sinal (LOS)", "sem energia")
   com cor por motivo e seta de "abrir" em cada linha.

@@ -10,13 +10,15 @@ import { AbaEquipamento } from './abas/AbaEquipamento'
 import { AbaHistorico } from './abas/AbaHistorico'
 import { AbaOnus } from './abas/AbaOnus'
 import { Voltar } from '../componentes/Voltar'
+import { Icone } from '../componentes/Icone'
 
+// No celular as abas viram a barra de baixo (ícone + nome curto).
 const ABAS = [
-  { id: 'diagnostico', nome: 'Diagnóstico' },
-  { id: 'alarmes', nome: 'Alarmes ativos' },
-  { id: 'historico', nome: 'Histórico' },
-  { id: 'onus', nome: 'ONUs' },
-  { id: 'equipamento', nome: 'Equipamento' },
+  { id: 'diagnostico', nome: 'Diagnóstico', curto: 'Diagnóstico' },
+  { id: 'alarmes', nome: 'Alarmes ativos', curto: 'Alarmes' },
+  { id: 'historico', nome: 'Histórico', curto: 'Histórico' },
+  { id: 'onus', nome: 'ONUs', curto: 'ONUs' },
+  { id: 'equipamento', nome: 'Equipamento', curto: 'Equip.' },
 ] as const
 
 export function Olt() {
@@ -30,10 +32,12 @@ export function Olt() {
     const n = new URLSearchParams(busca)
     n.set('aba', a)
     setBusca(n, { replace: true })
+    // Trocando pela barra de baixo, começa a aba nova do topo.
+    if (window.matchMedia('(max-width: 759px)').matches) window.scrollTo({ top: 0 })
   }
 
   return (
-    <main className="pagina">
+    <main className="pagina com-barra-abas">
       <header className="topo">
         <Voltar para="/" rotulo="OLTs" />
         <div className="topo-acoes">
@@ -51,8 +55,11 @@ export function Olt() {
             <ColetarAgora olt={olt} aoTerminar={recarregar} />
             <nav className="abas" role="tablist" aria-label="Seções da OLT">
               {ABAS.map(a => (
-                <button key={a.id} role="tab" aria-selected={aba === a.id} className="aba" onClick={() => trocar(a.id)}>
-                  {a.nome}
+                <button key={a.id} role="tab" aria-selected={aba === a.id} className="aba" onClick={() => trocar(a.id)}
+                  aria-label={a.nome}>
+                  <Icone nome={a.id} />
+                  <span className="aba-nome">{a.nome}</span>
+                  <span className="aba-curto" aria-hidden="true">{a.curto}</span>
                 </button>
               ))}
             </nav>
@@ -116,8 +123,8 @@ function ColetarAgora({ olt, aoTerminar }: { olt: DetalheOlt; aoTerminar: () => 
 
   return (
     <div className="coletar">
-      <button className="botao-sec" aria-expanded={aberto} onClick={() => setAberto(a => !a)}>
-        Atualizar da OLT agora
+      <button className="botao-sec com-icone" aria-expanded={aberto} onClick={() => setAberto(a => !a)}>
+        <Icone nome="atualizar" tamanho={18} /> Atualizar da OLT agora
       </button>
       {emExecucao.length > 0 && (
         <span className="sutil coletando">

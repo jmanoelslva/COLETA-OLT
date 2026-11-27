@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Severidade } from '../api'
 import { ROTULO_SEV } from '../formatos'
+import { Icone } from './Icone'
 
 /** Carrega dados e recarrega sozinho a cada `intervaloMs` (se dado). */
 export function useDados<T>(carregar: () => Promise<T>, deps: unknown[], intervaloMs?: number) {
@@ -40,13 +41,30 @@ export function Estado({ erro, carregando, vazio, children, tentar }: {
   if (erro) {
     return (
       <div className="aviso aviso-erro" role="alert">
-        <p>{erro}</p>
-        {tentar && <button className="botao-sec" onClick={tentar}>Tentar de novo</button>}
+        <Icone nome="erro" />
+        <div>
+          <p>{erro}</p>
+          {tentar && <button className="botao-sec" onClick={tentar}>Tentar de novo</button>}
+        </div>
       </div>
     )
   }
-  if (carregando && vazio) return <p className="carregando" aria-busy="true">Carregando…</p>
+  if (carregando && vazio) return <Esqueleto />
   return <>{children}</>
+}
+
+/** Placeholder no formato de lista enquanto carrega (melhor que "Carregando…" solto). */
+export function Esqueleto({ linhas = 5 }: { linhas?: number }) {
+  return (
+    <div className="esqueleto" aria-busy="true" aria-label="Carregando">
+      {Array.from({ length: linhas }, (_, i) => (
+        <div key={i} className="esq-linha">
+          <span className="esq-bloco esq-curto" />
+          <span className="esq-col"><span className="esq-bloco" /><span className="esq-bloco esq-fino" /></span>
+        </div>
+      ))}
+    </div>
+  )
 }
 
 export function Sev({ s }: { s: Severidade }) {
