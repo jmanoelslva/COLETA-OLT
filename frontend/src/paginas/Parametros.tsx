@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { TrocarSenhaAdmin } from '../admin'
 import { api, ErroApi, type Parametros as P } from '../api'
 import { useParametros } from '../parametros'
-import { Voltar } from '../componentes/Voltar'
+import { useCabecalho } from '../componentes/cabecalho'
 
 interface Campo { chave: string; nome: string; unidade: string; passo?: number; ajuda?: string }
 
@@ -121,13 +121,10 @@ export function Parametros() {
     }
   }
 
+  useCabecalho({ titulo: 'Configurações', subtitulo: `Coletor de OLTs, versão ${__VERSAO__}`, voltarPara: '/', voltarRotulo: 'OLTs' }, [])
+
   return (
     <main className="pagina">
-      <header className="topo">
-        <Voltar para="/" rotulo="OLTs" />
-        <h1>Configurações</h1>
-        <p className="sutil">Coletor de OLTs, versão {__VERSAO__}</p>
-      </header>
       {!valores && !msg && <p className="carregando">Carregando…</p>}
       {valores && (
         <form onSubmit={salvar} className="form-parametros">

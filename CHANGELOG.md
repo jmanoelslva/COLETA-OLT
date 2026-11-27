@@ -16,6 +16,18 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ### Alterado
 
+- Layout novo, conforme a proposta visual aprovada:
+  - cada tela tem cabeçalho próprio na barra do topo (voltar, título, subtítulo e
+    ação); na OLT, o botão de atualizar da OLT fica no cabeçalho;
+  - tela inicial com cabeçalho escuro (busca e números da rede), o problema mais
+    grave em destaque (os demais abrem num toque) e a lista de OLTs da mais grave
+    para a menos grave, com anel de % online, resumo e faixa de PONs;
+  - ONUs: busca e botão Filtros com contador, PONs numa linha rolável, filtros
+    ativos em chips com ×, contagem "X de Y" e folha de filtros (situação, motivo
+    offline, faixa de sinal e ordenação: posição, pior sinal, nome, mais alarmes);
+  - ONU em cartões: situação com régua das faixas de sinal, dica de ação, ler
+    agora, identificação com copiar serial, gráfico e eventos;
+  - Diagnóstico com seletor Tudo / PON e equipamento / ONUs e ícones por tipo.
 - Visual renovado com cara de app: cartões com canto arredondado e sombra leve,
   padrões únicos (tokens) de cor, canto, sombra e animação, efeito de toque,
   campos com foco destacado, cabeçalho fixo respeitando a área segura do celular.

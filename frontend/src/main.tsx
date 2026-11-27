@@ -1,6 +1,8 @@
 import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Link, NavLink, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { ProvedorCabecalho, useDadosCabecalho } from './componentes/cabecalho'
+import { Voltar } from './componentes/Voltar'
 import { FormOlt } from './paginas/FormOlt'
 import { Olt } from './paginas/Olt'
 import { Olts } from './paginas/Olts'
@@ -24,12 +26,25 @@ function LinkConfiguracoes() {
   return admin ? <NavLink to="/configuracoes" className="barra-link">Configurações</NavLink> : null
 }
 
-function App() {
+/** Barra do topo: numa tela interna vira cabeçalho dela (voltar, título, ação). */
+function BarraTopo() {
+  const cab = useDadosCabecalho()
+  const { pathname } = useLocation()
+  if (cab) {
+    return (
+      <div className="barra barra-tela">
+        <Voltar para={cab.voltarPara} rotulo={cab.voltarRotulo} icone />
+        <span className="barra-titulo">
+          <strong>{cab.titulo}</strong>
+          {cab.subtitulo && <span>{cab.subtitulo}</span>}
+        </span>
+        {cab.acao}
+      </div>
+    )
+  }
   return (
-    <ProvedorAdmin>
-    <ProvedorParametros>
-      <div className="barra">
-        <span className="barra-esquerda">
+    <div className={pathname === '/' ? 'barra barra-inicio' : 'barra'}>
+      <span className="barra-esquerda">
         {/* Dentro do app técnico: volta para ele (sai do coletor, recarrega o PWA). */}
         {DENTRO_DO_TECNICO && (
           <a href="/" className="voltar-tecnico" aria-label="Voltar para o app técnico">
@@ -52,7 +67,16 @@ function App() {
           <LinkConfiguracoes />
           <BotaoAdmin />
         </span>
-      </div>
+    </div>
+  )
+}
+
+function App() {
+  return (
+    <ProvedorAdmin>
+    <ProvedorParametros>
+    <ProvedorCabecalho>
+      <BarraTopo />
       <Routes>
         <Route path="/" element={<Olts />} />
         <Route path="/olts/nova" element={<SoAdmin><FormOlt /></SoAdmin>} />
@@ -62,6 +86,7 @@ function App() {
         <Route path="/configuracoes" element={<SoAdmin><Parametros /></SoAdmin>} />
         <Route path="*" element={<main className="pagina"><p className="vazio">Página não encontrada. <Link to="/">Voltar às OLTs</Link></p></main>} />
       </Routes>
+    </ProvedorCabecalho>
     </ProvedorParametros>
     </ProvedorAdmin>
   )

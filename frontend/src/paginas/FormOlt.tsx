@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { api, ErroApi, type CadastroOlt, type Fabricante, type ResultadoTeste } from '../api'
-import { Voltar } from '../componentes/Voltar'
+import { useCabecalho } from '../componentes/cabecalho'
 
 const VAZIO: CadastroOlt = {
   id: '', nome: '', fabricante: 'cdata', modelo: '', host: '', porta_ssh: 22, usuario: '',
@@ -116,12 +116,14 @@ export function FormOlt() {
 
   const Erro = ({ k }: { k: string }) => (erros[k] ? <small className="erro-campo" id={`e-${k}`}>{erros[k]}</small> : null)
 
+  useCabecalho({
+    titulo: novo ? 'Cadastrar OLT' : 'Editar OLT',
+    subtitulo: novo ? undefined : f.nome || id,
+    voltarPara: novo ? '/' : `/olt/${id}`, voltarRotulo: novo ? 'OLTs' : f.nome || id || 'OLT',
+  }, [novo, f.nome, id])
+
   return (
     <main className="pagina">
-      <header className="topo">
-        <Voltar para={novo ? '/' : `/olt/${id}`} rotulo={novo ? 'OLTs' : f.nome || id || 'OLT'} />
-        <h1>{novo ? 'Cadastrar OLT' : 'Editar OLT'}</h1>
-      </header>
 
       <form className="form-olt" onSubmit={salvar} noValidate>
         <fieldset>

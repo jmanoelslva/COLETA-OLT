@@ -3,13 +3,13 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { useAdmin } from '../admin'
 import { api, type DetalheOlt } from '../api'
 import { Estado, useDados } from '../componentes/comum'
-import { NOME_COLETA, duracao, ha, quando } from '../formatos'
+import { NOME_COLETA, duracao, ha } from '../formatos'
 import { AbaAlarmes } from './abas/AbaAlarmes'
 import { AbaDiagnostico } from './abas/AbaDiagnostico'
 import { AbaEquipamento } from './abas/AbaEquipamento'
 import { AbaHistorico } from './abas/AbaHistorico'
 import { AbaOnus } from './abas/AbaOnus'
-import { Voltar } from '../componentes/Voltar'
+import { useCabecalho } from '../componentes/cabecalho'
 import { Icone } from '../componentes/Icone'
 
 // No celular as abas viram a barra de baixo (ícone + nome curto).
@@ -27,6 +27,24 @@ export function Olt() {
   const aba = busca.get('aba') ?? 'diagnostico'
   const { dados: olt, erro, carregando, recarregar } = useDados(() => api.olt(id), [id], 20_000)
   const { admin } = useAdmin()
+  const [coletarAberto, setColetarAberto] = useState(false)
+  const online = olt?.portas.reduce((n, p) => n + p.onus_online, 0) ?? 0
+  const total = olt?.portas.reduce((n, p) => n + p.onus_total, 0) ?? 0
+  const emExecucao = olt?.faixas.map(f => f.em_execucao).find(Boolean)
+
+  useCabecalho({
+    titulo: olt?.nome ?? id,
+    subtitulo: olt ? <>{online}/{total} online · {emExecucao
+      ? <span className="coletando">{NOME_COLETA[emExecucao.tipo] ?? emExecucao.tipo}…</span>
+      : `alarmes lidos ${ha(olt.coletas.alarmes?.ultimo_ok)}`}</> : undefined,
+    voltarPara: '/', voltarRotulo: 'OLTs',
+    acao: olt?.coleta_suportada ? (
+      <button type="button" className="barra-acao" aria-expanded={coletarAberto} aria-label="Atualizar da OLT agora"
+        title="Atualizar da OLT agora" onClick={() => setColetarAberto(a => !a)}>
+        <Icone nome="atualizar" tamanho={20} />
+      </button>
+    ) : undefined,
+  }, [olt, id, coletarAberto, online, total, emExecucao?.tipo])
 
   const trocar = (a: string) => {
     const n = new URLSearchParams(busca)
@@ -38,21 +56,14 @@ export function Olt() {
 
   return (
     <main className="pagina com-barra-abas">
-      <header className="topo">
-        <Voltar para="/" rotulo="OLTs" />
-        <div className="topo-acoes">
-          <h1>{olt?.nome ?? id}</h1>
-          {admin && <Link to={`/olt/${id}/editar`} className="botao-sec">Editar cadastro</Link>}
-        </div>
-        {olt && <Resumo olt={olt} />}
-      </header>
+      {olt && <Resumo olt={olt} admin={admin} />}
       <Estado erro={erro} carregando={carregando} vazio={!olt} tentar={recarregar}>
         {olt && !olt.coleta_suportada && (
           <p className="vazio">A coleta de {olt.fabricante_nome} ainda não está disponível. O cadastro está salvo e o acesso pode ser testado em Editar cadastro.</p>
         )}
         {olt && olt.coleta_suportada && (
           <>
-            <ColetarAgora olt={olt} aoTerminar={recarregar} />
+            {coletarAberto && <ColetarAgora olt={olt} aoTerminar={recarregar} />}
             <nav className="abas" role="tablist" aria-label="Seções da OLT">
               {ABAS.map(a => (
                 <button key={a.id} role="tab" aria-selected={aba === a.id} className="aba" onClick={() => trocar(a.id)}
@@ -77,15 +88,15 @@ export function Olt() {
   )
 }
 
-function Resumo({ olt }: { olt: DetalheOlt }) {
+function Resumo({ olt, admin }: { olt: DetalheOlt; admin: boolean }) {
   const s = olt.status
-  const ok = olt.coletas.alarmes?.ultimo_ok
   return (
-    <div className="onu-meta">
-      <span className="etiqueta">{olt.hostname ?? olt.host}</span>
+    <div className="onu-meta topo-meta">
+      <span className="etiqueta">{olt.modelo || olt.fabricante_nome}</span>
       {s && <span className="etiqueta">Ligada há {duracao(s.uptime_s)}</span>}
       {s?.temp_placa != null && <span className="etiqueta">{s.temp_placa.toFixed(0)} °C</span>}
-      <span className="etiqueta sutil">Alarmes lidos {ha(ok)}</span>
+      {s?.cpu != null && <span className="etiqueta">CPU {s.cpu.toFixed(0)}%</span>}
+      {admin && <Link to={`/olt/${olt.id}/editar`} className="etiqueta etiqueta-link">Editar cadastro</Link>}
     </div>
   )
 }
@@ -98,13 +109,10 @@ const TIPOS = [
 ]
 
 function ColetarAgora({ olt, aoTerminar }: { olt: DetalheOlt; aoTerminar: () => void }) {
-  const [aberto, setAberto] = useState(false)
   const [tipo, setTipo] = useState('alarmes')
   const [porta, setPorta] = useState<number | ''>('')
   const [rodando, setRodando] = useState(false)
   const [msg, setMsg] = useState<{ ok: boolean; texto: string } | null>(null)
-
-  const emExecucao = olt.faixas.map(f => f.em_execucao).filter(Boolean)
 
   const coletar = async () => {
     setRodando(true)
@@ -122,16 +130,8 @@ function ColetarAgora({ olt, aoTerminar }: { olt: DetalheOlt; aoTerminar: () => 
 
   return (
     <div className="coletar">
-      <button className="botao-sec com-icone" aria-expanded={aberto} onClick={() => setAberto(a => !a)}>
-        <Icone nome="atualizar" tamanho={18} /> Atualizar da OLT agora
-      </button>
-      {emExecucao.length > 0 && (
-        <span className="sutil coletando">
-          Agora: {emExecucao.map(e => NOME_COLETA[e!.tipo] ?? e!.tipo).join(' e ')}, desde {quando(emExecucao[0]!.inicio)}
-        </span>
-      )}
-      {aberto && (
         <div className="coletar-form">
+          <h2 className="titulo-grupo">Atualizar da OLT agora</h2>
           <fieldset>
             <legend>O que coletar</legend>
             {TIPOS.filter(t => t.id !== 'rx_olt' || olt.coleta_rx_olt).map(t => (
@@ -155,7 +155,6 @@ function ColetarAgora({ olt, aoTerminar }: { olt: DetalheOlt; aoTerminar: () => 
           </button>
           {msg && <p className={msg.ok ? 'ok' : 'aviso-erro'} role="status">{msg.texto}</p>}
         </div>
-      )}
     </div>
   )
 }
