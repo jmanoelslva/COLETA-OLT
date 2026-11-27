@@ -12,12 +12,18 @@ const dataHora = new Intl.DateTimeFormat('pt-BR', {
   day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit',
 })
 const hora = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit' })
+const dataHoraSeg = new Intl.DateTimeFormat('pt-BR', {
+  day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit',
+})
+const horaSeg = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
 
-export function quando(iso: string | null | undefined): string {
+/** `segundos`: hh:mm:ss (linha do tempo de eventos, onde a ordem exata importa). */
+export function quando(iso: string | null | undefined, segundos = false): string {
   if (!iso) return '—'
   const d = new Date(iso)
   const hoje = new Date()
-  return d.toDateString() === hoje.toDateString() ? `hoje ${hora.format(d)}` : dataHora.format(d)
+  if (d.toDateString() === hoje.toDateString()) return `hoje ${(segundos ? horaSeg : hora).format(d)}`
+  return (segundos ? dataHoraSeg : dataHora).format(d)
 }
 
 export function ha(iso: string | null | undefined): string {

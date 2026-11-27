@@ -249,7 +249,7 @@ input[type='search'] { flex: 1 1 260px; }
 .lt-quando { font-size: 0.85rem; color: var(--sutil); }
 .lt-o-que { display: flex; gap: 0.5rem; align-items: baseline; flex-wrap: wrap; }
 @media (min-width: 760px) {
-  .linha-tempo li { grid-template-columns: 8.5rem 1fr 14rem; align-items: baseline; }
+  .linha-tempo li { grid-template-columns: 9.5rem 1fr 14rem; align-items: baseline; }
 }
 
 /* ---------- ONUs ---------- */

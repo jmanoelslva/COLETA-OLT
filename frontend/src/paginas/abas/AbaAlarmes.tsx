@@ -14,13 +14,13 @@ export function Local({ a, oltId }: { a: Alarme; oltId: string }) {
   )
 }
 
-export function DataAlarme({ a }: { a: Alarme }) {
+export function DataAlarme({ a, segundos = false }: { a: Alarme; segundos?: boolean }) {
   if (!a.data_utc) {
     return <span className="sutil" title={`A OLT registrou ${a.data_olt}, mas estava sem relógio`}>data desconhecida</span>
   }
   return (
     <time dateTime={a.data_utc} title={a.data_estimada ? `A OLT registrou ${a.data_olt} (estava sem relógio)` : undefined}>
-      {quando(a.data_utc)}{a.data_estimada ? <span className="sutil"> estimada</span> : null}
+      {quando(a.data_utc, segundos)}{a.data_estimada ? <span className="sutil"> estimada</span> : null}
     </time>
   )
 }

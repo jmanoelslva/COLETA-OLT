@@ -53,7 +53,7 @@ export function AbaHistorico({ olt, porta, onuId }: { olt: DetalheOlt | { id: st
         <ol className="linha-tempo">
           {dados?.eventos.map(e => (
             <li key={e.id} className={e.acao === 'normalizou' ? 'normalizou' : ''}>
-              <span className="lt-quando"><DataAlarme a={e} /></span>
+              <span className="lt-quando"><DataAlarme a={e} segundos /></span>
               <span className="lt-o-que">
                 {e.acao === 'normalizou' ? <span className="sev sev-ok">Normalizou</span> : <Sev s={e.severidade} />}
                 {e.rotulo}
