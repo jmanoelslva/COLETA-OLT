@@ -931,3 +931,12 @@ html, body { overscroll-behavior-y: none; }
 @keyframes girar { from { transform: translate(-50%, 56px) rotate(0); } to { transform: translate(-50%, 56px) rotate(360deg); } }
 /* Link e imagem não "descolam" ao segurar e arrastar (como no app técnico). */
 a, img { -webkit-user-drag: none; }
+/* "ONUs individuais" da tela inicial: chips no lugar de links sublinhados. */
+.atencao-onus { align-items: center; gap: 0.4rem; }
+.atencao-onus a {
+  display: inline-flex; align-items: center; min-height: 34px; padding: 0.2rem 0.75rem; text-decoration: none;
+  border: 1px solid var(--linha); border-radius: 999px; background: var(--painel); box-shadow: var(--sombra);
+  font-size: 0.86rem; font-weight: 600; transition: transform var(--anima), border-color var(--anima);
+}
+.atencao-onus a:hover { border-color: var(--tinta); }
+.atencao-onus a:active { transform: var(--toque); }
