@@ -129,6 +129,68 @@ sudo chmod 600 /opt/coletor-olt/dados/chave.key
 sudo systemctl start coletor-olt
 ```
 
+## Migrar o banco para outro servidor
+
+Vão **juntos** `coletor.sqlite3` e `chave.key` (decifra as senhas das OLTs; sem ela o
+coletor não entra nas OLTs). Ficam em `/opt/coletor-olt/dados/`.
+
+| Arquivo | Conteúdo |
+|---|---|
+| `coletor.sqlite3` | OLTs, histórico, parâmetros, ACL de IPs e login de admin |
+| `chave.key` | Chave das senhas das OLTs (obrigatório) |
+| `known_hosts` | Chaves SSH das OLTs (opcional; sem ele, aceita de novo) |
+| `coletor.sqlite3-wal` / `-shm` | Levar também, se existirem |
+
+1. Origem — parar, conferir e empacotar (o servidor não tem `sqlite3`; o teste usa `python3`
+   e deve responder `ok`):
+
+   ```bash
+   sudo systemctl stop coletor-olt
+   cd /opt/coletor-olt/dados
+   python3 -c "import sqlite3; print(sqlite3.connect('file:coletor.sqlite3?mode=ro', uri=True).execute('PRAGMA integrity_check').fetchone()[0])"
+   sudo tar czf /root/coletor-dados.tgz coletor.sqlite3* chave.key known_hosts
+   sudo chmod 600 /root/coletor-dados.tgz
+   sudo systemctl start coletor-olt   # só se a origem continuar em uso
+   ```
+
+2. Destino — instalar o coletor antes (cria usuário, pastas, `config/` e serviço):
+   `sudo bash /opt/coletor-olt/deploy/install.sh`.
+
+3. Copiar: `scp /root/coletor-dados.tgz root@DESTINO:/root/`.
+
+4. Destino — trocar os dados com o serviço parado:
+
+   ```bash
+   sudo systemctl stop coletor-olt
+   cd /opt/coletor-olt/dados
+   sudo rm -f coletor.sqlite3*            # banco vazio do instalador
+   sudo tar xzf /root/coletor-dados.tgz
+   sudo chown coletor-olt:coletor-olt coletor.sqlite3* chave.key known_hosts
+   sudo chmod 600 chave.key
+   sudo systemctl start coletor-olt
+   ```
+
+5. Conferir:
+
+   ```bash
+   systemctl is-active coletor-olt
+   curl -s 127.0.0.1:8090/api/olts | python3 -c "import json,sys; print(len(json.load(sys.stdin)), 'OLTs')"
+   journalctl -u coletor-olt --since "-5 min" --no-pager | grep -i "erro\|traceback"
+   ```
+
+   Mesma quantidade de OLTs e sem erro de senha/decifragem = ok. Apagar
+   `/root/coletor-dados.tgz` nas duas máquinas (tem as senhas das OLTs).
+
+Atenção:
+
+- **ACL de IPs, admin e parâmetros** vão no banco. IPs da rede antiga na ACL bloqueiam o
+  acesso no destino: ajustar pelo admin ou deixar a lista vazia.
+- **Token de integração** não vai no banco: fica em `config/coletor.env`
+  (`COLETOR_SERVICO_TOKEN`) e o instalador do destino gera outro. Copiar o valor para o
+  `COLETOR_SERVICO_TOKEN` do `backend.env` do app técnico, senão o histórico de sinal some.
+- **Rede:** o destino precisa alcançar as OLTs pelos mesmos IPs (VPN, túnel, rota).
+- **Mesmo servidor, outra pasta:** parar o serviço, `mv` e religar (mesmo disco = só renomeia).
+
 ## Verificar
 
 ```bash
