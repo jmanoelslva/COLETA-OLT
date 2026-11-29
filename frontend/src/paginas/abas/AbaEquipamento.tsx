@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { useAdmin } from '../../admin'
 import { api, type DetalheOlt } from '../../api'
+import { Berco } from '../../componentes/Berco'
 import { GraficoSinal } from '../../componentes/GraficoSinal'
 import { useDados } from '../../componentes/comum'
 import { dbm, duracao, ha, num, quando } from '../../formatos'
@@ -125,7 +126,7 @@ function PortasPon({ olt }: { olt: DetalheOlt }) {
             const modulo = [p.sfp?.vendor, p.sfp?.produto].filter(Boolean).join(' ')
             return (
               <li key={p.porta} className={`pp-linha pp-${e.classe}`}>
-                <span className="pp-berco" title={e.texto}><i aria-hidden="true" /><b>{p.porta}</b></span>
+                <Berco estado={e.classe === 'up' ? 'ok' : e.classe === 'down' ? 'critico' : 'apagado'} titulo={e.texto}>{p.porta}</Berco>
                 <span className="pp-uso">
                   <span className="pp-estado">{e.texto}</span>
                   <span className="pp-onus"><b>{p.onus_online}</b>/{p.onus_total}</span>

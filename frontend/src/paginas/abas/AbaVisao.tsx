@@ -1,6 +1,7 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { api, type DetalheOlt, type Incidente, type Onu } from '../../api'
 import { Estado, useDados } from '../../componentes/comum'
+import { Berco, type EstadoLed } from '../../componentes/Berco'
 import { Icone } from '../../componentes/Icone'
 import { motivoOffline } from '../../formatos'
 import { ListaOcorrencias, ListaOnusProblema } from '../Rede'
@@ -96,18 +97,22 @@ function CartoesPon({ oltId, pons }: { oltId: string; pons: Pon[] }) {
     <div className="pons">
       {pons.map(p => {
         const fora = p.total - p.online
-        const cor = p.total === 0 ? 'p-vazia' : p.online === 0 || p.sinal >= 3 ? 'p-critico' : fora > 0 ? 'p-atencao' : ''
+        const led: EstadoLed = p.total === 0 ? 'apagado' : p.online === 0 || p.sinal >= 3 ? 'critico'
+          : fora > 0 && p.energia === fora ? 'energia' : fora > 0 ? 'atencao' : 'ok'
         const w = (n: number) => ({ width: `${p.total ? (n / p.total) * 100 : 0}%` })
         return (
-          <button key={p.porta} type="button" className={`pon ${cor}`} onClick={() => { ir(`/olt/${oltId}?aba=onus&porta=${p.porta}`, { replace: true }); window.scrollTo({ top: 0 }) }}>
-            <span className="pon-topo"><strong>PON {p.porta}</strong><span>{p.online}/{p.total}</span></span>
-            <span className="pon-barra" aria-hidden="true">
-              <i style={w(p.online)} /><i className="b-energia" style={w(p.energia)} />
-              <i className="b-sinal" style={w(p.sinal)} /><i className="b-outro" style={w(p.outro)} />
-            </span>
-            <span className="pon-nota">
-              {p.total === 0 ? 'sem ONUs' : !fora ? 'todas online'
-                : [p.energia && `${p.energia} energia`, p.sinal && `${p.sinal} sem sinal`, p.outro && `${p.outro} outros`].filter(Boolean).join(' · ')}
+          <button key={p.porta} type="button" className="pon" onClick={() => { ir(`/olt/${oltId}?aba=onus&porta=${p.porta}`, { replace: true }); window.scrollTo({ top: 0 }) }}>
+            <Berco estado={led} titulo={`PON ${p.porta}`}>{p.porta}</Berco>
+            <span className="pon-info">
+              <span className="pon-topo"><strong>{p.online}</strong>/{p.total} online</span>
+              <span className="pon-barra" aria-hidden="true">
+                <i style={w(p.online)} /><i className="b-energia" style={w(p.energia)} />
+                <i className="b-sinal" style={w(p.sinal)} /><i className="b-outro" style={w(p.outro)} />
+              </span>
+              <span className="pon-nota">
+                {p.total === 0 ? 'sem ONUs' : !fora ? 'todas online'
+                  : [p.energia && `${p.energia} energia`, p.sinal && `${p.sinal} sem sinal`, p.outro && `${p.outro} outros`].filter(Boolean).join(', ')}
+              </span>
             </span>
           </button>
         )

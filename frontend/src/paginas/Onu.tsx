@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { api } from '../api'
 import { GraficoSinal } from '../componentes/GraficoSinal'
+import { Berco } from '../componentes/Berco'
 import { BotaoCopiar, Estado, Regua, useDados } from '../componentes/comum'
 import { ROTULO_CLASSE, ROTULO_MOTIVO, dataOlt, dbm, duracao, estadoOlt, ha, haDataOlt, motivoOffline, num, textoOffline, type MotivoOffline } from '../formatos'
 import { useParametros } from '../parametros'
@@ -70,10 +71,16 @@ export function Onu() {
           <div className="colunas">
             <div className="coluna">
             <section className={`cartao situacao s-${situacao}`} aria-label="Situação">
+              <div className="situacao-cabeca">
+              <Berco estado={situacao === 'critico' || situacao === 'sinal' ? 'critico' : situacao === 'energia' ? 'energia' : situacao === 'atencao' ? 'atencao' : 'ok'}
+                titulo={onu.online ? 'Online' : 'Fora do ar'}>{porta}/{onuId}</Berco>
+              <div>
               <h2>{onu.online
                 ? (onu.classe_rx === 'sem_leitura' ? 'Online' : `Online, sinal ${ROTULO_CLASSE[onu.classe_rx].toLowerCase()}`)
                 : `Fora do ar: ${motivo === 'outro' ? onu.last_down_cause : ROTULO_MOTIVO[motivo]}`}</h2>
-              <p className="situacao-sub">{[desde, onu.online && onu.sinal_em ? `lido ${ha(onu.sinal_em)}` : ''].filter(Boolean).join(' · ')}</p>
+              <p className="situacao-sub">{[desde, onu.online && onu.sinal_em ? `lido ${ha(onu.sinal_em)}` : ''].filter(Boolean).join(', ')}</p>
+              </div>
+              </div>
 
               {!onu.online && (
                 <div className={`dica d-${motivo}`} role="note">

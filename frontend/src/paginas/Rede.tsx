@@ -3,9 +3,10 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { useAdmin } from '../admin'
 import { api, type Incidente, type ResultadoBusca, type ResumoOlt } from '../api'
 import { useCabecalho } from '../componentes/cabecalho'
+import { Berco, type EstadoLed } from '../componentes/Berco'
 import { Estado, Seta, useDados } from '../componentes/comum'
 import { Icone } from '../componentes/Icone'
-import { ROTULO_CLASSE, dbm, ha, motivoOffline, textoOffline } from '../formatos'
+import { ROTULO_CLASSE, ROTULO_SEV, dbm, ha, motivoOffline, textoOffline } from '../formatos'
 
 /* ---------- dados da rede: uma busca só, compartilhada pelo menu e pelas telas ---------- */
 
@@ -13,6 +14,7 @@ type Saude = 'ok' | 'atencao' | 'critico' | 'sem_dados' | 'pausada'
 const ROTULO_SAUDE: Record<Saude, string> = {
   ok: 'Normal', atencao: 'Atenção', critico: 'Crítico', sem_dados: 'Sem coleta', pausada: 'Pausada',
 }
+const LED_SAUDE: Record<Saude, EstadoLed> = { ok: 'ok', atencao: 'atencao', critico: 'critico', sem_dados: 'apagado', pausada: 'apagado' }
 const PESO_SEV: Record<string, number> = { critico: 0, maior: 1, menor: 2, info: 3 }
 // Problema de uma ONU só: fica em "ONUs", fora das ocorrências de PON/OLT.
 export const POR_ONU = new Set(['onu_critica', 'onu_oscilando', 'sn_duplicado'])
@@ -156,25 +158,28 @@ function Numeros({ olts }: { olts: ResumoOlt[] }) {
   )
 }
 
-/** Faixa de cor = gravidade (energia em roxo); à direita, quantos clientes. */
+/** Berço = quantos clientes (ou o que foi afetado), LED = gravidade (energia em roxo). */
 export function ListaOcorrencias({ itens }: { itens: Ocorrencia[] }) {
   return (
     <ul className="ocorrencias">
       {itens.map(({ oltId, oltNome, i }, n) => {
-        const cor = i.categoria === 'queda_energia' ? 'energia' : i.severidade
-        const onde = [oltNome, i.porta != null && `PON ${i.porta}`].filter(Boolean).join(' · ')
+        const led: EstadoLed = i.categoria === 'queda_energia' ? 'energia'
+          : i.severidade === 'critico' ? 'critico' : i.severidade === 'maior' ? 'atencao' : 'apagado'
+        const qtd = i.onus?.length ?? 0
+        const onde = [oltNome, i.porta != null && `PON ${i.porta}`, qtd > 0 && `${qtd} ${qtd === 1 ? 'cliente' : 'clientes'}`]
+          .filter(Boolean).join(', ')
         return (
           <li key={n}>
-            <Link to={destino(oltId, i)} className={`oc oc-${cor}`}>
-              <span className="oc-faixa" />
+            <Link to={destino(oltId, i)} className="oc">
+              <Berco estado={led} titulo={ROTULO_SEV[i.severidade]}>
+                {qtd || <Icone nome={i.porta != null ? 'onus' : 'equipamento'} tamanho={20} />}
+              </Berco>
               <span className="oc-corpo">
-                {onde && <span className="oc-onde">{onde}</span>}
                 <span className="oc-titulo">{i.titulo}</span>
+                {onde && <span className="oc-onde">{onde}</span>}
                 <span className="oc-acao">{i.texto}</span>
               </span>
-              <span className="oc-lado">
-                {i.onus?.length ? <><strong>{i.onus.length}</strong><span>{i.onus.length === 1 ? 'cliente' : 'clientes'}</span></> : <Seta />}
-              </span>
+              <Seta />
             </Link>
           </li>
         )
@@ -195,7 +200,7 @@ function LinhaOlt({ o, saude }: { o: ResumoOlt; saude: Saude }) {
   return (
     <li>
       <Link to={`/olt/${o.id}`} className="linha-olt">
-        <span className={`ponto ponto-${saude}`} title={ROTULO_SAUDE[saude]} />
+        <Berco pequeno estado={LED_SAUDE[saude]} titulo={ROTULO_SAUDE[saude]}><Icone nome="equipamento" tamanho={18} /></Berco>
         <span className="linha-olt-nome">
           <strong>{o.nome}</strong>
           {saude === 'pausada' ? <small>{ROTULO_SAUDE[saude]}</small> : <FaixaPons o={o} />}
@@ -305,7 +310,8 @@ function CartaoOlt({ o, saude }: { o: ResumoOlt; saude: Saude }) {
   return (
     <Link to={`/olt/${o.id}`} className={`olt-card s-${saude}`}>
       <span className="olt-topo">
-        <span>
+        <Berco estado={LED_SAUDE[saude]} titulo={ROTULO_SAUDE[saude]}><Icone nome="equipamento" tamanho={20} /></Berco>
+        <span className="olt-nome">
           <h3>{o.nome}</h3>
           <p>{o.modelo || o.fabricante_nome}</p>
         </span>
@@ -367,7 +373,7 @@ function BuscaGlobal({ focar = false }: { focar?: boolean }) {
       <label className="busca-campo">
         <Icone nome="busca" tamanho={20} />
         <input ref={campo} type="search" value={texto} onChange={e => setTexto(e.target.value)} enterKeyHint="search"
-          placeholder="Nome do cliente ou serial da ONU" aria-label="Buscar cliente ou serial em todas as OLTs" />
+          placeholder="Nome do cliente ou serial da ONU…" aria-label="Buscar cliente ou serial em todas as OLTs" />
         {texto && <button type="button" className="busca-limpar" onClick={() => setTexto('')} aria-label="Limpar busca">×</button>}
       </label>
       {!res && !erro && <p className="nota">Digite pelo menos 2 letras. Vale parte do nome ou do serial.</p>}

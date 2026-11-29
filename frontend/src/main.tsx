@@ -49,7 +49,7 @@ function BotaoPerfil({ aoAbrir }: { aoAbrir: () => void }) {
   const usuario = useUsuario()
   return (
     <button type="button" className="menu-item menu-perfil" onClick={aoAbrir}>
-      <b className="menu-avatar" aria-hidden="true">{iniciais(usuario)}</b>
+      <b className="menu-avatar" aria-hidden="true">{iniciais(usuario) || <Icone nome="config" tamanho={18} />}</b>
       <span>Configurações<small>{usuario ?? 'aparência e admin'}</small></span>
     </button>
   )

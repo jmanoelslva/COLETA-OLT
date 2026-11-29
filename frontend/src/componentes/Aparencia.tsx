@@ -29,7 +29,8 @@ export function aplicarAparencia() {
   raiz.setAttribute('data-theme', tema)
   if (solLigado()) raiz.setAttribute('data-sol', '1'); else raiz.removeAttribute('data-sol')
   if (textoGrande()) raiz.setAttribute('data-texto', 'grande'); else raiz.removeAttribute('data-texto')
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', tema === 'dark' && !solLigado() ? '#0a0f13' : '#111a22')
+  // Barra do navegador na cor do fundo da página.
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', solLigado() ? '#ffffff' : tema === 'dark' ? '#0d1318' : '#f3f5f8')
 }
 
 const ouvintes = new Set<() => void>()
@@ -52,7 +53,7 @@ export function useUsuario(): string | null {
 }
 
 export const iniciais = (nome: string | null) =>
-  (nome ?? '').split(/[\s._-]+/).filter(Boolean).slice(0, 2).map(p => p[0]).join('').toUpperCase() || 'OLT'
+  (nome ?? '').split(/[\s._-]+/).filter(Boolean).slice(0, 2).map(p => p[0]).join('').toUpperCase()
 
 /** Configurações (pelo perfil): aparência, admin, app técnico e versão — uma folha só, como no app técnico. */
 export function FolhaConfiguracoes({ aoFechar }: { aoFechar: () => void }) {
@@ -73,7 +74,7 @@ export function FolhaConfiguracoes({ aoFechar }: { aoFechar: () => void }) {
     <div className="config-fundo" onClick={aoFechar}>
       <div className="config" role="dialog" aria-modal="true" aria-label="Configurações" onClick={ev => ev.stopPropagation()}>
         <div className="config-perfil">
-          <span className="config-avatar" aria-hidden="true">{iniciais(usuario)}</span>
+          <span className="config-avatar" aria-hidden="true">{iniciais(usuario) || <Icone nome="config" tamanho={24} />}</span>
           <div>
             <h2>Configurações</h2>
             <p>{usuario ? `Conectado como ${usuario}` : 'Coletor de OLTs'}</p>

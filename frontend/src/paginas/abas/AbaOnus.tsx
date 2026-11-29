@@ -85,7 +85,7 @@ export function AbaOnus({ olt }: { olt: DetalheOlt }) {
         <div className="linha-busca">
           <label className="campo-busca">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
-            <input type="search" placeholder="Cliente ou serial nesta OLT" value={texto} enterKeyHint="search"
+            <input type="search" placeholder="Cliente ou serial nesta OLT…" value={texto} enterKeyHint="search"
               onChange={e => setTexto(e.target.value)} aria-label="Buscar ONU nesta OLT" />
           </label>
           <BotaoFiltros n={nFiltros} aoAbrir={() => setFolhaAberta(true)} />
