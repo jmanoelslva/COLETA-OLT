@@ -92,16 +92,13 @@ function App() {
   )
 }
 
-// Sem zoom, como no app técnico. O Safari do iPhone ignora user-scalable=no:
-// a pinça é bloqueada aqui; o toque duplo, pelo touch-action do CSS.
+// Sem zoom (Safari ignora user-scalable=no): pinça bloqueada aqui, toque duplo pelo touch-action do CSS.
 for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) {
   document.addEventListener(ev, e => e.preventDefault(), { passive: false })
 }
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault() }, { passive: false })
 
-// Puxar para atualizar próprio. O do navegador arrasta a página inteira (e a
-// barra de abas fixa junto); com overscroll-behavior: none no CSS ele não
-// acontece, e aqui só um indicador desce no topo — o resto da tela fica parado.
+// Puxar para atualizar próprio: o do navegador arrasta a barra fixa (desligado por overscroll-behavior no CSS).
 const LIMIAR_PX = 80
 const indicador = document.createElement('div')
 indicador.className = 'puxar'

@@ -1,0 +1,11 @@
+# FICTÍCIO — formato documentado da Huawei MA5800; trocar por captura real
+display ont optical-info 0 all
+  -----------------------------------------------------------------------------
+  ONT  Rx Power  Tx Power  OLT Rx ONT  Temperature  Voltage  Current
+  ID   (dBm)     (dBm)     Power(dBm)  (C)          (V)      (mA)
+  -----------------------------------------------------------------------------
+  0    -19.55    2.33      -21.42      45           3.240    12
+  1    -22.10    2.05      -24.80      41           3.280    11
+  -----------------------------------------------------------------------------
+
+MA5800-TESTE(config-if-gpon-0/1)#

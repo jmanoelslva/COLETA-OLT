@@ -7,6 +7,8 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não lançado]
 
+## [1.7.0] - 2026-11-29
+
 ### Adicionado
 
 - Suporte à Intelbras GPON 8820i, por Telnet: ONUs com sinal na ONU e na OLT,
@@ -21,6 +23,15 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
   própria OLT (Power Off = falta de energia, Onu Los = sem sinal); CPU,
   memória, temperatura, ventoinha, fontes, relógio e SFP das PONs. Requer
   `alarm all print disable` na OLT.
+- Suporte à ZTE ZXA10 C610 (Titan), por Telnet: por porta, fase da ONU (já
+  com o motivo: DyingGasp/LOS), serial e modelo, sinal na ONU e na OLT; alarmes
+  ativos e histórico com início e fim exatos; nome, distância e últimas quedas
+  da ONU aos poucos; CPU, memória, temperatura e SFP das portas.
+- Huawei MA5600T/MA5800: driver preparado e testado com OLT fictícia
+  (não validado em OLT real). Cadastro aceita porta 0 para Huawei e mostra
+  "Frame/slot" para Huawei e ZTE.
+- Intelbras 8820i passa a ler `onu status gpon <p> details`: grava também TX,
+  tensão, bias e temperatura da ONU.
 - Leitura da CLI troca o avanço de cursor (`ESC[nC`) por espaços, em vez de
   apagá-lo (a VSOL alinha as colunas assim).
 - Login aceita prompt com dica entre parênteses (`Username(1-32 chars):`).
@@ -404,7 +415,8 @@ SQLite e interface web para o técnico.
 - Testes dos parsers e das coletas contra saídas reais anonimizadas
   (`tests/fixtures`), simulador e OLT de desenvolvimento (`tools/`).
 
-[Não lançado]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.6.8...HEAD
+[Não lançado]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.6.8...v1.7.0
 [1.6.8]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.6.7...v1.6.8
 [1.6.7]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.6.6...v1.6.7
 [1.6.6]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.6.5...v1.6.6

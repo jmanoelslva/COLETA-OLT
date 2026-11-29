@@ -1,10 +1,4 @@
-"""Consulta de uma ONU pelo serial, para o backend do app técnico.
-
-O app técnico acha a ONU do cliente no Controllr (serial, OLT, porta e
-posição) e pede aqui o que o Controllr não guarda: histórico de sinal, quedas
-com motivo e hora, alarmes ativos e a situação da PON. O serial do Controllr é
-igual ao da OLT (12 caracteres, prefixo do fabricante + hexa, maiúsculas).
-"""
+"""Consulta de ONU pelo serial para o app técnico: sinais, quedas, alarmes e situação da PON."""
 
 from __future__ import annotations
 
@@ -14,8 +8,7 @@ from . import alarmes as cat
 from . import analise
 from .db import de_iso
 
-# Códigos que significam "a ONU caiu" (C-DATA: trio DGi/LOSi/LOFi; Datacom:
-# quedas detectadas pelo "Last down reason" — ver alarmes._CATALOGO).
+# Códigos de queda de ONU (ver alarmes._CATALOGO).
 CODIGOS_QUEDA = ("dgi", "losi", "lofi", "omcc", "ranging", "queda")
 
 
@@ -29,12 +22,7 @@ def normalizar_sn(sn: str) -> str:
 
 def localizar(c, sn: str | None = None, olt: str | None = None, porta: int | None = None,
               onu_id: int | None = None) -> dict:
-    """Linha da ONU em `onus` + `olt_nome`/`fabricante`.
-
-    Pelo serial (preferido): se a mesma ONU aparecer em duas posições (mudou de
-    porta e a antiga ainda não expirou), vale a vista por último. Sem serial,
-    pela posição: `olt` aceita o id do cadastro ou o nome (o `olt_name` do
-    Controllr)."""
+    """ONU por serial (duplicada: a vista por último) ou por posição (`olt` = id ou nome do Controllr)."""
     base = ("SELECT o.*, t.nome AS olt_nome, t.fabricante FROM onus o JOIN olts t ON t.id = o.olt_id ")
     if sn:
         r = c.execute(base + "WHERE o.sn = ? ORDER BY o.visto_em DESC LIMIT 1", (normalizar_sn(sn),)).fetchone()
@@ -61,10 +49,7 @@ def eventos_da_onu(c, olt_id: str, porta: int, onu_id: int, desde: str) -> list[
 
 
 def quedas(eventos: list[dict]) -> list[dict]:
-    """Cada queda com o motivo, a hora e quando a ONU voltou (se voltou).
-
-    `eventos` vem de eventos_da_onu (mais recentes primeiro); a volta é o
-    primeiro "normalizou" de queda depois da queda."""
+    """Quedas com motivo, hora e volta (primeiro "normalizou" depois da queda). `eventos` em ordem desc."""
     linha = [e for e in reversed(eventos) if set(e["codigos"]) & set(CODIGOS_QUEDA)]
     out = []
     for i, e in enumerate(linha):

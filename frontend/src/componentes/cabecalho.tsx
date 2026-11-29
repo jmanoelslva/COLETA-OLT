@@ -1,10 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 
-/**
- * Cabeçalho do app (barra escura do topo). A tela inicial usa o padrão (marca,
- * usuário, Admin); as outras informam título, subtítulo, para onde volta e uma
- * ação à direita, como num app nativo.
- */
+/** Barra do topo: padrão na tela inicial; nas outras, título, subtítulo, voltar e ação. */
 export interface DadosCabecalho {
   titulo: string
   subtitulo?: ReactNode

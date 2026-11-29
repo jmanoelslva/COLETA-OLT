@@ -1,0 +1,39 @@
+# show alarm current
+show alarm current
+An alarm 722456-(35124) ID 1525416 level 2 occurred at 11:53:49 11-29-2026 sent by ZTE-TESTE MPU-1/1/0
+%GPON%   GPON alarm link olt dgi (rack 1 shelf 1 slot 3 port 5 onu 25)
+An alarm 722456-(35124) ID 1518081 level 2 occurred at 09:09:53 11-28-2026 sent by ZTE-TESTE MPU-1/1/0
+%GPON%   GPON alarm link olt dgi (rack 1 shelf 1 slot 3 port 8 onu 8)
+An alarm 722456-(35124) ID 1510183 level 2 occurred at 19:49:10 11-26-2026 sent by ZTE-TESTE MPU-1/1/0
+%GPON%   GPON alarm link olt dgi (rack 1 shelf 1 slot 3 port 3 onu 29)
+An alarm 722456-(35124) ID 1503620 level 2 occurred at 18:23:58 11-25-2026 sent by ZTE-TESTE MPU-1/1/0
+%GPON%   GPON alarm link olt dgi (rack 1 shelf 1 slot 3 port 10 onu 11)
+An alarm 722456-(35124) ID 1486051 level 2 occurred at 18:59:44 11-22-2026 sent by ZTE-TESTE MPU-1/1/0
+%GPON%   GPON alarm link olt dgi (rack 1 shelf 1 slot 3 port 4 onu 22)
+An alarm 722445-(35113) ID 1453171 level 2 occurred at 15:18:19 11-17-2026 sent by ZTE-TESTE MPU-1/1/0
+%GPON%   GPON alarm link olt losi(lobi) (rack 1 shelf 1 slot 3 port 8 onu 4)
+An alarm 722456-(35124) ID 1449744 level 2 occurred at 22:37:05 11-16-2026 sent by ZTE-TESTE MPU-1/1/0
+%GPON%   GPON alarm link olt dgi (rack 1 shelf 1 slot 3 port 11 onu 3)
+An alarm 722456-(35124) ID 1436379 level 2 occurred at 18:40:04 11-14-2026 sent by ZTE-TESTE MPU-1/1/0
+%GPON%   GPON alarm link olt dgi (rack 1 shelf 1 slot 3 port 11 onu 39)
+An alarm 722456-(35124) ID 1310281 level 2 occurred at 18:32:42 10-30-2026 sent by ZTE-TESTE MPU-1/1/0
+%GPON%   GPON alarm link olt dgi (rack 1 shelf 1 slot 3 port 3 onu 10)
+An alarm 722445-(35113) ID 1289545 level 2 occurred at 03:36:09 10-29-2026 sent by ZTE-TESTE MPU-1/1/0
+%GPON%   GPON alarm link olt losi(lobi) (rack 1 shelf 1 slot 3 port 7 onu 13)
+An alarm 722445-(35113) ID 1243317 level 2 occurred at 16:49:08 10-25-2026 sent by ZTE-TESTE MPU-1/1/0
+%GPON%   GPON alarm link olt losi(lobi) (rack 1 shelf 1 slot 3 port 4 onu 6)
+An alarm 722456-(35124) ID 571235 level 2 occurred at 19:42:38 09-04-2026 sent by ZTE-TESTE MPU-1/1/0
+%GPON%   GPON alarm link olt dgi (rack 1 shelf 1 slot 3 port 16 onu 17)
+An alarm 400381 ID 525986 level 5 occurred at 22:28:08 08-28-2026 sent by ZTE-TESTE MPU-1/1/0
+%FAN% Dustproof net clean!  Shelf = 1, No cleaning dust net in cycle time! (cleaning cycle = 90 days)
+An alarm 720383 ID 62 level 2 occurred at 22:28:21 05-30-2026 sent by ZTE-TESTE MPU-1/1/0
+%OPTICAL%   IfTxPowerCurrValue is higher than the threshold(port:xgei-1/1/1, IfTxPowerCurrValue is -2.64100, threshold is -3.00000)
+An alarm 720379 ID 61 level 2 occurred at 22:28:03 05-30-2026 sent by ZTE-TESTE MPU-1/1/0
+%OPTICAL%   IfRxPowerCurrValue is higher than the threshold(port:xgei-1/1/1, IfRxPowerCurrValue is -2.43200, threshold is -3)
+An alarm 728048-(40716) ID 52 level 2 occurred at 22:27:21 05-30-2026 sent by ZTE-TESTE MPU-1/1/0
+%OPTICAL%   Port optical module offline alarm(port:xgei-1/1/2)
+An alarm 400136 ID 26 level 5 occurred at 22:25:58 05-30-2026 sent by ZTE-TESTE MPU-1/1/0
+%PORT% Physical interface status  The physical interface xgei-1/1/2 turned into DOWN
+An alarm 400136 ID 24 level 5 occurred at 22:25:58 05-30-2026 sent by ZTE-TESTE MPU-1/1/0
+%PORT% Physical interface status  The physical interface mgmt_eth turned into DOWN
+ZTE-TESTE#

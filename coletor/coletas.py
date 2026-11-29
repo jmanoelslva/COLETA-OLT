@@ -135,14 +135,8 @@ def coletar_sistema(s: SessaoCData, olt: OltConfig, banco: Banco, estado: Estado
 
 
 def inferir_link(c, olt_id: str, porta: int, sfp: dict) -> str | None:
-    """A CLI da C-DATA não informa o link da PON. Inferimos pelas ONUs: porta
-    com ONUs cadastradas está sem link só se nenhuma estiver online. Porta sem
-    ONUs cadastradas fica indefinida (None).
-
-    O RX do SFP da PON não entra na conta: em GPON as ONUs transmitem em
-    rajadas e a leitura do SFP na OLT dá -40 dBm com a porta funcionando
-    (visto com 85 de 89 ONUs online). Fibra cortada aparece pelo alarme de LOS
-    da PON e, na coleta seguinte de ONUs, por nenhuma ONU online."""
+    """Link da PON pelas ONUs (a C-DATA não informa): sem link só se nenhuma ONU cadastrada estiver online;
+    porta sem ONU → None. RX do SFP não serve (GPON em rajada lê -40 dBm com a porta ok)."""
     r = c.execute(
         "SELECT COUNT(*) total, SUM(run_state = 'online') online FROM onus WHERE olt_id = ? AND porta = ?",
         (olt_id, porta),
@@ -167,8 +161,7 @@ def _gravar_sfp(c, olt_id: str, porta: int, agora: str, sfp: dict) -> None:
 # ------------------------------------------------------------------ ONUs
 
 
-# Porta sem ONU cadastrada (ou, no optical-info, sem ONU online): a OLT responde
-# "Error: There is no ONT avaliable" (sic) em vez de uma tabela vazia.
+# Porta sem ONU: "Error: There is no ONT avaliable" (sic) em vez de tabela vazia.
 _SEM_ONT = re.compile(r"no ON[TU] ava(il|li)able", re.I)
 
 
@@ -187,13 +180,11 @@ def coletar_onus(s: SessaoCData, olt: OltConfig, banco: Banco, estado: EstadoOlt
     for porta in portas or olt.portas_pon:
         saida = _executar_lista(s, f"show ont info {porta} all")
         lista, totais = p.ont_info_todas(saida) if saida is not None else ([], {"total": 0, "online": 0})
-        # Só apaga ONUs sumidas com a lista confirmada: "nenhuma ONT" da OLT ou
-        # lista lida inteira (bate com o total do rodapé).
+        # Só apaga ONUs sumidas com a lista confirmada ("nenhuma ONT" ou bate com o rodapé).
         lista_confiavel = saida is None or bool(lista and (not totais or totais.get("total") == len(lista)))
         saida = _executar_lista(s, f"show ont optical-info {porta} all") if lista else None
         sinais = p.optical_todas(saida, porta) if saida is not None else []
-        # Firmware V3 já traz o RX na OLT aqui: o ciclo lento (ddm with-onu-optical)
-        # passa a ler só o SFP da PON.
+        # V3 traz o RX na OLT aqui: o ciclo lento passa a ler só o SFP da PON.
         if any(sg.get("rx_olt") is not None for sg in sinais):
             estado.extras["rx_olt_no_optical"] = True
         agora = iso(agora_utc())
@@ -239,9 +230,7 @@ def coletar_onus(s: SessaoCData, olt: OltConfig, banco: Banco, estado: EstadoOlt
 
 
 def _completar_descricoes(s: SessaoCData, olt: OltConfig, banco: Banco, limite: int = 40) -> None:
-    """A descrição (nome do cliente), distância e horários de queda só vêm no
-    detalhe da ONU — busca aos poucos (as sem detalhe primeiro, depois as com
-    detalhe de mais de 24 h), para não alongar demais um ciclo."""
+    """Detalhe da ONU (descrição, distância, horários) aos poucos: sem detalhe primeiro, depois > 24 h."""
     vencido = iso(agora_utc() - timedelta(hours=24))
     with banco.conexao() as c:
         faltando = c.execute(

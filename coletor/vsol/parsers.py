@@ -1,9 +1,4 @@
-"""Parsers da CLI VSOL GPON (V1600G1-B V1.4.7R, V1600G2-B V1.4.5R) — testados com
-saídas reais anonimizadas em tests/fixtures/vsol_*.txt. Ver NOTAS_VSOL.md.
-
-A sessão já troca "ESC[nC" (cursor à frente) por n espaços: colunas separadas
-por espaços. Comandos por PON rodam no modo `config-pon-0/N`.
-"""
+"""Parsers da VSOL V1600G (V1.4.5R/V1.4.7R). A sessão já troca "ESC[nC" por espaços."""
 
 from __future__ import annotations
 

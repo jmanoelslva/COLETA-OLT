@@ -314,9 +314,7 @@ class Banco:
         return apagados
 
     def compactar_sinais(self, apos_dias: int, retencao_dias: int) -> dict[str, int]:
-        """Leituras de sinal com mais de `apos_dias` viram uma média por hora
-        (gráficos de 30 dias não precisam de um ponto a cada 15 min). Um dia por
-        transação, para não segurar o banco; idempotente (só mexe em hora com 2+ leituras)."""
+        """Sinais com mais de `apos_dias` viram média por hora. Um dia por transação; idempotente."""
         fim = (agora_utc() - timedelta(days=apos_dias)).replace(minute=0, second=0)
         dia = (agora_utc() - timedelta(days=retencao_dias)).replace(hour=0, minute=0, second=0)
         removidas = {"sinais_onu": 0, "sinais_olt": 0}

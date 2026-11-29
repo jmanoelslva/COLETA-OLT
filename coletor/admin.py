@@ -1,14 +1,5 @@
-"""Acesso de administrador do coletor.
-
-Ver o coletor é para qualquer técnico; cadastrar, editar e excluir OLTs, ver
-credenciais, testar acesso e mudar as Configurações é só para o admin — um
-usuário e senha próprios do coletor, separados do login do app técnico.
-
-A senha fica só como hash scrypt (biblioteca padrão) na tabela `admin`. As
-sessões ficam em memória: reiniciar o serviço pede login de novo.
-
-Definir/trocar pelo servidor:  python -m coletor.admin
-"""
+"""Admin do coletor (cadastro de OLTs, credenciais, Configurações). Senha em hash scrypt na tabela `admin`;
+sessões em memória. Trocar pelo servidor: `python -m coletor.admin`."""
 
 from __future__ import annotations
 
@@ -45,8 +36,7 @@ def conferir_hash(senha: str, guardado: str) -> bool:
     return hmac.compare_digest(calc.hex(), h)
 
 
-# Hash de uma senha qualquer: compara contra ele quando o usuário não existe,
-# para a resposta levar o mesmo tempo (não revela se o usuário está certo).
+# Usuário inexistente compara contra este hash: mesmo tempo de resposta.
 _HASH_FALSO = gerar_hash(secrets.token_hex(8))
 
 

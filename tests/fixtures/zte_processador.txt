@@ -1,0 +1,23 @@
+# show processor
+show processor
+================================================================================
+================================================================================
+Character: CPU current character in system
+MSC      : Master-SC in Cluster System
+SSC      : Slave-SC in Cluster System
+N/A      : None-SC in Cluster System
+CPU(5s)  : CPU usage ratio measured in 5 seconds
+CPU(1m)  : CPU usage ratio measured in 1 minute
+CPU(5m)  : CPU usage ratio measured in 5 minutes
+Peak     : CPU peak usage ratio measured in 1 minute
+PhyMem   : Physical memory (megabyte)
+FreeMem  : Free memory (megabyte)
+Mem      : Memory usage ratio
+================================================================================
+================================================================================
+
+            Character CPU(5s) CPU(1m) CPU(5m) Peak PhyMem FreeMem Mem
+================================================================================
+MPU-1/1/0      MSC     18%     22%     30%     36%   4096   2493  39.136%
+--------------------------------------------------------------------------------
+ZTE-TESTE#

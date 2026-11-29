@@ -1,0 +1,13 @@
+# FICTÍCIO — formato documentado da Huawei MA5800; trocar por captura real
+display version
+  VERSION : MA5800V100R018C00
+  PATCH   : SPC100
+  PRODUCT : MA5800-X7
+  Active Mainboard Running Area Information:
+  --------------------------------------------------
+  Current Program Area : Area B
+  Current Data Area : Area B
+  --------------------------------------------------
+  Uptime is 10 day(s), 2 hour(s), 3 minute(s), 4 second(s)
+
+MA5800-TESTE(config)#

@@ -16,6 +16,8 @@ from .intelbras_epon import parsers as pe
 from .intelbras_epon.sessao import SessaoIntelbrasEpon
 from .vsol import parsers as pv
 from .vsol.sessao import SessaoVsol
+from .zte import parsers as pz
+from .zte.sessao import SessaoZte
 
 
 def testar(olt: OltConfig, known_hosts: Path) -> dict:
@@ -38,12 +40,15 @@ def testar(olt: OltConfig, known_hosts: Path) -> dict:
             "tempo_ms": int((time.monotonic() - inicio) * 1000),
         }
 
-    if olt.fabricante in ("intelbras", "intelbras_epon", "vsol"):
-        classe = {"intelbras": SessaoIntelbras, "intelbras_epon": SessaoIntelbrasEpon, "vsol": SessaoVsol}
+    if olt.fabricante in ("intelbras", "intelbras_epon", "vsol", "zte"):
+        classe = {"intelbras": SessaoIntelbras, "intelbras_epon": SessaoIntelbrasEpon, "vsol": SessaoVsol,
+                  "zte": SessaoZte}
         si = classe[olt.fabricante](olt, known_hosts)
         try:
             si.conectar()
-            if olt.fabricante == "intelbras":
+            if olt.fabricante == "zte":
+                fw = pz.software(si.executar("show software", timeout=120))["firmware"]
+            elif olt.fabricante == "intelbras":
                 fw = pi.firmware(si.executar("firmware show", timeout=120)).get("ativa")
             else:
                 fw = (pv if olt.fabricante == "vsol" else pe).versao(si.executar("show version", timeout=120))["firmware"]

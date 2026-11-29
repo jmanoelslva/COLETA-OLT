@@ -1,0 +1,25 @@
+# FICTÍCIO — formato documentado da Huawei MA5800; trocar por captura real
+display ont info summary 0/1/0
+{ <cr>|ontid<U><0,255> }:
+
+  Command:
+          display ont info summary 0/1/0
+  ----------------------------------------------------------------------------
+  In port 0/1/0, the total of ONTs are: 3, online: 2
+  ----------------------------------------------------------------------------
+  ONT  Run     Last                Last                Last
+  ID   State   UpTime              DownTime            DownCause
+  ----------------------------------------------------------------------------
+  0    online  2026-11-20 10:00:01 2026-11-20 09:58:30 dying-gasp
+  1    online  2026-11-25 08:12:44 -                   -
+  2    offline 2026-11-10 08:00:00 2026-11-29 11:00:00 LOSi/LOBi
+  ----------------------------------------------------------------------------
+  ONT        SN        Type          Distance Rx/Tx power  Description
+  ID                                    (m)      (dBm)
+  ----------------------------------------------------------------------------
+  0   48575443A1B2C3D4 HG8245H      1520     -19.55/2.33  CLIENTE-001
+  1   48575443A1B2C3D5 EG8145V5     870      -22.10/2.05  CLIENTE-002
+  2   48575443A1B2C3D6 HG8010H      -        -/-          CLIENTE-003
+  ----------------------------------------------------------------------------
+
+MA5800-TESTE(config)#

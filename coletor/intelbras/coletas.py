@@ -1,15 +1,5 @@
-"""Coletas da Intelbras 8820i. Mesmas tabelas da C-DATA e da Datacom.
-
-Estratégia (ver NOTAS_INTELBRAS.md):
-- `onu status gpon <p>` traz, por porta, status, RX na ONU **e** na OLT,
-  distância, uptime e o motivo da ONU inativa: não há ciclo próprio de RX OLT.
-- Serial completo = Vendor ID + Serial do `onu inventory` (só lista ONUs
-  ativas). ONU inativa mantém o serial já conhecido.
-- Alarmes: `alarm show` traz os ativos e um histórico dos que já
-  normalizaram (últimos 100), com a data em que surgiram. O que some da lista
-  de ativos entre duas leituras vira "normalizou" com a hora da leitura.
-- A OLT mostra hora local sem fuso: assumimos UTC−3 (Brasil, sem horário de verão).
-"""
+"""Coletas da Intelbras 8820i (ver NOTAS_INTELBRAS.md). Sinais e motivo da ONU inativa do
+`onu status ... details`; serial = Vendor ID + Serial do `onu inventory`. Hora local assumida UTC−3."""
 
 from __future__ import annotations
 
@@ -72,8 +62,7 @@ def coletar_alarmes(s: SessaoIntelbras, olt: OltConfig, banco: Banco, estado: Es
     with banco.conexao() as c:
         anteriores = {x["chave"]: dict(x) for x in c.execute(
             "SELECT * FROM alarmes_ativos WHERE olt_id = ?", (olt.id,))}
-        # Histórico: alarmes que já normalizaram. Registra o surgimento (inclusive
-        # os que nasceram e sumiram entre duas leituras).
+        # Histórico (já normalizados): registra o surgimento, inclusive dos que nasceram e sumiram entre leituras.
         for a in r["historico"]:
             mensagem, cl, sev = _classificar(a)
             novos += _evento(c, olt.id, _chave(a), a["data_olt"], _utc(a["data_olt"]), False, a["porta"],
@@ -199,8 +188,9 @@ def _gravar_onus(c, olt: OltConfig, porta: int, lista: list[dict], inv: dict[int
              i["versao_sw"] if i else None, agora_s, agora_s, agora_s),
         )
         if o["run_state"] == "online":
-            c.execute("INSERT INTO sinais_onu (olt_id, porta, onu_id, coletado_em, rx) VALUES (?,?,?,?,?)",
-                      (olt.id, porta, o["onu_id"], agora_s, o["rx"]))
+            c.execute("INSERT INTO sinais_onu (olt_id, porta, onu_id, coletado_em, rx, tx, tensao, bias, temp) "
+                      "VALUES (?,?,?,?,?,?,?,?,?)",
+                      (olt.id, porta, o["onu_id"], agora_s, o["rx"], o["tx"], o["tensao"], o["bias"], o["temp"]))
             if o["rx_olt"] is not None:
                 c.execute("INSERT INTO sinais_olt (olt_id, porta, onu_id, coletado_em, rx_olt) VALUES (?,?,?,?,?)",
                           (olt.id, porta, o["onu_id"], agora_s, o["rx_olt"]))
@@ -215,7 +205,7 @@ def coletar_onus(s: SessaoIntelbras, olt: OltConfig, banco: Banco, estado: Estad
         log.warning("[%s] onu description show: %s", olt.id, e)
         descricoes = {}
     for porta in portas or olt.portas_pon:
-        lista, totais = p.onus_status(s.executar(f"onu status gpon {porta}"))
+        lista, totais = p.onus_status(s.executar(f"onu status gpon {porta} details"))
         inv = p.inventario(s.executar(f"onu inventory gpon {porta}")) if any(
             o["run_state"] == "online" for o in lista) else {}
         agora = agora_utc()
@@ -234,7 +224,7 @@ def coletar_onus(s: SessaoIntelbras, olt: OltConfig, banco: Banco, estado: Estad
 def consultar_onu(s: SessaoIntelbras, olt: OltConfig, banco: Banco, estado: EstadoOlt, porta: int,
                   onu_id: int) -> dict:
     """Leitura sob demanda de uma ONU (tela de detalhe → "Atualizar agora")."""
-    lista, _ = p.onus_status(s.executar(f"onu status gpon {porta} onu {onu_id}"))
+    lista, _ = p.onus_status(s.executar(f"onu status gpon {porta} onu {onu_id} details"))
     online = bool(lista) and lista[0]["run_state"] == "online"
     inv = p.inventario(s.executar(f"onu inventory gpon {porta} onu {onu_id}")) if online else {}
     with banco.conexao() as c:

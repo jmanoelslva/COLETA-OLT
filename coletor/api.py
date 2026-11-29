@@ -72,10 +72,8 @@ async def filtrar_por_ip(request: Request, call_next):
             return JSONResponse(status_code=403, content={
                 "detail": f"O IP {ip} não está liberado no coletor. Peça para incluí-lo em Configurações, "
                           "na lista de IPs liberados."})
-        # Login pelo PWA técnico. /api/saude fica aberto (só diz que o coletor
-        # existe — o app técnico usa para mostrar o menu) e chamada local no
-        # servidor (ip None, ex.: integração do backend do técnico) não precisa.
-        # /api/integracao/* é do backend do técnico, autenticado pelo token de serviço.
+        # Login pelo PWA técnico. Livres: /api/saude e chamada local (ip None).
+        # /api/integracao/* usa o token de serviço.
         if (settings.auth_modo == "tecnico" and ip is not None and request.url.path != "/api/saude"
                 and not request.url.path.startswith("/api/integracao/")):
             cookie = request.cookies.get(settings.tecnico_cookie)

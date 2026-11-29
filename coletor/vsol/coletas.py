@@ -1,12 +1,5 @@
-"""Coletas da VSOL GPON (V1600G). Mesmas tabelas dos outros fabricantes.
-
-Estratégia (ver NOTAS_VSOL.md), tudo por PON no modo `config-pon-0/N`:
-- `show onu state`: estado e serial. `show onu time-stamp`: último registro,
-  última queda com motivo ("Power Off" / "Onu Los") e tempo no ar.
-- `show pon onu all rx-power`: RX na ONU e na OLT de toda a PON (~5 s).
-- Sem lista de alarmes: a queda vem do time-stamp (hora exata) e a ONU
-  offline vira alarme ativo com o motivo da última queda.
-"""
+"""Coletas da VSOL V1600G (ver NOTAS_VSOL.md), por PON. Quedas com hora e motivo do `time-stamp`;
+ONU offline = alarme ativo. RX na ONU e na OLT do `rx-power`."""
 
 from __future__ import annotations
 

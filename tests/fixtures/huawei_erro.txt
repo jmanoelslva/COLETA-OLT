@@ -1,0 +1,6 @@
+# FICTÍCIO
+display ont info summary 0/1/99
+                                     ^
+  % Parameter error, the error locates at '^'
+
+MA5800-TESTE(config)#

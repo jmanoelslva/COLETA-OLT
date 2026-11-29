@@ -30,6 +30,7 @@ Saídas reais em `tools/capturas/` (fora do Git).
 |---|---|
 | `onu status gpon <p>` | **Tabela por ONU** (3 s para 61 ONUs): ID, serial sem vendor (`91D92894`), OperStatus `Active`/`Inactive`, OMCI, **RX na OLT e RX na ONU** (`-33.98 dBm`), distância em km (`0.818`), GPON ONU Status, uptime `d:h:m:s`, auto. Inativa: tudo `-` e o **motivo** na coluna GPON ONU Status (`DGI`, `LOAMI+LOFI`, `LOAMI+LOFI+LOSI`). Rodapé `Configured ONUs: 61, Active ONUs = 56` e `OLT total configured = 244` |
 | `onu status gpon <p> onu <id>` | A mesma linha para uma ONU |
+| `onu status gpon <p> details` | **Usado pelo coletor** (~6 s): além do acima, TX da ONU, TX da OLT, tensão (V), bias (mA), temperatura (°C) e LAN da ONU. Mesmos dados que o Controllr mostra |
 | `onu inventory gpon <p>` | Só ONUs **ativas**: vendor (`DACM`, `ZTEG`, `xPON`), modelo, versão de hardware e de firmware. Colunas coladas (`DM986-100 825.8016.00`): ler por posição das `====` |
 | `onu show gpon <p> onu <id>` | Serial completo (`DACM91D92894`), modelo (`NULL` se inativa), ME profile. Inativa vem com `% ONU is not active` antes |
 | `onu show gpon <p>` | Posições livres e seriais descobertos não provisionados |

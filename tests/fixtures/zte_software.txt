@@ -1,0 +1,17 @@
+# show software
+show software
+ZXA10 C610
+ZTE ZXA10 Software, Version: V1.2.2, Release software
+Copyright (c) 2021 by ZTE Corporation
+Built on 2021/07/28 19:48:25
+System image file is <sysdisk0: verset/ZXA10C610V1.2.2B6.set>, file size is 431,812,846 Bytes
+System image is loaded from local
+System uptime is 182 day(s), 16 hour(s), 4 minute(s)
+
+[GMPA, shelf 1, slot 1]:
+  Active Packages on Node MPU-1/1/0:
+    Base-1.2.2:
+      Package: Base
+      Version: V1.2.2
+
+ZTE-TESTE#

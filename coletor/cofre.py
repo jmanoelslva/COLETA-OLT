@@ -1,9 +1,4 @@
-"""Criptografia das senhas das OLTs guardadas no SQLite (Fernet/AES).
-
-A chave vem de COLETOR_CHAVE ou, se não houver, de `<dados>/chave.key`,
-criada na primeira execução. Sem a chave o banco não serve para nada —
-faça backup dela junto (mas separado) do banco.
-"""
+"""Senhas das OLTs cifradas (Fernet). Chave em COLETOR_CHAVE ou `<dados>/chave.key` (fazer backup)."""
 
 from __future__ import annotations
 

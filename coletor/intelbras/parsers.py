@@ -51,9 +51,7 @@ def duracao(v: str | None) -> int | None:
 
 
 def causa_queda(gpon_status: str | None) -> str | None:
-    """Coluna "GPON ONU Status" de uma ONU inativa → motivo no padrão dos outros
-    fabricantes (ver analise.motivo_offline). LOFI/LOAMI sem LOSI ficam como
-    vieram: o sinal chega, mas a ONU perdeu quadro/gerência."""
+    """"GPON ONU Status" → padrão de analise.motivo_offline. LOFI/LOAMI sem LOSI ficam como vieram."""
     v = (_na(gpon_status) or "").upper()
     if not v:
         return None
@@ -76,40 +74,55 @@ _LINHA_STATUS = re.compile(
 )
 
 
+def _onu(m: re.Match) -> dict:
+    oper = m["oper"].capitalize()
+    dist = _num(m["dist"])
+    return {
+        "onu_id": int(m["id"]),
+        "serial": m["sn"].upper(),
+        "oper": oper,
+        "run_state": "online" if oper == "Active" else ("bloqueada" if oper == "Blocked" else "offline"),
+        "omci": _na(m["omci"]),
+        "rx_olt": _num(m["rx_olt"]),
+        "rx": _num(m["rx"]),
+        "distancia_m": int(round(dist * 1000)) if dist is not None else None,
+        "gpon_status": _na(m["gpon"]),
+        "last_down_cause": causa_queda(m["gpon"]) if oper != "Active" else None,
+        "online_seg": duracao(m["uptime"]),
+        "auto": m["auto"].lower() == "yes",
+    }
+
+
+_DBM = r"-?\d+(?:\.\d+)?\s*dBm|-"
+# `details`: RX/TX na ONU, RX/TX na OLT, ..., tensão, bias e temperatura da ONU.
+_LINHA_DETALHE = re.compile(
+    rf"^(?P<id>\d+)\s+(?P<sn>\S+)\s+(?P<oper>Active|Inactive|Blocked)\s+(?P<omci>OK|Idle|In Progress|Error|-)\s+"
+    rf"(?P<rx>{_DBM})\s+(?P<tx>{_DBM})\s+(?P<rx_olt>{_DBM})\s+(?P<tx_olt>{_DBM})\s+(?P<dist>\d+(?:\.\d+)?|-)\s+"
+    r"(?P<gpon>.*?)\s*(?P<uptime>\d+:\d+:\d+:\d+|-)\s+(?P<auto>yes|no)\s+(?P<tensao>[\d.]+|-)\s+(?P<bias>[\d.]+|-)\s+"
+    r"(?P<temp>-?[\d.]+|-)(?:\s+.*)?$", re.I)
+
+
 def onus_status(saida: str) -> tuple[list[dict], dict | None]:
-    """`onu status gpon <p>` (ou `... onu <id>`) → (ONUs, totais do rodapé)."""
+    """`onu status gpon <p> [details]` (ou `... onu <id>`) → (ONUs, totais do rodapé)."""
     checar_erro(saida)
     texto = _limpar(saida)
     out = []
     for linha in texto.splitlines():
-        m = _LINHA_STATUS.match(linha.strip())
-        if not m:
+        d = _LINHA_DETALHE.match(linha.strip())
+        if d:
+            out.append(_onu(d) | {"tx": _num(d["tx"]), "tx_olt": _num(d["tx_olt"]), "tensao": _num(d["tensao"]),
+                                  "bias": _num(d["bias"]), "temp": _num(d["temp"])})
             continue
-        oper = m["oper"].capitalize()
-        dist = _num(m["dist"])
-        out.append({
-            "onu_id": int(m["id"]),
-            "serial": m["sn"].upper(),
-            "oper": oper,
-            "run_state": "online" if oper == "Active" else ("bloqueada" if oper == "Blocked" else "offline"),
-            "omci": _na(m["omci"]),
-            "rx_olt": _num(m["rx_olt"]),
-            "rx": _num(m["rx"]),
-            "distancia_m": int(round(dist * 1000)) if dist is not None else None,
-            "gpon_status": _na(m["gpon"]),
-            "last_down_cause": causa_queda(m["gpon"]) if oper != "Active" else None,
-            "online_seg": duracao(m["uptime"]),
-            "auto": m["auto"].lower() == "yes",
-        })
+        m = _LINHA_STATUS.match(linha.strip())
+        if m:
+            out.append(_onu(m) | {"tx": None, "tx_olt": None, "tensao": None, "bias": None, "temp": None})
     t = re.search(r"Configured ONUs:\s*(\d+),\s*Active ONUs\s*=\s*(\d+)", texto)
     totais = {"total": int(t[1]), "online": int(t[2])} if t else None
     return out, totais
 
 
 def inventario(saida: str) -> dict[int, dict]:
-    """`onu inventory gpon <p>` → {onu_id: vendor/modelo/versões}. Só lista ONUs
-    ativas. O modelo pode ter espaços ("ONU HR01 Compact"): fica entre o vendor
-    e as duas versões do fim da linha."""
+    """`onu inventory gpon <p>` → {onu_id: vendor, modelo, versões}. Só ONUs ativas; modelo pode ter espaços."""
     checar_erro(saida)
     out = {}
     for linha in _limpar(saida).splitlines():
@@ -155,9 +168,7 @@ def _recurso(r: str) -> tuple[int | None, int | None]:
 
 
 def alarmes(saida: str) -> dict:
-    """`alarm show` → {"ativos": [...], "historico": [...], "total_ativos", "total_historico"}.
-    O histórico (últimos 100) traz só alarmes que já normalizaram, com a data em
-    que surgiram; os ativos não se repetem nele."""
+    """`alarm show` → ativos e histórico (últimos 100, só os já normalizados, com a data de início)."""
     checar_erro(saida)
     texto = _limpar(saida)
     secao = None

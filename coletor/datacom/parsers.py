@@ -1,10 +1,4 @@
-"""Parsers da CLI DmOS (Datacom DM4610, DmOS 12.6) — testados com saídas reais
-anonimizadas em tests/fixtures/datacom_*.txt.
-
-Tabelas do DmOS são alinhadas pela linha de traços (`----  ----`): as colunas
-são recortadas pelas posições dos traços, o que aguenta valores com espaço
-("Dying gasp", "OMCC problem", "DM4610 HW2").
-"""
+"""Parsers do DmOS (DM4610, 12.6). Colunas recortadas pelas posições da linha de traços."""
 
 from __future__ import annotations
 

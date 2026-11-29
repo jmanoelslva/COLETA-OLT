@@ -1,8 +1,4 @@
-"""Sessão Telnet com a VSOL GPON: `>` → `enable` (senha) → `#` → `configure terminal` → `interface gpon 0/N`.
-
-Exige `alarm all print disable` na OLT: alarmes impressos no meio da saída
-atrasam a detecção do prompt.
-"""
+"""Sessão Telnet com a VSOL. Exige `alarm all print disable` na OLT (alarme na tela atrasa o prompt)."""
 
 from __future__ import annotations
 

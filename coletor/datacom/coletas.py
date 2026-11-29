@@ -1,12 +1,5 @@
-"""Coletas da Datacom (DmOS). Mesmas tabelas da C-DATA, comandos diferentes.
-
-Diferenças de estratégia (ver NOTAS_DATACOM.md):
-- Não há histórico de alarmes na OLT. Quedas de ONU vêm do "Last down
-  reason/time" do detalhe da ONU; os demais alarmes, da diferença entre
-  duas leituras de `show alarm`.
-- RX na OLT (RSSI) é por ONU (~2 s): roda em rodízio, uma ONU por vez, junto
-  com o detalhe (`coletar_onu`).
-"""
+"""Coletas da Datacom DmOS (ver NOTAS_DATACOM.md). Quedas pelo "Last down" do detalhe da ONU;
+demais alarmes pela diferença entre leituras de `show alarm`; RX na OLT em rodízio, uma ONU por vez."""
 
 from __future__ import annotations
 

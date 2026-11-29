@@ -1,0 +1,27 @@
+# show gpon onu baseinfo gpon_olt-1/3/4
+show gpon onu baseinfo gpon_olt-1/3/4
+OnuIndex            Type        Mode    AuthInfo                State
+-------------------------------------------------------------------------------
+gpon_onu-1/3/4:1    ZTE-F601    sn      SN:TEST0000005D         ready
+gpon_onu-1/3/4:2    ZTE-F601    sn      SN:TEST0000005E         ready
+gpon_onu-1/3/4:3    ZTE-F601    sn      SN:TEST0000005F         ready
+gpon_onu-1/3/4:4    ZTE-F601    sn      SN:TEST00000060         ready
+gpon_onu-1/3/4:5    ZTE-F601    sn      SN:TEST00000061         ready
+gpon_onu-1/3/4:6    ZTE-F601    sn      SN:TEST00000062         ready
+gpon_onu-1/3/4:7    ZTE-F601    sn      SN:TEST00000063         ready
+gpon_onu-1/3/4:8    ZTE-F601    sn      SN:TEST00000064         ready
+gpon_onu-1/3/4:9    ZTE-F601    sn      SN:TEST00000065         ready
+gpon_onu-1/3/4:11   ZTE-F601    sn      SN:TEST00000066         ready
+gpon_onu-1/3/4:12   ZTE-F601    sn      SN:TEST00000067         ready
+gpon_onu-1/3/4:13   ZTE-F601    sn      SN:TEST00000068         ready
+gpon_onu-1/3/4:14   ZTE-F601    sn      SN:TEST00000069         ready
+gpon_onu-1/3/4:15   ZTE-F601    sn      SN:TEST0000006A         ready
+gpon_onu-1/3/4:16   ZTE-F601    sn      SN:TEST0000006B         ready
+gpon_onu-1/3/4:17   ZTE-F601    sn      SN:TEST0000006C         ready
+gpon_onu-1/3/4:18   ZTE-F601    sn      SN:TEST0000006D         ready
+gpon_onu-1/3/4:20   ZTE-F601    sn      SN:TEST0000006E         ready
+gpon_onu-1/3/4:21   ZTE-F601    sn      SN:TEST0000006F         ready
+gpon_onu-1/3/4:22   ZTE-F601    sn      SN:TEST00000070         ready
+gpon_onu-1/3/4:23   ZTE-F601    sn      SN:TEST00000071         ready
+gpon_onu-1/3/4:24   ZTE-F601    sn      SN:TEST00000072         ready
+ZTE-TESTE#

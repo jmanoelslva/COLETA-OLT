@@ -34,6 +34,15 @@ def test_onus_status():
     assert inativas == {3: "LOAMI+LOFI", 13: "dying-gasp", 34: "dying-gasp", 49: "dying-gasp", 50: "LOS"}
 
 
+def test_onu_status_detalhe():
+    lista, totais = p.onus_status(fx("onu_status_detalhe"))
+    assert totais == {"total": 61, "online": 57} and len(lista) == 61
+    o = lista[0]
+    assert (o["rx"], o["tx"], o["rx_olt"], o["tx_olt"]) == (-28.54, 2.07, -33.01, 5.66)
+    assert (o["tensao"], o["bias"], o["temp"]) == (3.36, 17.6, 69.29)
+    assert lista[2]["run_state"] == "offline" and lista[2]["tensao"] is None
+
+
 def test_onu_status_uma():
     lista, totais = p.onus_status(fx("onu_status_uma"))
     assert totais is None
@@ -99,7 +108,7 @@ RESPOSTAS = [
     (r"olt show port", "portas"),
     (r"sfp show gpon \d", "sfp"),
     (r"onu description show", "descricoes"),
-    (r"onu status gpon 4", "onu_status"),
+    (r"onu status gpon 4 details", "onu_status_detalhe"),
     (r"onu inventory gpon 4", "inventario"),
 ]
 
@@ -137,27 +146,29 @@ def test_coletar_onus(ambiente):
     assert r == {"onus": 61, "removidas": 0}
     with banco.conexao() as c:
         o1 = c.execute("SELECT * FROM onus WHERE onu_id = 1").fetchone()
-        o13 = c.execute("SELECT * FROM onus WHERE onu_id = 13").fetchone()
+        o34 = c.execute("SELECT * FROM onus WHERE onu_id = 34").fetchone()
         n_olt = c.execute("SELECT COUNT(*) FROM sinais_olt").fetchone()[0]
+        sg = c.execute("SELECT rx, tx, tensao, bias, temp FROM sinais_onu WHERE onu_id = 1").fetchone()
         resumo = c.execute("SELECT total, online FROM pon_resumo").fetchone()
     assert (o1["sn"], o1["modelo_onu"], o1["distancia_m"]) == ("DACMA0000001", "DM986-100", 818)
+    assert tuple(sg) == (-28.54, 2.07, 3.36, 17.6, 69.29)
     # Inativa nunca vista ativa: sem vendor.
-    assert (o13["sn"], o13["run_state"], o13["last_down_cause"]) == ("A000000D", "offline", "dying-gasp")
-    assert n_olt == 56
-    assert tuple(resumo) == (61, 56)
+    assert (o34["sn"], o34["run_state"], o34["last_down_cause"]) == ("A0000022", "offline", "dying-gasp")
+    assert n_olt == 57
+    assert tuple(resumo) == (61, 57)
 
 
 def test_onu_volta_guarda_motivo(ambiente):
     banco, olt, estado = ambiente
     ib.coletar_onus(OltFalsa(), olt, banco, estado)
-    online = fx("onu_status").replace(
-        "13  A000000D  Inactive    -             -           -           -           DGI                  -        ",
-        "13  A000000D  Active      OK            -20.00 dBm  -19.00 dBm  0.5                              0:0:5:0  ")
-    ib.coletar_onus(OltFalsa({"onu status gpon 4": online}), olt, banco, estado)
+    # ONU 34 volta (linha no formato sem "details", que o parser também aceita).
+    online = re.sub(r"^34 .*$", "34  A0000022  Active      OK            -20.00 dBm  -19.00 dBm  0.5"
+                    "                              0:0:5:0          yes    ", fx("onu_status_detalhe"), flags=re.M)
+    ib.coletar_onus(OltFalsa({"onu status gpon 4 details": online}), olt, banco, estado)
     with banco.conexao() as c:
-        o13 = c.execute("SELECT sn, run_state, last_down_cause, online_seg FROM onus WHERE onu_id = 13").fetchone()
-    # Fixture de inventário não tem a ONU 13: serial segue curto; motivo mantido.
-    assert tuple(o13) == ("A000000D", "online", "dying-gasp", 300)
+        o34 = c.execute("SELECT sn, run_state, last_down_cause, online_seg FROM onus WHERE onu_id = 34").fetchone()
+    # Fixture de inventário não tem a ONU 34: serial segue curto; motivo mantido.
+    assert tuple(o34) == ("A0000022", "online", "dying-gasp", 300)
 
 
 def test_coletar_alarmes_normaliza(ambiente):

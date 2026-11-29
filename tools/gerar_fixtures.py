@@ -74,6 +74,7 @@ LINHAS_HISTORICO_V3 = 120
 MAPA_INTELBRAS = {
     "intelbras_onu_status.txt": "_onu_status_gpon_4.txt",
     "intelbras_onu_status_uma.txt": "_onu_status_gpon_4_onu_13.txt",
+    "intelbras_onu_status_detalhe.txt": "_onu_status_gpon_4_details.txt",
     "intelbras_inventario.txt": "_onu_inventory_gpon_4.txt",
     "intelbras_descricoes.txt": "_onu_description_show.txt",
     "intelbras_alarmes.txt": "_alarm_show.txt",
@@ -147,6 +148,40 @@ def anonimizar_vsol(texto: str) -> str:
     return re.sub(r"OLT-[A-Z0-9-]+(?=[(>#])", "OLT-TESTE", texto)
 
 
+# ZTE C610 (capturas de 29/11 pelo nome exato, OLT de 16 portas).
+MAPA_ZTE = {
+    "zte_estado.txt": "zte2_20261129_143203_show_gpon_onu_state_gpon_olt_1_3_4.txt",
+    "zte_base.txt": "zte2_20261129_143203_show_gpon_onu_baseinfo_gpon_olt_1_3_4.txt",
+    "zte_onu_rx.txt": "zte2_20261129_143204_show_pon_power_onu_rx_gpon_olt_1_3_4.txt",
+    "zte_olt_rx.txt": "zte2_20261129_143205_show_pon_power_olt_rx_gpon_olt_1_3_4.txt",
+    "zte_atenuacao.txt": "zte2_20261129_142230_show_pon_power_attenuation_gpon_onu_1_3_1_1.txt",
+    "zte_detalhe.txt": "zte2_20261129_142256_show_gpon_onu_detail_info_gpon_onu_1_3_1_1.txt",
+    "zte_detalhe_los.txt": "zte2_20261129_143044_show_gpon_onu_detail_info_gpon_onu_1_3_4_6.txt",
+    "zte_alarmes.txt": "zte2_20261129_143056_show_alarm_current.txt",
+    "zte_historico.txt": "zte2_20261129_143116_show_alarm_history_start_time_11_29_2026_00_00_00.txt",
+    "zte_placas.txt": "zte2_20261129_142215_show_card.txt",
+    "zte_processador.txt": "zte2_20261129_143141_show_processor.txt",
+    "zte_software.txt": "zte2_20261129_143142_show_software.txt",
+    "zte_temperatura.txt": "zte2_20261129_142257_show_temperature_detail_1.txt",
+    "zte_sfp.txt": "zte2_20261129_143142_show_optical_module_info_gpon_olt_1_3_1.txt",
+    "zte_relogio.txt": "zte2_20261129_142216_show_clock.txt",
+    "zte_erro.txt": "zte2_20261129_142215_show_version.txt",
+}
+
+
+def anonimizar_zte(texto: str) -> str:
+    def sn(m: re.Match) -> str:
+        return _serial(m)
+
+    texto = re.sub(r"(?<=SN:)[A-Za-z0-9]{12}\b", sn, texto)
+    texto = re.sub(r"(?<=Serial number:)(\s*)([A-Za-z0-9]{12})\b", lambda m: m[1] + _serial(re.match(r".+", m[2])),
+                   texto)
+    texto = re.sub(r"\bONU_[A-Za-z0-9]{12}\b", lambda m: "ONU_" + _serial(re.match(r".+", m[0][4:])), texto)
+    texto = re.sub(r"(Sequence-Number:\s*)\S+", r"\g<1>TESTE0000001", texto)
+    texto = re.sub(r"(Serial-Number\s*:\s*)\S+", r"\g<1>TESTE0000002", texto)
+    return re.sub(r"ZTE-C610-\d+", "ZTE-TESTE", texto)
+
+
 def anonimizar_epon(texto: str) -> str:
     def mac(m: re.Match) -> str:
         if m[0] not in macs:
@@ -160,6 +195,10 @@ def anonimizar_epon(texto: str) -> str:
 
 
 def anonimizar_intelbras(texto: str) -> str:
+    sys.path.insert(0, str(RAIZ))
+    from coletor.cdata.sessao import _sem_ansi
+
+    texto = _sem_ansi(texto)
     texto = re.sub(r"\b([A-Za-z]{4})([0-9A-F]{8})\b", lambda m: m[1] + _hex(m[2]), texto)
     texto = re.sub(r"(?<=\s)(?=[0-9A-F]*[0-9])[0-9A-F]{8}(?=\s)", lambda m: _hex(m[0]), texto)
     # `onu description show`: troca o texto da descrição.
@@ -211,7 +250,7 @@ def _intelbras(arquivos: list[Path]) -> None:
         (DESTINO / destino).write_text(anonimizar_intelbras(candidatos[-1].read_text(encoding="utf-8")),
                                        encoding="utf-8")
         print(f"ok: {destino}")
-    for mapa, anonimizar_ in ((MAPA_EPON, anonimizar_epon), (MAPA_VSOL, anonimizar_vsol)):
+    for mapa, anonimizar_ in ((MAPA_EPON, anonimizar_epon), (MAPA_VSOL, anonimizar_vsol), (MAPA_ZTE, anonimizar_zte)):
         for destino, nome in mapa.items():
             if not (ORIGEM / nome).exists():
                 print(f"faltando: {nome}")

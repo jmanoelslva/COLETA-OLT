@@ -1,19 +1,7 @@
-"""Agendador: uma sessão SSH e uma fila por OLT.
+"""Agendador: uma sessão e uma fila por OLT (a CLI atende um comando por vez).
 
-A CLI das OLTs executa um comando por vez mesmo com várias sessões abertas
-(confirmado na C-DATA FD1616GS: um `show time` espera 20–50 s atrás de um
-`ddm-info ... with-onu-optical` de outra sessão). Por isso cada OLT tem uma
-sessão só, com prioridade:
-
-1. pedidos manuais (Coletar agora, Ler ONU agora);
-2. alarmes; 3. equipamento; 4. ONUs;
-5. ONUs que acabaram de cair/voltar (detalhe com a hora exata — Datacom);
-6. sinal na OLT, em pedaços pequenos (C-DATA: uma porta, ~1 min; Datacom:
-   uma ONU, ~3 s). Entre um pedaço e outro, o mais prioritário passa na frente.
-
-Um ciclo nunca é empilhado sobre outro: o próximo só começa quando o atual
-termina. Intervalos são lidos do banco a cada volta (mudar pela API vale na hora).
-"""
+Prioridade: manual > alarmes > equipamento > ONUs > ONUs que mudaram de estado > sinal na OLT
+(em pedaços). Ciclos não se empilham; intervalos relidos do banco a cada volta."""
 
 from __future__ import annotations
 

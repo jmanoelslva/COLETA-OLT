@@ -32,9 +32,7 @@ class Settings:
     arquivo_olts: Path
     api_token: str
     cors_origens: tuple[str, ...]
-    # "tecnico" = só entra quem está logado no PWA técnico (cookie TECSESSION,
-    # validado no backend dele). Vazio = sem login no coletor (ex.: domínio
-    # próprio, protegido por usuário/senha do servidor web).
+    # "tecnico": exige sessão do PWA técnico (TECSESSION). Vazio: sem login no coletor.
     auth_modo: str = ""
     tecnico_url: str = "http://127.0.0.1:8000"
     tecnico_cookie: str = "TECSESSION"

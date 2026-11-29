@@ -1,13 +1,5 @@
-"""Coletas da Intelbras 4840E (EPON). Mesmas tabelas dos outros fabricantes.
-
-Estratégia (ver NOTAS_INTELBRAS_EPON.md):
-- `show onu-status`: todas as PONs num comando (~2 s). Serial = MAC sem ":".
-- `show onu-optical-info`: sinal na ONU de todas as ONUs online (~3 s).
-- Sem lista de alarmes nem motivo de queda. Queda = Up→Down entre leituras
-  (hora estimada); volta = Down→Up com a hora do RegisterTime.
-- Sem RX confiável na OLT por ONU (`show opm-rx-power` repete o RX da PON).
-- Datas da OLT corrigidas pelo desvio do `show clock`.
-"""
+"""Coletas da Intelbras 4840E EPON (ver NOTAS_INTELBRAS_EPON.md). Serial = MAC. Sem alarmes nem RX
+por ONU na OLT: queda = Up→Down entre leituras (hora estimada), volta pelo RegisterTime."""
 
 from __future__ import annotations
 

@@ -1,11 +1,7 @@
 import type { MouseEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 
-/**
- * Botão "voltar" do topo das páginas. Se a página anterior é do próprio
- * coletor, volta no histórico — mantém PON, filtros, busca e rolagem da
- * lista. Aberta por link direto (sem histórico), vai para `para`.
- */
+/** Voltar: pelo histórico se a página anterior é do coletor (mantém filtros e rolagem); senão, para `para`. */
 export function Voltar({ para, rotulo, icone = false }: { para: string; rotulo: string; icone?: boolean }) {
   const navegar = useNavigate()
   const temAnterior = (window.history.state as { idx?: number } | null)?.idx

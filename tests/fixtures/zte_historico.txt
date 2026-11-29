@@ -1,0 +1,41 @@
+# show alarm history start-time 11-29-2026 00:00:00
+show alarm history start-time 11-29-2026 00:00:00
+An alarm 722456-(35124) ID 1526133 level 2 occurred at 13:42:28 11-29-2026, cleared at 13:49:17 11-29-2026 sent by ZTE-TESTE MPU-1/1/0
+%GPON%   GPON alarm link olt dgi (rack 1 shelf 1 slot 3 port 6 onu 9)
+An alarm 722456-(35124) ID 1526076 level 2 occurred at 13:30:54 11-29-2026, cleared at 13:31:39 11-29-2026 sent by ZTE-TESTE MPU-1/1/0
+%GPON%   GPON alarm link olt dgi (rack 1 shelf 1 slot 3 port 2 onu 12)
+An alarm 722456-(35124) ID 1525373 level 2 occurred at 11:45:28 11-29-2026, cleared at 11:46:40 11-29-2026 sent by ZTE-TESTE MPU-1/1/0
+%GPON%   GPON alarm link olt dgi (rack 1 shelf 1 slot 3 port 10 onu 3)
+An alarm 722456-(35124) ID 1525367 level 2 occurred at 11:44:40 11-29-2026, cleared at 11:45:16 11-29-2026 sent by ZTE-TESTE MPU-1/1/0
+%GPON%   GPON alarm link olt dgi (rack 1 shelf 1 slot 3 port 11 onu 27)
+An alarm 722445-(35113) ID 1525355 level 2 occurred at 11:43:16 11-29-2026, cleared at 11:44:06 11-29-2026 sent by ZTE-TESTE MPU-1/1/0
+%GPON%   GPON alarm link olt losi(lobi) (rack 1 shelf 1 slot 3 port 11 onu 27)
+An alarm 722456-(35124) ID 1525076 level 2 occurred at 10:49:06 11-29-2026, cleared at 10:49:51 11-29-2026 sent by ZTE-TESTE MPU-1/1/0
+%GPON%   GPON alarm link olt dgi (rack 1 shelf 1 slot 3 port 5 onu 26)
+An alarm 722445-(35113) ID 1524966 level 2 occurred at 10:20:49 11-29-2026, cleared at 10:21:11 11-29-2026 sent by ZTE-TESTE MPU-1/1/0
+%GPON%   GPON alarm link olt losi(lobi) (rack 1 shelf 1 slot 3 port 5 onu 25)
+An alarm 722456-(35124) ID 1524901 level 2 occurred at 10:09:33 11-29-2026, cleared at 10:11:10 11-29-2026 sent by ZTE-TESTE MPU-1/1/0
+%GPON%   GPON alarm link olt dgi (rack 1 shelf 1 slot 3 port 16 onu 9)
+An alarm 722456-(35124) ID 1524792 level 2 occurred at 09:47:12 11-29-2026, cleared at 09:58:38 11-29-2026 sent by ZTE-TESTE MPU-1/1/0
+%GPON%   GPON alarm link olt dgi (rack 1 shelf 1 slot 3 port 2 onu 19)
+An alarm 722456-(35124) ID 1524500 level 2 occurred at 09:02:24 11-29-2026, cleared at 09:06:10 11-29-2026 sent by ZTE-TESTE MPU-1/1/0
+%GPON%   GPON alarm link olt dgi (rack 1 shelf 1 slot 3 port 1 onu 32)
+An alarm 722456-(35124) ID 1524205 level 2 occurred at 07:59:17 11-29-2026, cleared at 08:00:06 11-29-2026 sent by ZTE-TESTE MPU-1/1/0
+%GPON%   GPON alarm link olt dgi (rack 1 shelf 1 slot 3 port 11 onu 2)
+An alarm 722456-(35124) ID 1524114 level 2 occurred at 07:35:37 11-29-2026, cleared at 07:36:36 11-29-2026 sent by ZTE-TESTE MPU-1/1/0
+%GPON%   GPON alarm link olt dgi (rack 1 shelf 1 slot 3 port 11 onu 2)
+An alarm 722456-(35124) ID 1524007 level 2 occurred at 06:59:40 11-29-2026, cleared at 11:41:06 11-29-2026 sent by ZTE-TESTE MPU-1/1/0
+%GPON%   GPON alarm link olt dgi (rack 1 shelf 1 slot 3 port 11 onu 27)
+An alarm 722445-(35113) ID 1523946 level 2 occurred at 06:40:00 11-29-2026, cleared at 06:40:36 11-29-2026 sent by ZTE-TESTE MPU-1/1/0
+%GPON%   GPON alarm link olt losi(lobi) (rack 1 shelf 1 slot 3 port 11 onu 5)
+An alarm 722468-(35136) ID 1523207 level 2 occurred at 00:29:17 11-29-2026, cleared at 00:44:16 11-29-2026 sent by ZTE-TESTE MPU-1/1/0
+%PON%   XPON alarm Olt Rx Power Low (rack 1 shelf 1 slot 3 port 11 onu 5)
+An alarm 722445-(35113) ID 1523173 level 2 occurred at 00:19:18 11-29-2026, cleared at 00:21:05 11-29-2026 sent by ZTE-TESTE MPU-1/1/0
+%GPON%   GPON alarm link olt losi(lobi) (rack 1 shelf 1 slot 3 port 11 onu 5)
+An alarm 722456-(35124) ID 1522967 level 2 occurred at 23:38:08 11-28-2026, cleared at 05:33:25 11-29-2026 sent by ZTE-TESTE MPU-1/1/0
+%GPON%   GPON alarm link olt dgi (rack 1 shelf 1 slot 3 port 11 onu 2)
+An alarm 722456-(35124) ID 1522315 level 2 occurred at 21:37:41 11-28-2026, cleared at 07:30:09 11-29-2026 sent by ZTE-TESTE MPU-1/1/0
+%GPON%   GPON alarm link olt dgi (rack 1 shelf 1 slot 3 port 10 onu 6)
+An alarm 722456-(35124) ID 1520567 level 2 occurred at 16:34:01 11-28-2026, cleared at 10:20:41 11-29-2026 sent by ZTE-TESTE MPU-1/1/0
+%GPON%   GPON alarm link olt dgi (rack 1 shelf 1 slot 3 port 5 onu 25)
+ZTE-TESTE#

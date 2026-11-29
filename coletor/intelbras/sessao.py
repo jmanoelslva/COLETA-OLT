@@ -1,8 +1,4 @@
-"""Sessão Telnet com a Intelbras 8820i: login no próprio Telnet, sem views nem paginação.
-
-Telnet e não SSH: o SSH desta OLT (OpenSSH 7.3) é lento. Uma sessão só por
-OLT — muitas conexões disparam o alarme "System memory / many connections".
-"""
+"""Sessão Telnet com a Intelbras 8820i (SSH lento). Uma por OLT: várias disparam "many connections"."""
 
 from __future__ import annotations
 
@@ -17,6 +13,8 @@ log = logging.getLogger(__name__)
 
 
 class SessaoIntelbras(SessaoCData):
+    checar_erro = staticmethod(p.checar_erro)
+
     def conectar(self) -> None:
         self.fechar()
         try:
@@ -49,7 +47,7 @@ class SessaoIntelbras(SessaoCData):
                 self.conectar()
             saida = self._enviar(comando, timeout)
             self.ultimo_uso = time.monotonic()
-        p.checar_erro(saida)
+        self.checar_erro(saida)
         return saida
 
 

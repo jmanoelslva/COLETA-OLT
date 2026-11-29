@@ -1,0 +1,4 @@
+# show clock
+show clock
+14:22:16 America/Maceio Sun Nov 29 2026
+ZTE-TESTE#

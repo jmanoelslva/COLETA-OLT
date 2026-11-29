@@ -1,8 +1,4 @@
-"""Telnet mínimo com a interface do canal paramiko (recv_ready/recv/send/closed).
-
-telnetlib saiu do Python 3.13. Recusa todas as opções; aceita só ECHO e SGA
-do servidor, o suficiente para um shell de linha como o da Intelbras 8820i.
-"""
+"""Telnet mínimo com a interface do canal paramiko (telnetlib saiu do Python 3.13). Aceita só ECHO e SGA."""
 
 from __future__ import annotations
 

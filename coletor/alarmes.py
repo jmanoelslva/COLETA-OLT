@@ -6,8 +6,7 @@ import re
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 
-# (padrão da mensagem, código, rótulo, severidade). Ordem importa: o primeiro que casar vence.
-# Severidades: critico > maior > menor > info.
+# (padrão, código, rótulo, severidade); vence o primeiro que casar. critico > maior > menor > info.
 _CATALOGO: list[tuple[re.Pattern, str, str, str]] = [
     # Quedas detectadas pelos dados da ONU (Datacom: "Last down reason/time").
     (re.compile(r"^ONU caiu \(Dying gasp\)", re.I), "dgi", "ONU caiu: falta de energia (dying gasp)", "maior"),
@@ -35,6 +34,11 @@ _CATALOGO: list[tuple[re.Pattern, str, str, str]] = [
     (re.compile(r"^Temperature\b"), "temp_olt", "Temperatura da OLT fora do limite", "critico"),
     (re.compile(r"^System (cpu|memory)\b", re.I), "sistema", "CPU ou memória da OLT alta", "maior"),
     (re.compile(r"^System images version\b", re.I), "firmware", "Imagens de firmware diferentes", "info"),
+    # ZTE C610: "GPON alarm link olt dgi|losi(lobi)|lofi" e potência baixa na OLT.
+    (re.compile(r"\blink olt dgi\b", re.I), "dgi", "ONU sem energia (dying gasp)", "maior"),
+    (re.compile(r"\blink olt losi\b", re.I), "losi", "ONU sem sinal (LOSi)", "critico"),
+    (re.compile(r"\blink olt lofi\b", re.I), "lofi", "ONU perdeu quadro (LOFi)", "maior"),
+    (re.compile(r"Olt Rx Power Low", re.I), "rx_onu", "Sinal da ONU baixo na OLT", "menor"),
     (re.compile(r"Loss of signal\(LOS\)", re.I), "los_pon", "Porta PON sem sinal (LOS)", "critico"),
     (re.compile(r"Loss of signal for ONU\(LOSi\)", re.I), "losi", "ONU sem sinal (LOSi)", "critico"),
     (re.compile(r"Loss of frame for ONU\(LOFi\)", re.I), "lofi", "ONU perdeu quadro (LOFi)", "maior"),
@@ -97,12 +101,7 @@ ANO_MINIMO_VALIDO = 2015
 
 def converter_data(data_olt: str, fuso: timezone | None, boot_utc: datetime | None,
                    agora: datetime) -> tuple[datetime | None, bool]:
-    """Data como a OLT mostrou → (UTC, estimada?).
-
-    Datas de antes do relógio ser acertado (ano 1999/2000) são reconstruídas a
-    partir do boot: `real ≈ boot + (data_falsa − 2000-01-01 UTC)`. Só vale para
-    eventos do boot atual; o que não fizer sentido volta None.
-    """
+    """Data da OLT → (UTC, estimada?). Ano 1999/2000 (relógio não acertado): `boot + (data − 2000-01-01)`."""
     try:
         ingenua = datetime.strptime(data_olt, "%Y-%m-%d %H:%M:%S")
     except ValueError:

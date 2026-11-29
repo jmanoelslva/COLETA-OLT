@@ -1,0 +1,26 @@
+# show temperature detail 1
+show temperature detail 1
+-------------------------------------------------------------------------
+BoardType  : Type of board
+I2C        : Inter integrated circuit
+Addr       : Address of check point
+Description: Temperature point information
+Status     : Status of check point
+Minor      : Slight alarm value (celsius)
+Major      : Serious alarm value (celsius)
+Fatal      : Fatal alarm value (celsius)
+Overheat   : The high-threshold of temperature point (celsius)
+Temper     : Current temperature (celsius)
+-------------------------------------------------------------------------
+
+[shelf 1, slot 1]
+BoardType I2C Addr Description   Status  Minor Major Fatal Overheat Temper
+--------------------------------------------------------------------------
+GMPA       0   1   mp cpu        Normal   100   105   115    120     76
+GMPA       0   6   fpp           Normal   100   105   115    120     80
+
+[shelf 1,environment]
+Type   Status   High-threshold   Temper
+---------------------------------------
+ENV    Normal         64           38  
+ZTE-TESTE#

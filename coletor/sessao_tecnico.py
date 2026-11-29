@@ -1,11 +1,5 @@
-"""Login pelo PWA técnico (modo COLETOR_AUTH=tecnico).
-
-Com o coletor publicado em tecnico.hotnet.net.br/olt/, o navegador manda o
-cookie de sessão do técnico (TECSESSION, path=/) também para /olt/api/*. O
-coletor pergunta ao backend do técnico, na mesma máquina, se a sessão é
-válida (GET /auth/me — que já confere a sessão com o Controllr) e guarda a
-resposta por um minuto, para não chamar o backend a cada clique.
-"""
+"""Login pelo PWA técnico (COLETOR_AUTH=tecnico): valida o cookie TECSESSION em GET /auth/me do
+backend do técnico; resposta em cache por 1 min."""
 
 from __future__ import annotations
 

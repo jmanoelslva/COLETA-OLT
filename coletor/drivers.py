@@ -16,6 +16,10 @@ from .intelbras_epon import coletas as intelbras_epon
 from .intelbras_epon.sessao import SessaoIntelbrasEpon
 from .vsol import coletas as vsol
 from .vsol.sessao import SessaoVsol
+from .zte import coletas as zte
+from .zte.sessao import SessaoZte
+from .huawei import coletas as huawei
+from .huawei.sessao import SessaoHuawei
 
 Rotina = Callable[..., dict]
 
@@ -44,9 +48,7 @@ CDATA = Driver(
     itens_rx=lambda olt, banco, estado, portas=None: [{"portas": [p]} for p in (portas or olt.portas_pon)],
     funcao_rx=cdata.coletar_rx_olt,
     consultar_onu=cdata.consultar_onu,
-    # Desligado: na V1.x o `ddm-info ... with-onu-optical` sobrecarrega a CPU
-    # da OLT. Na V3.x o RX OLT já vem no ciclo de ONUs (`optical-info ... all`),
-    # e o SFP da PON é lido no ciclo de equipamento.
+    # Desligado: na V1.x o `ddm-info ... with-onu-optical` pesa na CPU; na V3.x o RX OLT vem no ciclo de ONUs.
     coleta_rx_olt=False,
 )
 
@@ -107,5 +109,34 @@ VSOL = Driver(
     coleta_rx_olt=False,
 )
 
+ZTE = Driver(
+    sessao=SessaoZte,
+    tipos={
+        "alarmes": (0, "intervalo_alarmes_s", zte.coletar_alarmes),
+        "sistema": (1, "intervalo_sistema_s", zte.coletar_sistema),
+        "onus": (2, "intervalo_onus_s", zte.coletar_onus),
+    },
+    itens_rx=lambda olt, banco, estado, portas=None: [],
+    funcao_rx=zte.coletar_onus,
+    consultar_onu=zte.consultar_onu,
+    # O RX na OLT vem no `show pon power olt-rx` do ciclo de ONUs.
+    coleta_rx_olt=False,
+)
+
+# Não validado em OLT real (ver NOTAS_HUAWEI.md).
+HUAWEI = Driver(
+    sessao=SessaoHuawei,
+    tipos={
+        "alarmes": (0, "intervalo_alarmes_s", huawei.coletar_alarmes),
+        "sistema": (1, "intervalo_sistema_s", huawei.coletar_sistema),
+        "onus": (2, "intervalo_onus_s", huawei.coletar_onus),
+    },
+    itens_rx=lambda olt, banco, estado, portas=None: [],
+    funcao_rx=huawei.coletar_onus,
+    consultar_onu=huawei.consultar_onu,
+    coleta_rx_olt=False,
+)
+
 DRIVERS: dict[str, Driver] = {"cdata": CDATA, "datacom": DATACOM, "intelbras": INTELBRAS,
-                              "intelbras_epon": INTELBRAS_EPON, "vsol": VSOL}
+                              "intelbras_epon": INTELBRAS_EPON, "vsol": VSOL, "zte": ZTE,
+                              "huawei": HUAWEI}

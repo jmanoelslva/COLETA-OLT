@@ -1,9 +1,4 @@
-"""Sessão SSH interativa com a C-DATA FD16xx.
-
-A CLI tem "views" (`>`, `#`, `(config)#`, `(config-interface-gpon-F/S)#`) e
-cada comando só existe em uma delas — `executar()` navega até a view certa
-antes de mandar o comando.
-"""
+"""Sessão SSH com a C-DATA FD16xx; `executar()` navega até a view do comando (`>`, `#`, config, gpon)."""
 
 from __future__ import annotations
 
@@ -43,6 +38,10 @@ class ErroSessao(Exception):
 
 
 class SessaoCData:
+    # Responde com Enter ao prompt "{ <cr>|... }:" de parâmetros opcionais (Huawei).
+    CONFIRMA_OPCIONAIS = False
+    checar_erro = staticmethod(checar_erro)
+
     def __init__(self, olt: OltConfig, known_hosts: Path):
         self.olt = olt
         self.known_hosts = known_hosts
@@ -121,9 +120,7 @@ class SessaoCData:
             if self._canal.recv_ready():
                 buf += self._canal.recv(65535).decode("utf-8", "replace")
                 ultimo_dado = time.monotonic()
-                # Paginação: "--More--" (V1.x) ou "--More ( Press 'Q' to quit )--"
-                # (V3.x). Procura no fim do buffer (o texto pode chegar partido),
-                # tira da saída e pede a próxima página.
+                # Paginação ("--More--" e variantes): tira da saída e pede a próxima página.
                 pag = _PAGINADOR.search(buf, max(0, len(buf) - 200))
                 if pag:
                     buf = buf[:pag.start()]
@@ -136,6 +133,10 @@ class SessaoCData:
                 ultima = limpo.splitlines()[-1] if limpo.splitlines() else ""
                 if _PROMPT.match(ultima) or _PEDE_LOGIN.search(ultima) or _PEDE_SENHA.search(ultima):
                     return _LIXO.sub("", _sem_ansi(buf))
+                # Huawei: parâmetros opcionais pedem confirmação ("{ <cr>|ontid<U><0,255> }:").
+                if self.CONFIRMA_OPCIONAIS and re.search(r"\{[^{}]*\}:\s*$", ultima):
+                    self._canal.send("\n")
+                    ultimo_dado = time.monotonic()
             time.sleep(0.05)
         raise ErroSessao(f"timeout de {timeout:.0f}s esperando o prompt")
 
@@ -157,7 +158,7 @@ class SessaoCData:
         self.hostname = m[1]
         modo = m[2] or ""
         # V1.x: "(config-interface-gpon-0/0)#"; V3.x: "(config-gpon-0/0)#".
-        if modo.startswith(("config-interface-gpon", "config-gpon")):
+        if modo.startswith(("config-interface-gpon", "config-gpon", "config-if-gpon")):
             self._view = VIEW_GPON
         elif modo == "config":
             self._view = VIEW_CONFIG
@@ -169,9 +170,7 @@ class SessaoCData:
 
     def _ir_para(self, view: str) -> None:
         for _ in range(7):
-            # Desliga a paginação desta sessão (só existe na view "#"; a OLT não
-            # guarda isso na config). Firmware que não conhece o comando só
-            # responde erro, e o "--More--" continua tratado em _ler_ate_prompt.
+            # Sem paginação na sessão (view "#"); firmware sem o comando segue com o "--More--".
             if self._view == "enable" and not self._sem_paginacao:
                 self._sem_paginacao = True
                 self._enviar("terminal length 0", 120)
@@ -193,8 +192,7 @@ class SessaoCData:
         if self._view != view:
             raise ErroSessao(f"não consegui chegar na view {view} (estou em {self._view!r})")
 
-    # A CLI atende um comando por vez (inclusive os do Controllr): até um comando
-    # rápido pode esperar na fila, por isso o prazo folgado.
+    # Prazo folgado: a CLI atende um comando por vez (inclusive os do Controllr).
     def executar(self, comando: str, view: str, timeout: float = 180) -> str:
         """Roda `comando` na view pedida. Levanta ErroCli se a OLT responder erro."""
         with self._lock:
@@ -203,7 +201,7 @@ class SessaoCData:
             self._ir_para(view)
             saida = self._enviar(comando, timeout)
             self.ultimo_uso = time.monotonic()
-        checar_erro(saida)
+        self.checar_erro(saida)
         return saida
 
     def manter_viva(self) -> None:

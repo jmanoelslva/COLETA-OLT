@@ -1,11 +1,5 @@
-"""ACL de IPs da API, editável em Configurações (parâmetro `acl_ips`).
-
-Fica além da lista de IPs do servidor web (install.sh): esta vale na hora,
-sem reinstalar. O IP real vem do header X-Real-IP, que o Apache/Nginx
-sempre sobrescreve — por isso só é aceito quando a conexão chega do próprio
-servidor (o coletor só ouve em 127.0.0.1). Chamada local sem esse header
-(backend do app técnico, curl no servidor) não passa pela ACL.
-"""
+"""ACL de IPs da API (parâmetro `acl_ips`). IP real do X-Real-IP, aceito só em conexão de 127.0.0.1;
+chamada local sem o header não passa pela ACL."""
 
 from __future__ import annotations
 

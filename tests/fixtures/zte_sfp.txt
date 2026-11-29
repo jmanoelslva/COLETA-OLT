@@ -1,0 +1,50 @@
+# show optical-module-info gpon_olt-1/3/1
+show optical-module-info gpon_olt-1/3/1
+Optical Module Position    : gpon_olt-1/3/1
+Optical Module Power State : on(No support modify)
+Optical Module State       : online                                                                       
+--------------------------------------------------------------------------------
+Optical Module Manufacture Information:
+--------------------------------------------------------------------------------
+Vendor-Name    : ZTE                      Product-Name   : Z01160000-W125
+Sequence-Number: TESTE0000001         Version-Level  : 21
+Product-Date   : 240720                   
+Part-Number    : 
+Material-Number: 5a 54 45 20 30 33 33 30 33 30
+                 31 30 30 31 36 30 00 00 00 00                    
+Register-Data  : 03 04 01 00 00 00 00 00 00 00 00 03 19 00 14 c8
+                 00 00 00 00 5a 54 45 20 20 20 20 20 20 20 20 20
+                 20 20 20 20 00 00 1c ad 5a 30 31 31 36 30 30 30
+                 30 2d 57 31 32 35 20 20 32 31 20 20 05 d2 00 14
+                 00 1c 00 00 57 57 55 55 48 52 32 34 32 39 30 30
+                 32 39 32 34 32 34 30 37 32 30 20 20 68 e0 02 c9
+                 5a 54 45 20 30 33 33 30 33 30 31 30 30 31 36 30
+                 56 32 31 00 00 00 00 00 00 00 00 00 00 00 00 00
+--------------------------------------------------------------------------------
+Optical Module Information:           
+--------------------------------------------------------------------------------
+Module-Type    : SFP/SFP+            Supply-Vol     : 3.340(v)    
+Module-Type-Mismatch: Matched        I2C-State      : Ready
+Connector      : SC                  Temperature    : 43.531(c)   
+Fiber-Type     : SM               
+OTDR           : NON-OTDR            OTDR-Version   :           
+Module-Class   : GPON/C+
+                      
+--------------------------------------------------------------------------------
+Optical Channel Information:      
+--------------------------------------------------------------------------------
+Laser-Rate     : 25   (100Mb/s)      TxPower        : 5.361(dbm)  
+Wavelength     : 1490 (nm)           TxBias-Current : 11.520(mA)  
+RxNoise        : N/A(Not Support)    TEC-Current    : N/A
+Tx-Fault       : Normal              Los-State      : Normal
+                      
+--------------------------------------------------------------------------------
+Optical Module Alarm Threshold:       
+--------------------------------------------------------------------------------
+RxPower-Upper    : 3  (dbm)          RxPower-Lower    : -20(dbm)
+TxPower-Upper    : 9.000 (dbm)       TxPower-Lower    : 1.000 (dbm)
+Bias-Upper       : 131(mA)           Bias-Lower       : 0(mA)
+Voltage-Upper    : 7  (v)            Voltage-Lower    : 0(v)
+Temperature-Upper: 90 (c)            Temperature-Lower: -45(c)
+Module-Class     : default                      
+ZTE-TESTE#

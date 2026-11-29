@@ -1,0 +1,6 @@
+# show version
+show version
+show version
+      ^
+%Error 140303: Invalid input detected at '^' marker.
+ZTE-TESTE#

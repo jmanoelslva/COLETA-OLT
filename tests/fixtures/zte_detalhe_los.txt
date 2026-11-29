@@ -1,0 +1,47 @@
+# show gpon onu detail-info gpon_onu-1/3/4:6
+show gpon onu detail-info gpon_onu-1/3/4:6
+
+ONU interface:          gpon_onu-1/3/4:6
+  Name:                 ONU_TEST00000062
+  Splitter:             
+  Type:                 ZTE-F601
+  Configured speed mode:auto
+  Current speed mode:   GPON
+  Admin state:          enable
+  Phase state:          LOS
+  Config state:         success
+  Authentication mode:  sn
+  SN Bind:              enable with SN check
+  Serial number:        TEST00000062
+  Password:             
+  Description:          ********
+  Vport mode:           gemport
+  DBA Mode:             Hybrid
+  ONU Status:           enable
+  OMCI BW Profile:      704kbps
+  OMCC Encrypt:         disable
+  Line Profile:         N/A
+  Service Profile:      N/A
+  ONU Distance:         3784m
+  Online Duration:      0h 0m 0s
+  FEC:                  disable
+  FEC actual mode:      disable
+  1PPS+ToD:             disable
+  Auto replace:         disable 
+  Multicast encryption: disable
+  Multicast encryption current state:N/A
+------------------------------------------
+       Authpass Time          OfflineTime             Cause
+   1   2026-09-15 14:42:34    2026-09-17 18:27:27     DyingGasp 
+   2   2026-09-17 18:28:21    2026-09-18 04:13:01     DyingGasp 
+   3   2026-09-18 04:13:54    2026-09-19 14:26:25     DyingGasp 
+   4   2026-09-19 14:27:17    2026-09-21 16:33:13     DyingGasp 
+   5   2026-09-21 16:34:04    2026-09-23 11:42:20     DyingGasp 
+   6   2026-09-23 11:43:10    2026-09-23 17:45:48     DyingGasp 
+   7   2026-09-23 17:47:02    2026-09-27 22:30:36     DyingGasp 
+   8   2026-09-27 22:31:24    2026-09-29 10:26:28     DyingGasp 
+   9   2026-09-29 10:27:18    2026-09-29 11:07:03     DyingGasp 
+  10   2026-09-29 11:07:57    2026-09-29 13:34:12     LOSi     
+
+
+ZTE-TESTE#

@@ -1,11 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { api, type EstadoAdmin } from './api'
 
-/**
- * Acesso de admin do coletor: só ele cadastra/edita/exclui OLTs e muda as
- * Configurações. É um login à parte (usuário e senha do admin), além do login
- * do app técnico; o servidor confere em toda ação (aqui só esconde botões).
- */
+/** Admin do coletor (login à parte): cadastro de OLTs e Configurações. O servidor confere; aqui só esconde botões. */
 
 type CtxAdmin = {
   estado: EstadoAdmin | null

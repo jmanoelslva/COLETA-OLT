@@ -1,13 +1,4 @@
-"""Parsers da CLI da C-DATA FD16xx (testados contra saídas reais em tests/fixtures).
-
-Aceitam os dois formatos de firmware vistos na planta: V1.x (FD1616GS,
-"interface-gpon", "--More--") e V3.x (V3.3.76: colunas novas nas listas,
-alarmes com AlarmId/Level e "(clear)" na linha de baixo, RX OLT junto no
-optical-info).
-
-Todos recebem a saída bruta da sessão (com eco do comando e prompt) e
-ignoram o que não reconhecem. Valor ausente (`--`, linha vazia) vira None.
-"""
+"""Parsers da C-DATA FD16xx, firmwares V1.x e V3.x (fixtures em tests/fixtures). Valor ausente → None."""
 
 from __future__ import annotations
 
@@ -254,11 +245,7 @@ _LINHA_CLEAR_V3 = re.compile(r"^(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)\s+\(clear\)\s*$
 
 
 def alarmes(saida: str) -> list[dict]:
-    """`show alarm active all` / `show alarm history all`.
-
-    No histórico V3, "(clear)" vem na linha de baixo do alarme: vira um evento
-    de normalização com a mesma origem e a mensagem + " clear" (o mesmo jeito
-    que a V1 escreve)."""
+    """`show alarm active all` / `show alarm history all`. V3: "(clear)" na linha de baixo vira mensagem + " clear"."""
     checar_erro(saida)
     out: list[dict] = []
     anterior: dict | None = None

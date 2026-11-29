@@ -1,9 +1,4 @@
-"""Classificação de sinal e diagnóstico (por ONU e por porta PON).
-
-Ideias inspiradas no SignalHunter (atenuação, degradação vs. histórico,
-correlação por PON), reescritas para os dados que a CLI da C-DATA dá — em
-especial RX na ONU *e* RX na OLT, e o motivo da queda (LOS × dying gasp).
-"""
+"""Classificação de sinal e diagnóstico por ONU e por porta PON."""
 
 from __future__ import annotations
 
@@ -82,8 +77,7 @@ def avaliar_onu(o: dict, par: dict[str, Any]) -> dict:
             alertas.append(f"Offline ({o['last_down_cause']})")
     else:
         ruim = ("atencao", "critico")
-        # Perda em cada sentido: descida = TX do SFP − RX na ONU; subida = TX da ONU − RX na OLT.
-        # Na mesma fibra elas ficam próximas; diferença grande aponta o lado do problema.
+        # Perda por sentido (descida: TX SFP − RX ONU; subida: TX ONU − RX OLT); diferença grande indica o lado.
         dif = None
         if None not in (o.get("sfp_tx"), o.get("rx"), o.get("tx"), o.get("rx_olt")):
             dif = (o["sfp_tx"] - o["rx"]) - (o["tx"] - o["rx_olt"])
@@ -133,11 +127,8 @@ def avaliar_onu(o: dict, par: dict[str, Any]) -> dict:
 
 def diagnosticar_olt(onus: list[dict], ativos: list[dict], quedas_15min: list[dict],
                      status: dict | None, par: dict[str, Any], portas: list[dict] | None = None) -> list[dict]:
-    """Incidentes que valem uma olhada, do mais grave ao menos grave.
-
-    `onus` já vem com o resultado de `avaliar_onu` mesclado.
-    `quedas_15min`: eventos LOSi/DGi (alarme) dos últimos 15 min.
-    """
+    """Incidentes da OLT, do mais grave ao menos grave. `onus` com `avaliar_onu` mesclado;
+    `quedas_15min`: eventos LOSi/DGi dos últimos 15 min."""
     inc: list[dict] = []
     por_porta: dict[int, list[dict]] = defaultdict(list)
     for o in onus:
@@ -154,8 +145,7 @@ def diagnosticar_olt(onus: list[dict], ativos: list[dict], quedas_15min: list[di
                             "A OLT não reconhece o módulo SFP desta porta. Confirmar modelo/compatibilidade.",
                             porta=a["porta"]))
 
-    # Porta sem link: Datacom informa ("show interface gpon"); C-DATA é inferido por nenhuma ONU
-    # online (ver coletas.inferir_link). Se a OLT já acusa LOS na PON, o incidente acima basta.
+    # Porta sem link (Datacom informa; C-DATA: coletas.inferir_link), se a OLT ainda não acusou LOS na PON.
     com_los = {a["porta"] for a in ativos if a["codigo"] == "los_pon"}
     for pt in portas or []:
         if pt.get("admin") != "disabled" and pt.get("link") == "down" and pt["porta"] not in com_los:
@@ -250,10 +240,8 @@ def _inc(sev: str, categoria: str, titulo: str, texto: str, **extra) -> dict:
 
 
 def agrupar_eventos(eventos: list[dict], janela_s: int = 2) -> list[dict]:
-    """Junta o trio DGi + LOSi + LOFi da mesma ONU no mesmo instante num evento
-    só ("ONU caiu"), com a causa provável. Espera eventos ordenados por data desc.
-    Agrupa por ONU, não por vizinhança: numa queda em massa os eventos das várias
-    ONUs vêm intercalados (DGi às :24, LOSi/LOFi de todas às :25)."""
+    """Junta DGi + LOSi + LOFi da mesma ONU (janela `janela_s`) num evento "ONU caiu" com a causa.
+    Agrupa por ONU, não por vizinhança: em queda em massa os eventos vêm intercalados. Entrada em ordem desc."""
     out: list[dict] = []
     abertos: dict[tuple, dict] = {}
     for ev in eventos:
