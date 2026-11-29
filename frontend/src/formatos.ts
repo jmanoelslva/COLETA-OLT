@@ -26,6 +26,20 @@ export function quando(iso: string | null | undefined, segundos = false): string
   return (segundos ? dataHoraSeg : dataHora).format(d)
 }
 
+const diaMes = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit' })
+const diaMesAno = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit' })
+
+/** Dia e hora separados (coluna de data em duas linhas): "Hoje" / "Ontem" / "26/11", e "07:20:28". */
+export function diaEHora(iso: string, segundos = false): [string, string] {
+  const d = new Date(iso)
+  const hoje = new Date()
+  const ontem = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - 1)
+  const dia = d.toDateString() === hoje.toDateString() ? 'Hoje'
+    : d.toDateString() === ontem.toDateString() ? 'Ontem'
+    : (d.getFullYear() === hoje.getFullYear() ? diaMes : diaMesAno).format(d)
+  return [dia, (segundos ? horaSeg : hora).format(d)]
+}
+
 export function ha(iso: string | null | undefined): string {
   if (!iso) return 'nunca'
   const s = Math.round((Date.now() - new Date(iso).getTime()) / 1000)

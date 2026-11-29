@@ -42,20 +42,7 @@ export function AbaEquipamento({ olt }: { olt: DetalheOlt }) {
         </div>
       </dl>
 
-      <div className="secao-titulo"><h2>Ventoinhas e fontes</h2></div>
-      <ul className="itens">
-        {s.ventoinhas?.map(f => (
-          <li key={`f${f.id}`} className={`selo ${f.status.toLowerCase() === 'normal' ? 'selo-bom' : 'selo-sinal'}`}>
-            Ventoinha {f.id}: {f.status === 'Normal' ? 'normal' : f.status}{f.rpm ? `, ${f.rpm} RPM` : ''}
-          </li>
-        ))}
-        {s.fontes?.map(f => (
-          <li key={`p${f.slot}`} className={`selo ${f.status === 'working' ? 'selo-bom' : f.status === 'ausente' ? '' : 'selo-atencao'}`}>
-            Fonte {f.slot}: {f.status === 'working' ? 'funcionando'
-              : f.status === 'ausente' ? 'slot vazio' : 'sem funcionar (ou slot vazio)'}
-          </li>
-        ))}
-      </ul>
+      <Modulos ventoinhas={s.ventoinhas ?? []} fontes={s.fontes ?? []} />
 
       <PortasPon olt={olt} />
 
@@ -152,5 +139,46 @@ function Leitura({ rotulo, valor, unidade, tom }: { rotulo: string; valor: strin
       <small>{rotulo}</small>
       <b>{valor}{valor !== '—' && <em>{unidade}</em>}</b>
     </span>
+  )
+}
+
+const rpm = new Intl.NumberFormat('pt-BR')
+
+/** Ventoinhas e fontes como módulos do chassi: número no berço, LED com o estado, leitura ao lado. */
+function Modulos({ ventoinhas, fontes }: {
+  ventoinhas: { id: number | string; status: string; rpm?: number | null }[]
+  fontes: { slot: number | string; status: string }[]
+}) {
+  if (!ventoinhas.length && !fontes.length) return null
+  const itens = [
+    ...ventoinhas.map(f => {
+      const ok = f.status.toLowerCase() === 'normal'
+      return { chave: `v${f.id}`, n: f.id, nome: `Ventoinha ${f.id}`, led: ok ? 'ok' as const : 'critico' as const,
+        leitura: f.rpm ? `${rpm.format(f.rpm)} RPM` : ok ? 'Normal' : f.status, ruim: !ok }
+    }),
+    ...fontes.map(f => {
+      const ok = f.status === 'working'
+      const vazia = f.status === 'ausente'
+      return { chave: `f${f.slot}`, n: f.slot, nome: `Fonte ${f.slot}`, led: ok ? 'ok' as const : vazia ? 'apagado' as const : 'atencao' as const,
+        leitura: ok ? 'Funcionando' : vazia ? 'Slot vazio' : 'Parada ou slot vazio', ruim: !ok && !vazia }
+    }),
+  ]
+  const ruins = itens.filter(x => x.ruim).length
+  return (
+    <section className="secao" aria-label="Ventoinhas e fontes">
+      <div className="secao-titulo">
+        <h2>Ventoinhas e fontes</h2>
+        {ruins ? <span className="selo selo-atencao">{ruins} {ruins === 1 ? 'precisa' : 'precisam'} de atenção</span>
+          : <span className="selo selo-bom">tudo funcionando</span>}
+      </div>
+      <ul className="modulos">
+        {itens.map(x => (
+          <li key={x.chave} className={`modulo${x.ruim ? ' modulo-ruim' : ''}`}>
+            <Berco pequeno estado={x.led} titulo={`${x.nome}: ${x.leitura}`}>{x.n}</Berco>
+            <span><strong>{x.nome}</strong><small>{x.leitura}</small></span>
+          </li>
+        ))}
+      </ul>
+    </section>
   )
 }

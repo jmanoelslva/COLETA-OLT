@@ -468,7 +468,11 @@ a.kpi:hover { border-color: var(--linha-forte); }
   border-bottom: 1px solid var(--linha); align-items: start;
 }
 .linha-tempo li:last-child { border-bottom: 0; }
+.linha-tempo:empty { display: none; }
 .lt-quando { font-size: 0.8rem; color: var(--sutil); padding-top: 0.1rem; }
+.data-empilhada { display: grid; line-height: 1.25; }
+.data-empilhada b { font-weight: 600; color: var(--tinta); }
+.data-empilhada small { font-size: 0.72rem; }
 .lt-bola { width: 11px; height: 11px; border-radius: 50%; margin-top: 0.3rem; background: var(--linha-forte); }
 .lt-bola.b-critico { background: var(--critico); }
 .lt-bola.b-maior { background: var(--atencao); }
@@ -502,6 +506,16 @@ li.normalizou .lt-o-que strong { font-weight: 500; color: var(--sutil); }
 .uso i { display: block; height: 100%; background: var(--info); }
 .atento .uso i { background: var(--atencao); }
 .itens { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.4rem; }
+
+/* Ventoinhas e fontes: módulos do chassi. */
+.modulos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 0.5rem; }
+.modulo { display: flex; align-items: center; gap: 0.7rem; padding: 0.6rem 0.75rem; background: var(--painel); border: 1px solid var(--linha); border-radius: var(--raio); min-width: 0; }
+.modulo > span:last-child { display: grid; min-width: 0; line-height: 1.25; }
+.modulo strong { font-weight: 600; }
+.modulo small { font-size: 0.85rem; color: var(--sutil); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.modulo-ruim { border-color: color-mix(in srgb, var(--atencao) 45%, var(--linha)); }
+.modulo-ruim small { color: var(--atencao); font-weight: 600; }
+@media (max-width: 420px) { .modulos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* Portas PON: painel com "berço" do SFP e LED de link, leituras alinhadas em colunas. */
 .painel-pon { background: var(--painel); border: 1px solid var(--linha); border-radius: var(--raio); overflow: hidden; }

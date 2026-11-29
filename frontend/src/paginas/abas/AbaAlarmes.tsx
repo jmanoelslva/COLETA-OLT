@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { api, type Alarme, type DetalheOlt, type Severidade } from '../../api'
 import { Estado, Sev, useDados } from '../../componentes/comum'
-import { ROTULO_SEV, quando } from '../../formatos'
+import { ROTULO_SEV, diaEHora, quando } from '../../formatos'
 
 export function Local({ a, oltId }: { a: Alarme; oltId: string }) {
   if (a.porta == null) return <span>OLT</span>
@@ -14,9 +14,18 @@ export function Local({ a, oltId }: { a: Alarme; oltId: string }) {
   )
 }
 
-export function DataAlarme({ a, segundos = false }: { a: Alarme; segundos?: boolean }) {
+/** `empilhada`: dia em cima e hora embaixo (coluna de data da linha do tempo). */
+export function DataAlarme({ a, segundos = false, empilhada = false }: { a: Alarme; segundos?: boolean; empilhada?: boolean }) {
   if (!a.data_utc) {
     return <span className="sutil" title={`A OLT registrou ${a.data_olt}, mas estava sem relógio`}>data desconhecida</span>
+  }
+  if (empilhada) {
+    const [dia, h] = diaEHora(a.data_utc, segundos)
+    return (
+      <time className="data-empilhada" dateTime={a.data_utc} title={a.data_estimada ? `A OLT registrou ${a.data_olt} (estava sem relógio)` : undefined}>
+        <b>{dia}</b><span>{h}</span>{a.data_estimada ? <small>estimada</small> : null}
+      </time>
+    )
   }
   return (
     <time dateTime={a.data_utc} title={a.data_estimada ? `A OLT registrou ${a.data_olt} (estava sem relógio)` : undefined}>

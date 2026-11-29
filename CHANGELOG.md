@@ -23,6 +23,8 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
   gravidade, no lugar da faixa colorida), cartões de PON da visão geral, OLTs e cabeçalho da ONU.
 - Rótulos sem caixa alta; ocorrências sem o texto acima do título; aviso do cadastro sem a borda lateral grossa.
 - Barra do navegador na cor do fundo, rolagem que não fica sob a barra fixa e lista longa de ONUs mais leve.
+- Linha do tempo: data em duas linhas, o dia em cima ("Hoje", "Ontem" ou dia/mês) e a hora embaixo.
+- Equipamento: ventoinhas e fontes como módulos do chassi (número com LED, RPM ou estado) e resumo no título.
 - Equipamento: portas PON num painel como o frontal da OLT (LED de link, ONUs online com barra e
   leituras do SFP), sem rolagem no celular; TX, temperatura e tensão fora da faixa ficam destacados.
 - Lista de OLTs e diagnóstico buscados uma vez e compartilhados pelo menu e pelas telas.
