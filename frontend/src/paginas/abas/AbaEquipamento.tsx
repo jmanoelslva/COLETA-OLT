@@ -5,15 +5,15 @@ import { GraficoSinal } from '../../componentes/GraficoSinal'
 import { useDados } from '../../componentes/comum'
 import { dbm, duracao, ha, num, quando } from '../../formatos'
 
+type Porta = DetalheOlt['portas'][number]
+type Tom = '' | 'atencao' | 'critico'
+
 export function AbaEquipamento({ olt }: { olt: DetalheOlt }) {
   const s = olt.status
   const hist = useDados(() => api.statusHistorico(olt.id, 24), [olt.id], 300_000)
   const { admin } = useAdmin()
   if (!s) return <p className="vazio">A primeira leitura do equipamento ainda não terminou.</p>
 
-  // DmOS não informa fabricante/modelo do SFP: a coluna só aparece se alguma porta tiver.
-  const temModulo = olt.portas.some(p => p.sfp?.vendor || p.sfp?.produto)
-  const temLink = olt.portas.some(p => p.sfp?.link)
   const relogioOk = s.desvio_relogio_s == null || Math.abs(s.desvio_relogio_s) < 300
   return (
     <>
@@ -56,45 +56,7 @@ export function AbaEquipamento({ olt }: { olt: DetalheOlt }) {
         ))}
       </ul>
 
-      <div className="secao-titulo"><h2>Portas PON</h2></div>
-      <div className="tabela-envolve">
-      <table className="tabela">
-        <thead>
-          <tr>
-            <th>PON</th>
-            {temLink && <th>Estado</th>}
-            <th className="num">ONUs online</th>
-            <th className="num">TX do SFP</th>
-            <th className="num">Temperatura</th>
-            <th className="num">Tensão</th>
-            <th className="num">Corrente</th>
-            {temModulo && <th>Módulo</th>}
-          </tr>
-        </thead>
-        <tbody>
-          {olt.portas.map(p => (
-            <tr key={p.porta}>
-              <td data-rotulo="PON">{p.porta}</td>
-              {temLink && (
-                <td data-rotulo="Estado" className={p.sfp?.admin === 'disabled' ? 'sutil' : p.sfp?.link === 'up' ? 'ok' : 'ruim'}>
-                  {p.sfp?.admin === 'disabled' ? 'Desabilitada' : p.sfp?.link === 'up' ? 'Link ativo' : p.sfp?.link === 'down' ? 'Sem link' : p.onus_total === 0 ? 'Sem ONUs' : '—'}
-                </td>
-              )}
-              <td data-rotulo="ONUs online" className="num">{p.onus_online}/{p.onus_total}</td>
-              <td data-rotulo="TX do SFP" className="num">{p.sfp?.tx != null ? `${dbm(p.sfp.tx)} dBm` : '—'}</td>
-              <td data-rotulo="Temperatura" className="num">{num(p.sfp?.temp, 1, ' °C')}</td>
-              <td data-rotulo="Tensão" className="num">{num(p.sfp?.tensao, 2, ' V')}</td>
-              <td data-rotulo="Corrente" className="num">{num(p.sfp?.bias, 1, ' mA')}</td>
-              {temModulo && (
-                <td data-rotulo="Módulo" className="sutil">
-                  {[p.sfp?.vendor, p.sfp?.produto].filter(Boolean).join(' ') || '—'}
-                </td>
-              )}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-      </div>
+      <PortasPon olt={olt} />
 
       <div className="secao-titulo"><h2>Últimas 24 h</h2></div>
       {hist.dados && (
@@ -118,5 +80,76 @@ export function AbaEquipamento({ olt }: { olt: DetalheOlt }) {
         <p className="nota">Hardware {s.versao?.hardware ?? '—'}, web {s.versao?.web ?? '—'}, iniciando por {s.firmware?.boot ?? '—'}</p>
       </div>
     </>
+  )
+}
+
+// Faixas usuais de SFP GPON/EPON: TX baixo, temperatura alta, tensão fora de 3,3 V ±5%.
+const tomTx = (v: number | null | undefined): Tom => (v != null && v < 2 ? 'atencao' : '')
+const tomTemp = (v: number | null | undefined): Tom => (v == null ? '' : v >= 80 ? 'critico' : v >= 70 ? 'atencao' : '')
+const tomTensao = (v: number | null | undefined): Tom => (v != null && (v < 3.13 || v > 3.47) ? 'atencao' : '')
+
+function estadoPorta(p: Porta): { classe: string; texto: string } {
+  if (p.sfp?.admin === 'disabled') return { classe: 'desligada', texto: 'Desabilitada' }
+  if (p.sfp?.link === 'up') return { classe: 'up', texto: 'Link ativo' }
+  if (p.sfp?.link === 'down') return { classe: 'down', texto: 'Sem link' }
+  if (p.onus_total === 0) return { classe: 'desligada', texto: 'Sem ONUs' }
+  return { classe: p.onus_online > 0 ? 'up' : 'desligada', texto: p.onus_online > 0 ? 'Em uso' : 'Sem leitura' }
+}
+
+/** Portas PON como o painel da OLT: LED de link, ocupação e as leituras do SFP. */
+function PortasPon({ olt }: { olt: DetalheOlt }) {
+  // DmOS não informa fabricante/modelo do SFP: a coluna só aparece se alguma porta tiver.
+  const temModulo = olt.portas.some(p => p.sfp?.vendor || p.sfp?.produto)
+  const estados = olt.portas.map(estadoPorta)
+  const semLink = estados.filter(e => e.classe === 'down').length
+  const alertas = olt.portas.filter(p => tomTx(p.sfp?.tx) || tomTemp(p.sfp?.temp) || tomTensao(p.sfp?.tensao)).length
+  return (
+    <section className="secao" aria-label="Portas PON">
+      <div className="secao-titulo">
+        <h2>Portas PON</h2>
+        <span className="chips">
+          <span className="selo">{olt.portas.length} portas</span>
+          {semLink > 0 && <span className="selo selo-sinal">{semLink} sem link</span>}
+          {alertas > 0 && <span className="selo selo-atencao">{alertas} com SFP fora da faixa</span>}
+        </span>
+      </div>
+      <div className={`painel-pon${temModulo ? ' com-modulo' : ''}`}>
+        <div className="pp-cabeca" aria-hidden="true">
+          <span>Porta</span><span>ONUs online</span><span>TX</span><span>Temperatura</span><span>Tensão</span><span>Corrente</span>
+          {temModulo && <span>Módulo</span>}
+        </div>
+        <ul>
+          {olt.portas.map((p, n) => {
+            const e = estados[n]
+            const pct = p.onus_total ? (p.onus_online / p.onus_total) * 100 : 0
+            const modulo = [p.sfp?.vendor, p.sfp?.produto].filter(Boolean).join(' ')
+            return (
+              <li key={p.porta} className={`pp-linha pp-${e.classe}`}>
+                <span className="pp-berco" title={e.texto}><i aria-hidden="true" /><b>{p.porta}</b></span>
+                <span className="pp-uso">
+                  <span className="pp-estado">{e.texto}</span>
+                  <span className="pp-onus"><b>{p.onus_online}</b>/{p.onus_total}</span>
+                  <span className="uso" aria-hidden="true"><i style={{ width: `${pct}%` }} /></span>
+                </span>
+                <Leitura rotulo="TX" valor={p.sfp?.tx != null ? dbm(p.sfp.tx) : '—'} unidade="dBm" tom={tomTx(p.sfp?.tx)} />
+                <Leitura rotulo="Temperatura" valor={num(p.sfp?.temp, 1)} unidade="°C" tom={tomTemp(p.sfp?.temp)} />
+                <Leitura rotulo="Tensão" valor={num(p.sfp?.tensao, 2)} unidade="V" tom={tomTensao(p.sfp?.tensao)} />
+                <Leitura rotulo="Corrente" valor={num(p.sfp?.bias, 1)} unidade="mA" tom="" />
+                {temModulo && <span className="pp-modulo">{modulo || '—'}</span>}
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+    </section>
+  )
+}
+
+function Leitura({ rotulo, valor, unidade, tom }: { rotulo: string; valor: string; unidade: string; tom: Tom }) {
+  return (
+    <span className={`pp-leitura${tom ? ` t-${tom}` : ''}`}>
+      <small>{rotulo}</small>
+      <b>{valor}{valor !== '—' && <em>{unidade}</em>}</b>
+    </span>
   )
 }

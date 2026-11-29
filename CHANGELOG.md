@@ -19,6 +19,8 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - OLT em quatro abas: Visão geral (números, ocorrências, ONUs com problema, alarmes ativos e PONs
   com as quedas por causa), ONUs, Linha do tempo e Equipamento.
 - ONU: situação em frase, ação sugerida pelo motivo da queda e dois medidores com régua.
+- Equipamento: portas PON num painel como o frontal da OLT (LED de link, ONUs online com barra e
+  leituras do SFP), sem rolagem no celular; TX, temperatura e tensão fora da faixa ficam destacados.
 - Lista de OLTs e diagnóstico buscados uma vez e compartilhados pelo menu e pelas telas.
 
 ### Adicionado

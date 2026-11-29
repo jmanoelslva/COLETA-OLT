@@ -504,6 +504,60 @@ li.normalizou .lt-o-que strong { font-weight: 500; color: var(--sutil); }
 .tabela tr:last-child td { border-bottom: 0; }
 .tabela .num { text-align: right; }
 
+/* Portas PON: painel com "berço" do SFP e LED de link, leituras alinhadas em colunas. */
+.painel-pon { background: var(--painel); border: 1px solid var(--linha); border-radius: var(--raio); overflow: hidden; }
+.painel-pon ul { list-style: none; margin: 0; padding: 0; }
+.pp-cabeca, .pp-linha {
+  display: grid; align-items: center; gap: 0.5rem 1rem;
+  grid-template-columns: 56px minmax(150px, 1.3fr) repeat(4, minmax(70px, 0.7fr));
+}
+.com-modulo :is(.pp-cabeca, .pp-linha) { grid-template-columns: 56px minmax(150px, 1.3fr) repeat(4, minmax(70px, 0.7fr)) minmax(120px, 1.1fr); }
+.pp-cabeca { padding: 0.55rem 1rem; font-size: 0.78rem; font-weight: 600; color: var(--sutil); background: var(--painel-2); border-bottom: 1px solid var(--linha); }
+.pp-cabeca span:nth-child(n+3):not(:nth-child(7)) { text-align: right; }
+.pp-linha { padding: 0.65rem 1rem; border-bottom: 1px solid var(--linha); }
+.pp-linha:last-child { border-bottom: 0; }
+.pp-berco {
+  position: relative; width: 48px; height: 44px; border-radius: 8px; display: grid; place-items: center;
+  background: var(--painel-2); border: 1px solid var(--linha-forte); box-shadow: inset 0 -3px 0 var(--linha);
+}
+.pp-berco b { font: 700 1.35rem/1 var(--fonte-cond); }
+.pp-berco i { position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--linha-forte); }
+.pp-up .pp-berco i { background: var(--bom); box-shadow: 0 0 0 3px color-mix(in srgb, var(--bom) 22%, transparent); }
+.pp-down .pp-berco { border-color: var(--critico); }
+.pp-down .pp-berco i { background: var(--critico); box-shadow: 0 0 0 3px color-mix(in srgb, var(--critico) 22%, transparent); }
+.pp-desligada { color: var(--sutil); }
+.pp-uso { display: grid; grid-template-columns: 1fr auto; gap: 0.15rem 0.5rem; align-items: baseline; min-width: 0; }
+.pp-estado { font-weight: 600; font-size: 0.9rem; }
+.pp-down .pp-estado { color: var(--critico); }
+.pp-onus { font-size: 0.85rem; color: var(--sutil); white-space: nowrap; }
+.pp-onus b { font: 700 1.05rem var(--fonte-cond); color: var(--tinta); }
+.pp-uso .uso { grid-column: 1 / -1; height: 5px; }
+.pp-uso .uso i { background: var(--bom); }
+.pp-leitura { display: grid; justify-items: end; }
+.pp-leitura small { display: none; font-size: 0.72rem; color: var(--sutil); }
+.pp-leitura b { font: 600 1.05rem var(--fonte-cond); white-space: nowrap; }
+.pp-leitura em { font: 500 0.75rem var(--fonte); font-style: normal; color: var(--sutil); margin-left: 0.2rem; }
+.pp-leitura.t-atencao b { color: var(--atencao); }
+.pp-leitura.t-critico b { color: var(--critico); }
+.pp-modulo { font-size: 0.82rem; color: var(--sutil); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Celular e telas médias: dois andares por porta, leituras com rótulo próprio. */
+@media (max-width: 1100px) {
+  .pp-cabeca { display: none; }
+  .pp-linha, .com-modulo .pp-linha { grid-template-columns: 52px repeat(4, minmax(0, 1fr)); gap: 0.55rem 0.75rem; }
+  .pp-berco { grid-row: span 2; align-self: start; }
+  .pp-uso { grid-column: 2 / -1; }
+  .pp-leitura { justify-items: start; padding: 0.35rem 0.5rem; border-radius: 8px; background: var(--painel-2); min-width: 0; }
+  .pp-leitura small { display: block; }
+  .pp-leitura b { font-size: 1rem; }
+  .pp-leitura.t-atencao { background: var(--atencao-fundo); }
+  .pp-leitura.t-critico { background: var(--critico-fundo); }
+  .pp-modulo { grid-column: 2 / -1; }
+}
+@media (max-width: 420px) {
+  .pp-linha, .com-modulo .pp-linha { grid-template-columns: 44px repeat(2, minmax(0, 1fr)); }
+  .pp-berco { width: 42px; height: 40px; grid-row: span 3; }
+}
+
 /* ---------- ONU ---------- */
 
 .cartao { padding: 1rem; display: grid; gap: 0.8rem; min-width: 0; }
