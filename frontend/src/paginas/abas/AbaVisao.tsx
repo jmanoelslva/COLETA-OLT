@@ -4,7 +4,7 @@ import { Estado, useDados } from '../../componentes/comum'
 import { Berco, type EstadoLed } from '../../componentes/Berco'
 import { Icone } from '../../componentes/Icone'
 import { motivoOffline } from '../../formatos'
-import { ListaOcorrencias, ListaOnusProblema } from '../Rede'
+import { KpiOffline, ListaOcorrencias, ListaOnusProblema } from '../Rede'
 import { AbaAlarmes } from './AbaAlarmes'
 
 // Problema de uma ONU só: lista compacta à parte.
@@ -43,15 +43,7 @@ export function AbaVisao({ olt }: { olt: DetalheOlt }) {
     <Estado erro={onus.erro} carregando={onus.carregando} vazio={!onus.dados} tentar={onus.recarregar}>
       <dl className="kpis">
         <div className="kpi bom"><dt>Online</dt><dd>{total ? ((online / total) * 100).toFixed(1).replace('.', ',') : 0}%</dd><span>{online} de {total} ONUs</span></div>
-        <div className={`kpi ${total - online ? 'atento' : ''}`}>
-          <dt>Fora do ar</dt><dd>{total - online}</dd>
-          <span className="chips">
-            {energia > 0 && <span className="selo selo-energia">{energia} energia</span>}
-            {sinal > 0 && <span className="selo selo-sinal">{sinal} sem sinal</span>}
-            {outro > 0 && <span className="selo selo-outro">{outro} outros</span>}
-            {total === online && 'nenhuma ONU'}
-          </span>
-        </div>
+        <KpiOffline energia={energia} sinal={sinal} outros={outro} />
         <div className={`kpi ${sinal ? 'ruim' : ''}`}><dt>Sem sinal (LOS)</dt><dd>{sinal}</dd><span>fibra ou conector</span></div>
         <div className={`kpi ${sinalRuim ? 'atento' : ''}`}><dt>Sinal fora da faixa</dt><dd>{sinalRuim}</dd><span>online, mas atenção ou crítico</span></div>
       </dl>

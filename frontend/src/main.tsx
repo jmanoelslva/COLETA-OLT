@@ -17,7 +17,7 @@ import './estilo.css'
 aplicarAparencia()
 
 const MENU: { para: string; nome: string; icone: NomeIcone }[] = [
-  { para: '/', nome: 'Rede', icone: 'rede' },
+  { para: '/', nome: 'Início', icone: 'rede' },
   { para: '/ocorrencias', nome: 'Ocorrências', icone: 'alarmes' },
   { para: '/olts', nome: 'OLTs', icone: 'equipamento' },
   { para: '/buscar', nome: 'Buscar', icone: 'busca' },
@@ -57,7 +57,7 @@ function BotaoPerfil({ aoAbrir }: { aoAbrir: () => void }) {
 
 function Marca() {
   return (
-    <Link to="/" className="marca" aria-label="Rede">
+    <Link to="/" className="marca" aria-label="Início">
       <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true">
         <path d="M3 22c6 0 8-12 14-12h12" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
         <circle cx="27" cy="10" r="3.2" className="marca-ponto" />
@@ -119,7 +119,7 @@ function App() {
           <Route path="/olt/:id" element={<Olt />} />
           <Route path="/olt/:id/onu/:porta/:onu" element={<Onu />} />
           <Route path="/configuracoes" element={<SoAdmin><Parametros /></SoAdmin>} />
-          <Route path="*" element={<main className="pagina"><p className="vazio">Página não encontrada. <Link to="/">Ir para a Rede</Link></p></main>} />
+          <Route path="*" element={<main className="pagina"><p className="vazio">Página não encontrada. <Link to="/">Ir para o Início</Link></p></main>} />
         </Routes>
       </Moldura>
     </ProvedorCabecalho>

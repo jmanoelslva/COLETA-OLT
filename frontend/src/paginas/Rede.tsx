@@ -76,12 +76,12 @@ const ordenarOlts = (olts: ResumoOlt[], inc: Record<string, Incidente[]>) => olt
   .map(o => ({ o, saude: saudeDa(o, inc[o.id]) }))
   .sort((a, b) => Number(a.saude === 'pausada') - Number(b.saude === 'pausada') || fora(b.o) - fora(a.o) || a.o.nome.localeCompare(b.o.nome))
 
-/* ---------- Rede: a tela inicial ---------- */
+/* ---------- Início ---------- */
 
 export function Rede() {
   const { olts, incidentes, analisado, erro, carregando, recarregar } = useRede()
   const ultima = olts?.flatMap(o => Object.values(o.coletas).map(c => c.ultimo_ok)).filter(Boolean).sort().pop()
-  useCabecalho({ titulo: 'Rede agora', subtitulo: olts ? `atualizado ${ha(ultima)}` : undefined }, [ultima, !!olts])
+  useCabecalho({ titulo: 'Início', subtitulo: olts ? `atualizado ${ha(ultima)}` : undefined }, [ultima, !!olts])
   const graves = ocorrenciasGraves(olts, incidentes)
   const analisando = !!olts?.length && !analisado
 
@@ -124,7 +124,7 @@ function TudoCerto({ texto }: { texto: string }) {
   return <p className="tudo-certo"><Icone nome="vazio" tamanho={18} />{texto}</p>
 }
 
-/** Quatro números da rede: online, fora do ar (por causa), sem sinal, alarmes graves. */
+/** Quatro números da rede: online, offline (por causa), sem sinal, alarmes graves. */
 function Numeros({ olts }: { olts: ResumoOlt[] }) {
   const soma = (f: (o: ResumoOlt) => number) => olts.reduce((s, o) => s + f(o), 0)
   const total = soma(o => o.onus.total)
@@ -138,15 +138,7 @@ function Numeros({ olts }: { olts: ResumoOlt[] }) {
   return (
     <dl className="kpis">
       <div className="kpi bom"><dt>Online</dt><dd>{pct(online, total)}%</dd><span>{online} de {total} ONUs</span></div>
-      <div className={`kpi ${nFora ? 'atento' : ''}`}>
-        <dt>Fora do ar</dt><dd>{nFora}</dd>
-        <span className="chips">
-          {energia > 0 && <span className="selo selo-energia">{energia} energia</span>}
-          {sinal > 0 && <span className="selo selo-sinal">{sinal} sem sinal</span>}
-          {outros > 0 && <span className="selo selo-outro">{outros} outros</span>}
-          {!nFora && 'nenhuma ONU'}
-        </span>
-      </div>
+      <KpiOffline energia={energia} sinal={sinal} outros={outros} />
       <div className={`kpi ${sinal ? 'ruim' : ''}`}>
         <dt>Sem sinal (LOS)</dt><dd>{sinal}</dd>
         <span>{pons ? `${pons} PON${pons > 1 ? 's' : ''} inteira${pons > 1 ? 's' : ''}` : 'fibra ou conector'}</span>
@@ -158,7 +150,33 @@ function Numeros({ olts }: { olts: ResumoOlt[] }) {
   )
 }
 
-/** Berço = quantos clientes (ou o que foi afetado), LED = gravidade (energia em roxo). */
+/** Offline: total, barra dividida por causa e legenda (energia, sem sinal, outros). */
+export function KpiOffline({ energia, sinal, outros }: { energia: number; sinal: number; outros: number }) {
+  const total = energia + sinal + outros
+  const partes = [
+    { n: energia, cls: 'energia', rotulo: 'energia' },
+    { n: sinal, cls: 'sinal', rotulo: 'sem sinal' },
+    { n: outros, cls: 'outro', rotulo: outros === 1 ? 'outro' : 'outros' },
+  ].filter(p => p.n > 0)
+  return (
+    <div className={`kpi kpi-offline ${total ? 'atento' : 'bom'}`}>
+      <dt>Offline</dt>
+      <dd>{total}</dd>
+      {total === 0 ? <span>nenhuma ONU</span> : (
+        <>
+          <span className="causas" aria-hidden="true">
+            {partes.map(p => <i key={p.cls} className={`c-${p.cls}`} style={{ flexGrow: p.n }} />)}
+          </span>
+          <ul className="legenda">
+            {partes.map(p => <li key={p.cls}><i className={`c-${p.cls}`} aria-hidden="true" /><b>{p.n}</b> {p.rotulo}</li>)}
+          </ul>
+        </>
+      )}
+    </div>
+  )
+}
+
+/** Ocorrências: berço = quantos clientes (ou o que foi afetado), LED = gravidade (energia em roxo). */
 export function ListaOcorrencias({ itens }: { itens: Ocorrencia[] }) {
   return (
     <ul className="ocorrencias">
@@ -194,7 +212,7 @@ export function destino(oltId: string, i: Incidente): string {
   return `/olt/${oltId}`
 }
 
-/** OLT numa linha: situação, % online, faixa das PONs e quantas fora do ar. */
+/** OLT numa linha: situação, % online, faixa das PONs e quantas offline. */
 function LinhaOlt({ o, saude }: { o: ResumoOlt; saude: Saude }) {
   const n = fora(o)
   return (
@@ -205,7 +223,7 @@ function LinhaOlt({ o, saude }: { o: ResumoOlt; saude: Saude }) {
           <strong>{o.nome}</strong>
           {saude === 'pausada' ? <small>{ROTULO_SAUDE[saude]}</small> : <FaixaPons o={o} />}
         </span>
-        {saude !== 'pausada' && <span className="linha-olt-num"><b>{pct(o.onus.online, o.onus.total)}%</b><small>{n ? `${n} fora` : 'todas on'}</small></span>}
+        {saude !== 'pausada' && <span className="linha-olt-num"><b>{pct(o.onus.online, o.onus.total)}%</b><small>{n ? `${n} offline` : 'todas online'}</small></span>}
         <Seta />
       </Link>
     </li>

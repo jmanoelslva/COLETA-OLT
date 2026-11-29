@@ -73,11 +73,11 @@ export function Onu() {
             <section className={`cartao situacao s-${situacao}`} aria-label="Situação">
               <div className="situacao-cabeca">
               <Berco estado={situacao === 'critico' || situacao === 'sinal' ? 'critico' : situacao === 'energia' ? 'energia' : situacao === 'atencao' ? 'atencao' : 'ok'}
-                titulo={onu.online ? 'Online' : 'Fora do ar'}>{porta}/{onuId}</Berco>
+                titulo={onu.online ? 'Online' : 'Offline'}>{porta}/{onuId}</Berco>
               <div>
               <h2>{onu.online
                 ? (onu.classe_rx === 'sem_leitura' ? 'Online' : `Online, sinal ${ROTULO_CLASSE[onu.classe_rx].toLowerCase()}`)
-                : `Fora do ar: ${motivo === 'outro' ? onu.last_down_cause : ROTULO_MOTIVO[motivo]}`}</h2>
+                : `Offline: ${motivo === 'outro' ? onu.last_down_cause : ROTULO_MOTIVO[motivo]}`}</h2>
               <p className="situacao-sub">{[desde, onu.online && onu.sinal_em ? `lido ${ha(onu.sinal_em)}` : ''].filter(Boolean).join(', ')}</p>
               </div>
               </div>

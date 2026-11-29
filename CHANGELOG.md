@@ -10,9 +10,10 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 ### Alterado
 
 - Interface refeita do zero, com menu: lateral no computador e barra de navegação embaixo no celular
-  (Rede, Ocorrências, OLTs, Buscar e Ajustes).
-- Rede: quatro números (online, fora do ar por causa, sem sinal, alarmes graves), as cinco ocorrências
-  mais graves com a ação sugerida e as OLTs em linhas com a cor de cada PON.
+  (Início, Ocorrências, OLTs, Buscar e Ajustes).
+- Início: quatro números (online, offline por causa, sem sinal, alarmes graves), as cinco ocorrências
+  mais graves com a ação sugerida e as OLTs em linhas com a cor de cada PON. O cartão Offline mostra uma
+  barra dividida por causa (energia, sem sinal, outros) com legenda.
 - Ocorrências (nova): tudo que pede ação em todas as OLTs, filtrado por críticas, maiores e ONUs;
   o menu mostra quantas há.
 - OLTs (nova) com os cartões de cada OLT e Cadastrar OLT; Buscar (nova) para cliente ou serial.

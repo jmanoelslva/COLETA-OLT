@@ -332,6 +332,16 @@ input[aria-invalid='true'] { border-color: var(--critico); }
 .kpi.atento dd { color: var(--atencao); }
 .kpi.bom dd { color: var(--bom); }
 .kpi .chips { gap: 0.3rem; margin-top: 0.2rem; }
+/* Offline: barra dividida por causa + legenda com bolinhas. */
+.causas { display: flex; gap: 2px; height: 6px; border-radius: 3px; overflow: hidden; margin: 0.35rem 0 0.15rem; }
+.causas i { min-width: 6px; }
+.c-energia { background: var(--energia); }
+.c-sinal { background: var(--critico); }
+.c-outro { background: var(--linha-forte); }
+.legenda { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.1rem 0.75rem; font-size: 0.8rem; color: var(--sutil); }
+.legenda li { display: inline-flex; align-items: center; gap: 0.3rem; white-space: nowrap; }
+.legenda i { width: 8px; height: 8px; border-radius: 50%; }
+.legenda b { color: var(--tinta); font-weight: 600; }
 a.kpi:hover { border-color: var(--linha-forte); }
 @media (max-width: 760px) { .kpi { padding: 0.7rem 0.8rem; } .kpi dd { font-size: 1.65rem; } }
 
