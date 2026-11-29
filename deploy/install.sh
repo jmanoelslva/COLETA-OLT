@@ -9,7 +9,7 @@
 #   1. DENTRO DO APP TÉCNICO (padrão quando ele está instalado): em
 #      https://<domínio do técnico>/olt/. Usa o login do técnico (quem está
 #      logado no PWA entra direto) e o certificado dele. O coletor só grava um
-#      trecho em /etc/coletor-olt/web/, que o vhost do técnico (versão 1.6.0+)
+#      trecho em /opt/coletor-olt/config/web/, que o vhost do técnico (versão 1.6.0+)
 #      inclui se existir — o técnico continua funcionando igual sem o coletor.
 #
 #   2. DOMÍNIO PRÓPRIO: vhost e certificado só do coletor, protegido por
@@ -23,7 +23,7 @@
 #
 # Rodar de novo atualiza tudo (git pull, dependências, build, reinicia o
 # serviço) sem apagar dados, credenciais ou a chave que cifra as senhas das
-# OLTs. Respostas da primeira vez ficam em /etc/coletor-olt/install.conf.
+# OLTs. Respostas da primeira vez ficam em /opt/coletor-olt/config/install.conf.
 
 set -euo pipefail
 
@@ -39,12 +39,24 @@ set -euo pipefail
 REPO_URL="${REPO_URL:-https://github.com/jmanoelslva/COLETA-OLT.git}"
 INSTALL_DIR="/opt/coletor-olt"
 DATA_DIR="/var/lib/coletor-olt"
-CONF_DIR="/etc/coletor-olt"
+CONF_DIR="$INSTALL_DIR/config"
 WEB_SNIPPETS="$CONF_DIR/web"
 ENV_FILE="$CONF_DIR/coletor.env"
 HTPASSWD_FILE="$CONF_DIR/htpasswd"
 STATE_FILE="$CONF_DIR/install.conf"
-TECNICO_STATE="/etc/hotnet-tecnico/install.conf"
+# Até a 1.8 a configuração ficava em /etc/coletor-olt: move para $CONF_DIR.
+CONF_ANTIGA="/etc/coletor-olt"
+if [ -d "$CONF_ANTIGA" ]; then
+  mkdir -p "$CONF_DIR"
+  cp -an "$CONF_ANTIGA/." "$CONF_DIR/"
+  [ -f "$ENV_FILE" ] && sed -i "s#$CONF_ANTIGA/#$CONF_DIR/#g" "$ENV_FILE"
+  rm -rf "$CONF_ANTIGA"
+fi
+# App técnico deste servidor (qualquer empresa): /opt/<slug>-tecnico/config, ou /etc até a 1.35.
+TECNICO_STATE="/opt/<empresa>-tecnico/config/install.conf"
+for f in /opt/*-tecnico/config/install.conf /etc/*-tecnico/install.conf; do
+  if [ -f "$f" ]; then TECNICO_STATE="$f"; break; fi
+done
 ACME_WEBROOT="/var/www/certbot-acme"
 SERVICE_USER="coletor-olt"
 SERVICE_NAME="coletor-olt"
@@ -308,7 +320,11 @@ if [ -d "$INSTALL_DIR/.git" ]; then
   git_app pull --ff-only
 else
   info "Clonando $REPO_URL em $INSTALL_DIR..."
-  git clone "$REPO_URL" "$INSTALL_DIR"
+  # $INSTALL_DIR já pode existir só com config/.
+  git clone "$REPO_URL" "$INSTALL_DIR.clone"
+  mkdir -p "$INSTALL_DIR"
+  cp -a "$INSTALL_DIR.clone/." "$INSTALL_DIR/"
+  rm -rf "$INSTALL_DIR.clone"
 fi
 VERSAO="$(sed -nE 's/^__version__ = "(.*)"/\1/p' "$INSTALL_DIR/coletor/__init__.py")"
 ok "Versão do coletor: ${VERSAO:-desconhecida}"
@@ -343,6 +359,9 @@ else
   ok "Usuário '$SERVICE_USER' já existe."
 fi
 chown -R "$SERVICE_USER:$SERVICE_USER" "$INSTALL_DIR" "$DATA_DIR"
+# config/ fica com o root: tem trechos do servidor web e senhas.
+chown -R root:root "$CONF_DIR"
+chmod 755 "$CONF_DIR"
 chmod 700 "$DATA_DIR"
 
 # --------------------------------------------------------------------------
@@ -357,7 +376,7 @@ sudo -H -u "$SERVICE_USER" "$INSTALL_DIR/.venv/bin/pip" install --quiet -r "$INS
 ok "Dependências Python instaladas."
 
 # --------------------------------------------------------------------------
-# 9. Arquivo de ambiente — em /etc, para o "git pull" não apagar ajustes.
+# 9. Arquivo de ambiente — em $CONF_DIR (fora do git), para o "git pull" não apagar ajustes.
 #    As linhas ligadas ao modo de publicação são sempre atualizadas.
 # --------------------------------------------------------------------------
 if [ ! -f "$ENV_FILE" ]; then
@@ -599,7 +618,7 @@ EOF
     sed \
       -e "s/olt\.hotnet\.net\.br/$DOMINIO/g" \
       -e "s#/var/www/coletor-olt/dist#$PUBLISH_DIR#g" \
-      -e "s#/etc/coletor-olt/htpasswd#$HTPASSWD_FILE#g" \
+      -e "s#/opt/coletor-olt/config/htpasswd#$HTPASSWD_FILE#g" \
       -e "s/127\.0\.0\.1:8090/127.0.0.1:$BACKEND_PORT/g" \
       -e "s|^ *# @IPS_LIBERADOS@$|$REGRAS_NGINX|" \
       "$TEMPLATE_DIR/nginx.conf.example" > "/etc/nginx/sites-available/$VHOST.conf"
@@ -608,7 +627,7 @@ EOF
     sed \
       -e "s/olt\.hotnet\.net\.br/$DOMINIO/g" \
       -e "s#/var/www/coletor-olt/dist#$PUBLISH_DIR#g" \
-      -e "s#/etc/coletor-olt/htpasswd#$HTPASSWD_FILE#g" \
+      -e "s#/opt/coletor-olt/config/htpasswd#$HTPASSWD_FILE#g" \
       -e "s/127\.0\.0\.1:8090/127.0.0.1:$BACKEND_PORT/g" \
       -e "/# @IPS_LIBERADOS@/{n;s|.*|            $REGRAS_APACHE|}" \
       "$TEMPLATE_DIR/apache-vhost.conf.example" > "/etc/apache2/sites-available/$VHOST.conf"

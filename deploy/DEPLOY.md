@@ -16,7 +16,7 @@ técnico.
 | Requisito | PWA técnico **1.6.0+** instalado no servidor | domínio só do coletor |
 
 No modo 1, o coletor não cria vhost: grava um trecho em
-`/etc/coletor-olt/web/`, que o vhost do técnico (1.6.0+) inclui **se
+`/opt/coletor-olt/config/web/`, que o vhost do técnico (1.6.0+) inclui **se
 existir**. Sem o coletor, o técnico funciona igual e o menu OLTs não aparece.
 O coletor valida a sessão do técnico (cookie `TECSESSION`) no `/auth/me` do
 backend dele, na mesma máquina — sem sessão, a tela manda para o login do
@@ -26,7 +26,7 @@ técnico e volta para o coletor depois de entrar.
 |---|---|
 | Código | `/opt/coletor-olt` (clone do repositório) |
 | Dados | `/var/lib/coletor-olt` — banco SQLite, `chave.key`, `known_hosts` das OLTs |
-| Configuração | `/etc/coletor-olt/coletor.env`, `install.conf`, `web/` (modo 1), `htpasswd` (modo 2) |
+| Configuração | `/opt/coletor-olt/config/coletor.env`, `install.conf`, `web/` (modo 1), `htpasswd` (modo 2) |
 | Serviço | `coletor-olt` (systemd), ouvindo só em `127.0.0.1:8090` |
 | Arquivos web | `/var/www/coletor-olt/dist` (nome próprio, não colide com o técnico) |
 
@@ -97,8 +97,8 @@ desativa o que era do modo anterior (só arquivos do coletor).
   do servidor web:
 
   ```bash
-  sudo htpasswd -B /etc/coletor-olt/htpasswd nome     # incluir/trocar
-  sudo htpasswd -D /etc/coletor-olt/htpasswd nome     # remover
+  sudo htpasswd -B /opt/coletor-olt/config/htpasswd nome     # incluir/trocar
+  sudo htpasswd -D /opt/coletor-olt/config/htpasswd nome     # remover
   ```
 - **IPs liberados**: há duas listas, e as duas valem juntas:
   - a do **servidor web**, definida no `install.sh` (muda rodando o
@@ -159,6 +159,6 @@ e `journalctl -u coletor-olt` fica sem "FALHOU" repetido.
 
 ## Desfazer o modo 1
 
-`sudo rm /etc/coletor-olt/web/*.conf` e recarregar o servidor web
+`sudo rm /opt/coletor-olt/config/web/*.conf` e recarregar o servidor web
 (`systemctl reload nginx` ou `apache2`): `/olt/` some e o menu OLTs deixa de
 aparecer no técnico, que segue funcionando.

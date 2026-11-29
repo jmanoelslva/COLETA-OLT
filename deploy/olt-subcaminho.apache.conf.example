@@ -2,8 +2,8 @@
 # VirtualHost do PWA técnico (tecnico.hotnet.net.br/olt/).
 #
 # O install.sh do coletor grava este arquivo em
-# /etc/coletor-olt/web/apache-olt.conf, e o vhost do técnico (versão 1.6.0+)
-# tem "IncludeOptional /etc/coletor-olt/web/apache-*.conf" — sem o coletor
+# /opt/coletor-olt/config/web/apache-olt.conf, e o vhost do técnico (versão 1.6.0+)
+# tem "IncludeOptional /opt/coletor-olt/config/web/apache-*.conf" — sem o coletor
 # instalado, nada é incluído e o técnico segue igual.
 #
 # Login: o coletor aceita a sessão do app técnico (cookie TECSESSION),

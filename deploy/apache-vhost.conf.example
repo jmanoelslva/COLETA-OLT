@@ -6,7 +6,7 @@
 # deploy/install.sh). As rotas do coletor já começam com /api.
 #
 # O coletor não tem login próprio: o site todo (inclusive /api) exige
-# usuário e senha (HTTP Basic, /etc/coletor-olt/htpasswd) e, se
+# usuário e senha (HTTP Basic, /opt/coletor-olt/config/htpasswd) e, se
 # configurado no install.sh, só aceita os IPs liberados.
 #
 # Módulos: proxy proxy_http headers rewrite ssl auth_basic authn_file authz_host
@@ -39,7 +39,7 @@
     <Location />
         AuthType Basic
         AuthName "Coletor de OLTs"
-        AuthUserFile /etc/coletor-olt/htpasswd
+        AuthUserFile /opt/coletor-olt/config/htpasswd
         <RequireAll>
             Require valid-user
             # IPs liberados (install.sh preenche a linha abaixo).

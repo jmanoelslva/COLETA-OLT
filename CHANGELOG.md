@@ -7,6 +7,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não lançado]
 
+### Alterado
+
+- Configuração em `/opt/coletor-olt/config/` (era `/etc/coletor-olt`): `coletor.env`, `install.conf`, `web/`
+  e `htpasswd`. O instalador move os arquivos e apaga a pasta antiga; acha o app técnico em
+  `/opt/<empresa>-tecnico/config/` (ou em `/etc`, nas versões antigas).
+
 ## [1.8.0] - 2026-11-29
 
 ### Alterado

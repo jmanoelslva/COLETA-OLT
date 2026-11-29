@@ -2,8 +2,8 @@
 # do PWA técnico (tecnico.hotnet.net.br/olt/).
 #
 # O install.sh do coletor grava este arquivo em
-# /etc/coletor-olt/web/nginx-olt.conf, e o vhost do técnico (versão 1.6.0+)
-# tem "include /etc/coletor-olt/web/nginx-*.conf;" — sem o coletor instalado,
+# /opt/coletor-olt/config/web/nginx-olt.conf, e o vhost do técnico (versão 1.6.0+)
+# tem "include /opt/coletor-olt/config/web/nginx-*.conf;" — sem o coletor instalado,
 # o include não acha nada e o técnico segue igual.
 #
 # Login: o coletor aceita a sessão do app técnico (cookie TECSESSION),

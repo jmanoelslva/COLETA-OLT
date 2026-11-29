@@ -7,7 +7,7 @@
 # caminho vai inteiro (sem a barra no fim do proxy_pass).
 #
 # O coletor não tem login próprio: o site todo (inclusive /api) exige
-# usuário e senha (HTTP Basic, arquivo /etc/coletor-olt/htpasswd) e,
+# usuário e senha (HTTP Basic, arquivo /opt/coletor-olt/config/htpasswd) e,
 # se configurado no install.sh, só aceita os IPs liberados.
 #
 # install.sh troca domínio, caminhos, porta e a lista de IPs sozinho.
@@ -39,7 +39,7 @@ server {
     index index.html;
 
     auth_basic           "Coletor de OLTs";
-    auth_basic_user_file /etc/coletor-olt/htpasswd;
+    auth_basic_user_file /opt/coletor-olt/config/htpasswd;
 
     # IPs liberados (install.sh preenche; vazio = qualquer IP com senha).
     # @IPS_LIBERADOS@

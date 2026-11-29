@@ -22,3 +22,6 @@ frontend/dist/
 .vscode/
 *.log
 Thumbs.db
+
+# Configuração do servidor (deploy/install.sh): coletor.env, install.conf, web/, htpasswd.
+/config/
