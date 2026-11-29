@@ -1,0 +1,5 @@
+# show clock
+show clock
+Sun 2026/11/29 11:49:22 CCT 08:00
+
+OLT_TESTE#

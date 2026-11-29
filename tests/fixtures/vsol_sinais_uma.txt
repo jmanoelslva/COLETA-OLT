@@ -1,0 +1,6 @@
+# show pon onu 1 rx-power
+show pon onu 1 rx-power
+Onu         ONU_Rx    OLT_Rx
+------------------------------------
+1            -20.08                      -24.69
+OLT-TESTE(config-pon-0/9)# 

@@ -1,0 +1,13 @@
+# sfp show gpon 1
+sfp show gpon 1
+---------------SFP info gpon 1---------------
+Configuration            GENERIC
+Vendor                   SOURCEPHOTONICS 
+Part Number              SPS4348HCPCDFHW 
+Serial Number            E9C2015100
+Manufacturing Date       2014-08-11
+Connector Type           SC
+Transceiver Type         SFP/SFP+
+---------------------------------------------
+
+intelbras-olt> 

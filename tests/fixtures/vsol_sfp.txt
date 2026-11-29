@@ -1,0 +1,7 @@
+# show pon optical transceiver
+show pon optical transceiver
+Temperature:	45.711 C
+Voltage:	3.299 V
+TxBias:		19.450 mA
+TxPower:	5.563 dBm
+OLT-TESTE(config-pon-0/1)# 

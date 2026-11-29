@@ -1,0 +1,10 @@
+# show version
+show version
+  Olt Serial Number:           TESTE0000001
+  Olt Device Model:            V1600G1-B
+  Hardware Version:            V3.1.8
+  Software Version:            V1.4.7R
+  Software Created Time:       Tue, 22 Oct 2024 14:10:24 
+  Copyright 2020-2024
+
+OLT-TESTE(config)# 

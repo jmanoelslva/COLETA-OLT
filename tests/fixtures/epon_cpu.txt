@@ -1,0 +1,6 @@
+# show cpu-utilization
+show cpu-utilization
+CPU Information:
+CPU Idle :49 %
+
+OLT_TESTE#

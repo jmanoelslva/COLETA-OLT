@@ -1,0 +1,6 @@
+# show time
+show time
+The current date/time is : Sun Nov 29 13:56:06 2026
+
+The olt has been running for 7 Days 9 Hours 5 Minutes 42 Seconds
+OLT-TESTE(config)# 

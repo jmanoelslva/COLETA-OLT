@@ -1,0 +1,10 @@
+# show opm diagnosis
+show opm diagnosis
+OPM diagnosis information on PON:
+      PON [0/1] Temperature:  46 Celsius
+      PON [0/1] Voltage    :   3.27 V
+      PON [0/1] Bias       :   5.63 mA
+      PON [0/1] TX Power   :   2.5962 mw (  4.10 dBm)
+      PON [0/1] RX Power   :   0.0038 mw (-24.60 dBm)
+
+OLT_TESTE(config-if-pon-0/1)#

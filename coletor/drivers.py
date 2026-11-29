@@ -10,6 +10,12 @@ from . import coletas as cdata
 from .cdata.sessao import SessaoCData
 from .datacom import coletas as datacom
 from .datacom.sessao import SessaoDatacom
+from .intelbras import coletas as intelbras
+from .intelbras.sessao import SessaoIntelbras
+from .intelbras_epon import coletas as intelbras_epon
+from .intelbras_epon.sessao import SessaoIntelbrasEpon
+from .vsol import coletas as vsol
+from .vsol.sessao import SessaoVsol
 
 Rotina = Callable[..., dict]
 
@@ -57,4 +63,49 @@ DATACOM = Driver(
     consultar_onu=datacom.coletar_onu,
 )
 
-DRIVERS: dict[str, Driver] = {"cdata": CDATA, "datacom": DATACOM}
+INTELBRAS = Driver(
+    sessao=SessaoIntelbras,
+    tipos={
+        "alarmes": (0, "intervalo_alarmes_s", intelbras.coletar_alarmes),
+        "sistema": (1, "intervalo_sistema_s", intelbras.coletar_sistema),
+        "onus": (2, "intervalo_onus_s", intelbras.coletar_onus),
+    },
+    itens_rx=lambda olt, banco, estado, portas=None: [{"portas": [p]} for p in (portas or olt.portas_pon)],
+    funcao_rx=intelbras.coletar_onus,
+    consultar_onu=intelbras.consultar_onu,
+    # O RX na OLT já vem no `onu status` do ciclo de ONUs.
+    coleta_rx_olt=False,
+)
+
+INTELBRAS_EPON = Driver(
+    sessao=SessaoIntelbrasEpon,
+    tipos={
+        # "alarmes": só `show onu-status` (quedas/voltas pela mudança de estado).
+        "alarmes": (0, "intervalo_alarmes_s", intelbras_epon.coletar_alarmes),
+        "sistema": (1, "intervalo_sistema_s", intelbras_epon.coletar_sistema),
+        "onus": (2, "intervalo_onus_s", intelbras_epon.coletar_onus),
+    },
+    itens_rx=lambda olt, banco, estado, portas=None: [],
+    funcao_rx=intelbras_epon.coletar_onus,
+    consultar_onu=intelbras_epon.consultar_onu,
+    # `show opm-rx-power` repete o RX da PON para todas as ONUs: sem RX na OLT.
+    coleta_rx_olt=False,
+)
+
+VSOL = Driver(
+    sessao=SessaoVsol,
+    tipos={
+        # "alarmes": estado + time-stamp por PON (quedas com hora e motivo).
+        "alarmes": (0, "intervalo_alarmes_s", vsol.coletar_alarmes),
+        "sistema": (1, "intervalo_sistema_s", vsol.coletar_sistema),
+        "onus": (2, "intervalo_onus_s", vsol.coletar_onus),
+    },
+    itens_rx=lambda olt, banco, estado, portas=None: [],
+    funcao_rx=vsol.coletar_onus,
+    consultar_onu=vsol.consultar_onu,
+    # O RX na OLT vem no `show pon onu all rx-power` do ciclo de ONUs.
+    coleta_rx_olt=False,
+)
+
+DRIVERS: dict[str, Driver] = {"cdata": CDATA, "datacom": DATACOM, "intelbras": INTELBRAS,
+                              "intelbras_epon": INTELBRAS_EPON, "vsol": VSOL}

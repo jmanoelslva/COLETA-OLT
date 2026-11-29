@@ -1,0 +1,64 @@
+# onu inventory gpon 4
+onu inventory gpon 4
+                 Serial     Vendor    Model      ONT           Software
+ ONU Name         Number      ID       ID      Version          Version
+=============== =========== ======= ======= =============== ===============
+gpon 4 onu 1    A0000001    DACM    DM986-100 825.8016.00     SFU_V3.2.0     
+gpon 4 onu 2    A0000002    xPON    ONT1GE  HZ600.2A        V2.1.5         
+gpon 4 onu 4    A0000004    ZTEG    F601V7.0 V7.0            V7.0.10P1N24   
+gpon 4 onu 5    A0000005    DACM    DM986-100 825.8016.00     SFU_V4.0.0     
+gpon 4 onu 6    A0000006    DACM    DM986-100 825.8016.00     SFU_V4.0.0     
+gpon 4 onu 7    A0000007    xPON    ONT1GE  HZ600.2A        V2.1.5         
+gpon 4 onu 8    A0000008    DACM    DM986-100 825.8016.00     SFU_V4.0.0     
+gpon 4 onu 9    A0000009    xPON    ONT1GE  HZ600.2A        V2.1.5         
+gpon 4 onu 10   A000000A    DACM    DM986-100 825.8016.00     SFU_V4.0.0     
+gpon 4 onu 11   A000000B    DACM    DM986-100 807.3016.51     SFU_V5.4.0     
+gpon 4 onu 12   A000000C    xPON    ONU HR01 Compact F670.1B         V1.2.5         
+gpon 4 onu 14   A000000E    DACM    DM986-100 825.8016.00     SFU_V3.2.0     
+gpon 4 onu 15   A000000F    DACM    DM986-100 825.8016.00     SFU_V4.0.0     
+gpon 4 onu 16   A0000010    ZTEG    F601V7.0 V7.0            V7.0.10P1N24   
+gpon 4 onu 17   A0000011    ZTEG    F601V7.0 V7.0            V7.0.10P1N24   
+gpon 4 onu 18   A0000012    DACM    DM986-100 825.8016.00     SFU_V4.0.0     
+gpon 4 onu 19   A0000013    xPON    HR01 Compact F670.1B         V1.2.4         
+gpon 4 onu 20   A0000014    DACM    DM986-100 807.3016.51     SFU_V5.4.0     
+gpon 4 onu 21   A0000015    ZTEG    F601V7.0 V7.0            V7.0.10P1N24   
+gpon 4 onu 22   A0000016    ZTEG    F601V7.0 V7.0            V7.0.10P1N24   
+gpon 4 onu 23   A0000017    DACM    DM986-100 825.8016.00     SFU_V4.0.0     
+gpon 4 onu 24   A0000018    VSOL    VSOLVD64 V3.0            V1.1.00        
+gpon 4 onu 25   A0000019    DACM    DM986-100 807.3001.50     SFU_V5.0.0     
+gpon 4 onu 26   A000001A    DACM    DM986-100 807.3001.50     SFU_V4.0.0     
+gpon 4 onu 27   A000001B    SUMC    SM16101-GHZ-T10 R1.2.3          V1.2.1         
+gpon 4 onu 28   A000001C    SHLN    SH-1030WF V1.6            V4.0-23041912  
+gpon 4 onu 29   A000001D    DACM    DM986-100 807.3001.50     SFU_V4.0.0     
+gpon 4 onu 30   A000001E    DACM    DM986-100 807.3016.51     SFU_V5.0.0     
+gpon 4 onu 31   A000001F    xPON    ONU HR01 Compact F670.1B         V1.2.5         
+gpon 4 onu 32   A0000020    xPON    ONT1GE  HZ600.1C        V2.1.5         
+gpon 4 onu 33   A0000021    DACM    DM986-100 807.3001.50     SFU_V5.0.0     
+gpon 4 onu 35   A0000023    DACM    DM986-100 807.3001.50     SFU_V5.0.0     
+gpon 4 onu 36   A0000024    DACM    DM986-100 807.3001.50     SFU_V5.0.0     
+gpon 4 onu 37   A0000025    DACM    DM986-100 807.3016.51     SFU_V5.0.0     
+gpon 4 onu 38   A0000026    DACM    DM986-100 825.8016.00     SFU_V3.0.0     
+gpon 4 onu 39   A0000027    DACM    DM986-100 825.8016.00     SFU_V3.2.0     
+gpon 4 onu 41   A0000028    DACM    DM986-100 825.8016.00     SFU_V3.2.0     
+gpon 4 onu 42   A0000029    DACM    DM986-100 807.3016.51     SFU_V5.0.0     
+gpon 4 onu 43   A000002A    VSOL    VSOLV664 V1.3            V1.2.00        
+gpon 4 onu 45   A000002B    DACM    DM986-100 825.8016.00     SFU_V3.2.0     
+gpon 4 onu 48   A000002C    MONU    MONUMAXFIBER1000 V2.8S           V6.0.4P1T8
+    
+gpon 4 onu 53   A000002F    MONU    MONUMAXFIBER1000 V2.8S           V6.0.4P1T8
+    
+gpon 4 onu 54   A0000030    DACM    DM986-100 825.8016.00     SFU_V3.2.0     
+gpon 4 onu 57   A0000031    ZTEG    F601V7.0 V7.0            V7.0.10P1N24   
+gpon 4 onu 63   A0000032    ZTEG    F601V7.0 V7.0            V7.0.10P1N24   
+gpon 4 onu 67   A0000033    xPON    HR01 Compact F670.1B                        
+gpon 4 onu 69   A0000034    DACM    DM986-100 807.3016.51     SFU_V5.0.0     
+gpon 4 onu 70   A0000035    ZTEG    F601V7.0 V7.0            V7.0.10P1N24   
+gpon 4 onu 74   A0000036    xPON    ONT1GE  HZ600.2A        V2.1.5         
+gpon 4 onu 75   A0000037    DACM    DM986-100 807.3001.50     SFU_V4.8.0     
+gpon 4 onu 76   A0000038    DACM    DM986-100 807.3001.50     SFU_V5.0.0     
+gpon 4 onu 77   A0000039    DACM    DM986-100 807.3001.50     SFU_V5.0.0     
+gpon 4 onu 79   A000003A    DACM    DM986-100 807.3001.50     SFU_V5.0.0     
+gpon 4 onu 83   A000003B    DACM    DM986-100 825.8016.00     SFU_V3.0.0     
+gpon 4 onu 84   A000003C    DACM    DM986-100 807.3001.50     SFU_V5.0.0     
+gpon 4 onu 89   A000003D    DACM    DM986-100 807.3016.51     SFU_V5.4.0     
+intelbras-olt> 

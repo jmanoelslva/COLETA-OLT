@@ -1,0 +1,72 @@
+# onu status gpon 4
+onu status gpon 4
+GPON 4
+
+     Serial                OMCI Config     OLT         ONU       Distance            GPON            Uptime
+ONU  Number    OperStatus   Status       Rx Power    Rx Power      (km)          ONU Status        ddd:hh:mm:ss    Auto
+=== ========= =========== ============= =========== ==========  =========== ==================== ================ ====== 
+1   A0000001  Active      OK            -33.98 dBm  -28.54 dBm  0.818                            3:3:30:1         yes    
+2   A0000002  Active      OK            -25.09 dBm  -22.92 dBm  0.946                            1:22:8:48        yes    
+3   A0000003  Inactive    -             -           -           -           LOAMI+LOFI           -                yes    
+4   A0000004  Active      OK            -25.09 dBm  -21.02 dBm  0.402                            5:23:5:58        yes    
+5   A0000005  Active      OK            -23.37 dBm  -20.86 dBm  0.862                            5:23:5:24        yes    
+6   A0000006  Active      OK            -22.76 dBm  -20.32 dBm  0.499                            5:23:6:9         yes    
+7   A0000007  Active      OK            -26.02 dBm  -22.21 dBm  0.716                            5:23:5:57        yes    
+8   A0000008  Active      OK            -26.78 dBm  -22.84 dBm  0.515                            1:1:31:5         yes    
+9   A0000009  Active      OK            -25.38 dBm  -21.30 dBm  0.588                            5:23:5:23        yes    
+10  A000000A  Active      OK            -24.69 dBm  -22.37 dBm  0.712                            1:19:56:53       yes    
+11  A000000B  Active      OK            -25.38 dBm  -21.02 dBm  0.71                             0:3:7:45         yes    
+12  A000000C  Active      OK            -24.81 dBm  -20.71 dBm  0.67                             5:23:5:17        yes    
+13  A000000D  Inactive    -             -           -           -           DGI                  -                yes    
+14  A000000E  Active      OK            -26.20 dBm  -22.01 dBm  0.895                            3:16:42:47       yes    
+15  A000000F  Active      OK            -30.46 dBm  -24.82 dBm  0.515                            5:23:6:4         yes    
+16  A0000010  Active      OK            -30.00 dBm  -24.20 dBm  0.566                            5:23:5:20        yes    
+17  A0000011  Active      OK            -24.32 dBm  -20.80 dBm  0.33                             0:12:35:0        yes    
+18  A0000012  Active      OK            -29.21 dBm  -26.20 dBm  0.705                            1:16:46:40       yes    
+19  A0000013  Active      OK            -26.02 dBm  -21.81 dBm  0.575                            5:23:5:24        yes    
+20  A0000014  Active      OK            -28.54 dBm  -22.93 dBm  0.728                            1:16:47:2        yes    
+21  A0000015  Active      OK            -25.23 dBm  -22.21 dBm  0.593                            1:1:7:19         yes    
+22  A0000016  Active      OK            -23.87 dBm  -21.07 dBm  0.837                            5:23:6:11        yes    
+23  A0000017  Active      OK            -24.20 dBm  -20.92 dBm  0.552                            3:0:19:58        yes    
+24  A0000018  Active      OK            -24.32 dBm  -21.14 dBm  0.328                            4:2:26:43        yes    
+25  A0000019  Active      OK            -25.09 dBm  -20.13 dBm  0.383                            5:23:6:11        yes    
+26  A000001A  Active      OK            -28.24 dBm  -23.19 dBm  0.602                            5:23:6:1         yes    
+27  A000001B  Active      OK            -25.85 dBm  -20.61 dBm  0.656                            5:23:6:9         yes    
+28  A000001C  Active      OK            -30.00 dBm  -26.38 dBm  0.852                            5:23:5:58        yes    
+29  A000001D  Active      OK            -24.81 dBm  -21.02 dBm  0.519                            5:23:5:35        yes    
+30  A000001E  Active      OK            -27.45 dBm  -22.76 dBm  0.924                            5:23:6:11        yes    
+31  A000001F  Active      OK            -26.20 dBm  -22.68 dBm  0.418                            5:23:5:24        yes    
+32  A0000020  Active      OK            -26.58 dBm  -25.08 dBm  0.492                            3:3:23:25        yes    
+33  A0000021  Active      OK            -24.69 dBm  -20.04 dBm  0.861                            5:23:5:57        yes    
+34  A0000022  Inactive    -             -           -           -           DGI                  -                yes    
+35  A0000023  Active      OK            -25.85 dBm  -20.97 dBm  0.815                            3:16:38:49       yes    
+36  A0000024  Active      OK            -24.95 dBm  -20.32 dBm  0.86                             5:23:5:7         yes    
+37  A0000025  Active      OK            -27.21 dBm  -22.22 dBm  0.309                            5:23:5:19        yes    
+38  A0000026  Active      OK            -25.69 dBm  -22.08 dBm  0.48                             5:23:5:7         yes    
+39  A0000027  Active      OK            -27.21 dBm  -23.57 dBm  0.422                            3:4:53:48        yes    
+41  A0000028  Active      OK            -26.20 dBm  -22.84 dBm  0.532                            4:16:1:35        yes    
+42  A0000029  Active      OK            -25.23 dBm  -20.61 dBm  0.558                            1:16:46:7        yes    
+43  A000002A  Active      OK            -24.95 dBm  -20.61 dBm  0.796                            5:23:6:6         yes    
+45  A000002B  Active      OK            -24.56 dBm  -20.92 dBm  0.803                            5:23:5:26        yes    
+48  A000002C  Active      OK            -25.09 dBm  -21.93 dBm  0.591                            5:23:6:9         yes    
+49  A000002D  Inactive    -             -           -           -           DGI                  -                yes    
+50  A000002E  Inactive    -             -           -           -           LOAMI+LOFI+LOSI      -                yes    
+53  A000002F  Active      OK            -24.20 dBm  -20.96 dBm  0.361                            5:23:6:10        yes    
+54  A0000030  Active      OK            -35.23 dBm  -29.59 dBm  0.804                            5:23:5:26        yes    
+57  A0000031  Active      OK            -25.23 dBm  -20.55 dBm  0.613                            5:2:14:8         yes    
+63  A0000032  Active      OK            -25.09 dBm  -21.48 dBm  0.765                            0:3:36:33        yes    
+67  A0000033  Active      OK            -28.24 dBm  -23.98 dBm  0.739                            3:3:58:59        yes    
+69  A0000034  Active      OK            -28.28 dBm  -24.82 dBm  0.545                            0:0:14:34        yes    
+70  A0000035  Active      OK            -26.20 dBm  -24.55 dBm  0.682                            5:23:6:11        yes    
+74  A0000036  Active      OK            -26.78 dBm  -23.56 dBm  0.542                            5:23:5:20        yes    
+75  A0000037  Active      OK            -26.59 dBm  -23.10 dBm  0.462                            5:23:5:21        yes    
+76  A0000038  Active      OK            -24.95 dBm  -20.41 dBm  0.544                            1:16:47:3        yes    
+77  A0000039  Active      OK            -26.58 dBm  -21.37 dBm  1.026                            5:23:5:21        yes    
+79  A000003A  Active      OK            -25.23 dBm  -20.22 dBm  0.6                              5:23:6:11        yes    
+83  A000003B  Active      OK            -26.58 dBm  -22.37 dBm  0.498                            5:23:6:7         yes    
+84  A000003C  Active      OK            -25.69 dBm  -20.56 dBm  0.424                            1:16:47:25       yes    
+89  A000003D  Active      OK            -26.02 dBm  -21.25 dBm  0.673                            3:3:59:4         yes    
+
+Configured ONUs: 61, Active ONUs = 56
+OLT total configured = 244
+intelbras-olt> 

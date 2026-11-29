@@ -13,8 +13,18 @@ from .db import Banco, agora_utc, iso
 # Fabricantes conhecidos. `coleta=False`: dá para cadastrar e testar o acesso,
 # mas os comandos/parsers ainda não foram levantados.
 FABRICANTES: dict[str, dict[str, Any]] = {
-    "cdata": {"nome": "C-DATA", "coleta": True, "modelo_padrao": "C-DATA FD1616GS"},
-    "datacom": {"nome": "Datacom (DmOS)", "coleta": True, "modelo_padrao": "Datacom DM4610"},
+    "cdata": {"nome": "C-DATA", "coleta": True, "modelo_padrao": "C-DATA FD1616GS", "protocolo": "ssh",
+              "porta_padrao": 22},
+    "datacom": {"nome": "Datacom (DmOS)", "coleta": True, "modelo_padrao": "Datacom DM4610", "protocolo": "ssh",
+                "porta_padrao": 22},
+    # Telnet: o SSH da 8820i é lento (ver NOTAS_INTELBRAS.md).
+    "intelbras": {"nome": "Intelbras GPON (8820i)", "coleta": True, "modelo_padrao": "Intelbras OLT 8820i",
+                  "protocolo": "telnet", "porta_padrao": 23},
+    "intelbras_epon": {"nome": "Intelbras EPON (4840E)", "coleta": True, "modelo_padrao": "Intelbras OLT 4840E",
+                       "protocolo": "telnet", "porta_padrao": 23},
+    # Exige `alarm all print disable` na OLT (ver NOTAS_VSOL.md).
+    "vsol": {"nome": "VSOL GPON (V1600G)", "coleta": True, "modelo_padrao": "VSOL V1600G", "protocolo": "telnet",
+             "porta_padrao": 23},
 }
 
 ID_VALIDO = re.compile(r"^[a-z0-9][a-z0-9-]{1,40}$")

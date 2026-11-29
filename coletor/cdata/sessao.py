@@ -25,8 +25,14 @@ _PROMPT = re.compile(r"^\S+?(?:\([^)]*\))?[>#]\s*$")
 _PAGINADOR = re.compile(r"-{2,}\s*more\b[^\n]*?-{2,}[\s\x00]*$", re.I)
 # Restos da paginação: NUL e backspaces que a OLT manda para apagar o "--More--".
 _LIXO = re.compile(r"[\x00\x08]")
-_PEDE_LOGIN = re.compile(r"(user ?name|login)\s*:\s*$", re.I)
-_PEDE_SENHA = re.compile(r"password\s*:\s*$", re.I)
+# VSOL alinha colunas com "ESC[nC" (cursor n colunas à frente): vira n espaços.
+_CURSOR_FRENTE = re.compile(r"\x1b\[(\d*)C")
+
+
+def _sem_ansi(texto: str) -> str:
+    return _ANSI.sub("", _CURSOR_FRENTE.sub(lambda m: " " * int(m[1] or 1), texto))
+_PEDE_LOGIN = re.compile(r"(user ?name|login)(\([^)]*\))?\s*:\s*$", re.I)
+_PEDE_SENHA = re.compile(r"password(\([^)]*\))?\s*:\s*$", re.I)
 
 VIEW_CONFIG = "config"
 VIEW_GPON = "gpon"
@@ -126,10 +132,10 @@ class SessaoCData:
             if self._canal.closed:
                 raise ErroSessao("OLT encerrou a sessão")
             if time.monotonic() - ultimo_dado > 0.5:
-                limpo = _ANSI.sub("", buf).rstrip(" ")
+                limpo = _sem_ansi(buf).rstrip(" ")
                 ultima = limpo.splitlines()[-1] if limpo.splitlines() else ""
                 if _PROMPT.match(ultima) or _PEDE_LOGIN.search(ultima) or _PEDE_SENHA.search(ultima):
-                    return _LIXO.sub("", _ANSI.sub("", buf))
+                    return _LIXO.sub("", _sem_ansi(buf))
             time.sleep(0.05)
         raise ErroSessao(f"timeout de {timeout:.0f}s esperando o prompt")
 

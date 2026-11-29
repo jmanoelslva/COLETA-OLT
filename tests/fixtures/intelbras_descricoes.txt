@@ -1,0 +1,5 @@
+# onu description show
+onu description show
+      ONU                  Description           
+=============== =================================
+intelbras-olt> 

@@ -1,0 +1,9 @@
+# firmware show
+firmware show
+
+The OLT system is processing, waiting to execute command...
+Firmware version: 2.106
+Activated image: 2
+
+Unactivated version: 2.112
+intelbras-olt> 

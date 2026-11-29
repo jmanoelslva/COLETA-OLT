@@ -1,0 +1,5 @@
+# show clock
+show clock
+Sun 2026/11/29 13:04:20 Brasilia -03:00
+
+OLT_TESTE(config)#

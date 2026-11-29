@@ -173,6 +173,26 @@ def test_agrupar_trio_de_queda():
     assert len(g) == 1 and "energia" in g[0]["rotulo"] and len(g[0]["ids"]) == 3
 
 
+def test_agrupar_trio_intercalado_em_queda_em_massa():
+    # Ordem real dos ativos (data desc, porta, onu): LOSi/LOFi de todas às :25, DGi às :24.
+    def ev(onu, cod, seg):
+        return {"id": f"{onu}{cod}", "porta": 1, "onu_id": onu, "acao": "alarme", "codigo": cod,
+                "data_olt": f"2026-11-29 10:52:{seg}", "data_utc": f"2026-11-29T13:52:{seg}Z", "severidade": "x"}
+    evs = [ev(o, c, 25) for o in (90, 91, 92) for c in ("lofi", "losi")] + [ev(o, "dgi", 24) for o in (90, 91, 92)]
+    g = analise.agrupar_eventos(evs)
+    assert len(g) == 3
+    assert all("energia" in x["rotulo"] and sorted(x["codigos"]) == ["dgi", "lofi", "losi"] for x in g)
+
+
+def test_agrupar_nao_junta_quedas_distantes():
+    base = {"porta": 1, "onu_id": 5, "acao": "alarme", "severidade": "x"}
+    evs = [{**base, "id": 1, "codigo": "losi", "data_olt": "2026-11-29 12:00:00", "data_utc": "2026-11-29T15:00:00Z"},
+           {**base, "id": 2, "codigo": "dgi", "data_olt": "2026-11-29 10:00:00", "data_utc": "2026-11-29T13:00:00Z"}]
+    g = analise.agrupar_eventos(evs)
+    assert [x["rotulo"] for x in g] == ["ONU caiu: sem sinal (LOS) — fibra/conector",
+                                        "ONU caiu: falta de energia (dying gasp)"]
+
+
 def test_diagnostico_queda_em_massa_por_energia():
     onus = [{"porta": 3, "onu_id": i, "sn": f"S{i}", "online": False, "classe_rx": "sem_leitura",
              "classe_rx_olt": "sem_leitura", "degradada": False, "oscilando": False, "alertas": []}

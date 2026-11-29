@@ -1,0 +1,6 @@
+# show onu 1 time-stamp
+show onu 1 time-stamp
+
+onu id     last regist time        last deregist time      last deregist reason      alive time
+9/1           2026:11:21 16:15:26                                   N/A                                                            N/A                                                                                     7 21:43:36
+OLT-TESTE(config-pon-0/9)# 

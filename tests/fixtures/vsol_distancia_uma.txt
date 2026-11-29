@@ -1,0 +1,4 @@
+# show onu 1 distance
+show onu 1 distance
+onu 1 Distance: 5027m
+OLT-TESTE(config-pon-0/9)# 

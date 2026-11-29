@@ -251,31 +251,25 @@ def _inc(sev: str, categoria: str, titulo: str, texto: str, **extra) -> dict:
 
 def agrupar_eventos(eventos: list[dict], janela_s: int = 2) -> list[dict]:
     """Junta o trio DGi + LOSi + LOFi da mesma ONU no mesmo instante num evento
-    só ("ONU caiu"), com a causa provável. Espera eventos ordenados por data desc."""
+    só ("ONU caiu"), com a causa provável. Espera eventos ordenados por data desc.
+    Agrupa por ONU, não por vizinhança: numa queda em massa os eventos das várias
+    ONUs vêm intercalados (DGi às :24, LOSi/LOFi de todas às :25)."""
     out: list[dict] = []
-    grupo: dict | None = None
-
-    def fecha():
-        if grupo:
-            out.append(grupo)
-
+    abertos: dict[tuple, dict] = {}
     for ev in eventos:
         cod = ev["codigo"]
-        queda = cod in ("dgi", "losi", "lofi")
-        if (grupo and queda and ev["acao"] == grupo["acao"] and ev["porta"] == grupo["porta"]
-                and ev["onu_id"] == grupo["onu_id"] and _perto(ev, grupo, janela_s)):
+        if cod not in ("dgi", "losi", "lofi") or ev["onu_id"] is None:
+            out.append({**ev, "codigos": [cod], "ids": [ev["id"]], "agrupado": False})
+            continue
+        chave = (ev["acao"], ev["porta"], ev["onu_id"])
+        grupo = abertos.get(chave)
+        if grupo and cod not in grupo["codigos"] and _perto(ev, grupo, janela_s):
             grupo["codigos"].append(cod)
             grupo["ids"].append(ev["id"])
-            _rotular_queda(grupo)
-            continue
-        fecha()
-        grupo = None
-        if queda and ev["onu_id"] is not None:
-            grupo = {**ev, "codigos": [cod], "ids": [ev["id"]], "agrupado": True}
-            _rotular_queda(grupo)
         else:
-            out.append({**ev, "codigos": [cod], "ids": [ev["id"]], "agrupado": False})
-    fecha()
+            grupo = abertos[chave] = {**ev, "codigos": [cod], "ids": [ev["id"]], "agrupado": True}
+            out.append(grupo)
+        _rotular_queda(grupo)
     return out
 
 
@@ -294,6 +288,9 @@ def _rotular_queda(g: dict) -> None:
         g["severidade"] = "info"
     elif "dgi" in cods:
         g["rotulo"] = "ONU caiu: falta de energia (dying gasp)"
+        g["severidade"] = "maior"
+    elif "losi" not in cods:
+        g["rotulo"] = "ONU caiu: perda de quadro (LOFi) — sinal presente"
         g["severidade"] = "maior"
     else:
         g["rotulo"] = "ONU caiu: sem sinal (LOS) — fibra/conector"

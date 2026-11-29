@@ -6,6 +6,7 @@ import json
 import logging
 import secrets
 import time
+from collections import Counter
 from concurrent.futures import TimeoutError as FuturoTimeout
 from contextlib import asynccontextmanager
 from datetime import timedelta
@@ -241,11 +242,11 @@ def listar_olts() -> list[dict]:
         olts = [_publico(r) for r in c.execute("SELECT * FROM olts ORDER BY nome")]
         for o in olts:
             o["status"] = _status_mais_recente(c, o["id"])
-            sev = c.execute(
-                "SELECT severidade, COUNT(*) n FROM alarmes_ativos WHERE olt_id = ? GROUP BY severidade",
-                (o["id"],),
-            ).fetchall()
-            o["alarmes_ativos"] = {r["severidade"]: r["n"] for r in sev}
+            # Conta pelos grupos: o trio DGi/LOSi/LOFi de uma queda por energia é um alarme só.
+            ativos = [{**dict(r), "id": r["chave"], "acao": "alarme"} for r in c.execute(
+                "SELECT chave, porta, onu_id, codigo, severidade, data_olt, data_utc FROM alarmes_ativos "
+                "WHERE olt_id = ? ORDER BY data_olt DESC", (o["id"],))]
+            o["alarmes_ativos"] = dict(Counter(g["severidade"] for g in analise.agrupar_eventos(ativos)))
             onus = c.execute(
                 "SELECT COUNT(*) total, SUM(run_state = 'online') online FROM onus WHERE olt_id = ?", (o["id"],)
             ).fetchone()

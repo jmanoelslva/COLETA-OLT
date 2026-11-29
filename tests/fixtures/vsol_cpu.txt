@@ -1,0 +1,15 @@
+# show sys cpu-usage
+show sys cpu-usage
+
+Current CPU Usage:     20%
+
+Linux 4.14.48 (iProc) (1 CPU)
+
+13:56:03     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest   %idle
+13:56:06     all    8.31    0.00    1.99    0.00    0.00    0.00    0.00    0.00   89.70
+13:56:06       0    8.31    0.00    1.99    0.00    0.00    0.00    0.00    0.00   89.70
+
+Average:     CPU    %usr   %nice    %sys %iowait    %irq   %soft  %steal  %guest   %idle
+Average:     all    8.31    0.00    1.99    0.00    0.00    0.00    0.00    0.00   89.70
+Average:       0    8.31    0.00    1.99    0.00    0.00    0.00    0.00    0.00   89.70
+OLT-TESTE(config)# 

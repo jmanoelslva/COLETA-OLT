@@ -1,0 +1,13 @@
+# olt show port
+olt show port
+GPON Temperature Voltage Tx Bias Current  Tx Power    Rx Power   End Of Life Status
+==== =========== ======= =============== =========== =========== ==================
+ 1       68 C    3.192 V      26 mA       -1.918 dBm -29.014 dBm         OK        
+ 2       61 C    3.124 V      11 mA       5.701 dBm  -32.218 dBm         OK        
+ 3       73 C    3.199 V      18 mA       -3.301 dBm -35.556 dBm         OK        
+ 4       61 C    3.142 V       9 mA       5.658 dBm  -35.229 dBm         OK        
+ 5        --        --          --            --          --     SFP is Not Present
+ 6       48 C    3.263 V      15 mA       4.921 dBm  -33.165 dBm         OK        
+ 7        --        --          --            --          --     SFP is Not Present
+ 8        --        --          --            --          --     SFP is Not Present
+intelbras-olt> 

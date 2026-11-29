@@ -1,0 +1,9 @@
+# onu status gpon 4 onu 13
+onu status gpon 4 onu 13
+GPON 4
+
+     Serial                OMCI Config     OLT         ONU       Distance            GPON            Uptime
+ONU  Number    OperStatus   Status       Rx Power    Rx Power      (km)          ONU Status        ddd:hh:mm:ss    Auto
+=== ========= =========== ============= =========== ==========  =========== ==================== ================ ====== 
+13  A000000D  Inactive    -             -           -           -           DGI                  -                yes    
+intelbras-olt> 

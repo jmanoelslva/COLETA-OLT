@@ -1,0 +1,19 @@
+# shelfctrl monitor
+shelfctrl monitor
+ Shelf                   Status   
+----------------------------------------------------------
+Uptime                   134 days, 21 hours, 23 minutes
+ 
+ Temperature Sensor      Celsius(C)     
+----------------------------------------------------------
+Sensor 1                 50.0 C
+Sensor 2                 49.500 C
+Temperature reading      Normal
+ 
+ Fans                    Status 
+----------------------------------------------------------
+Fan 1                    Detected
+Fan 2                    Detected
+Fan 3                    Detected
+ 
+intelbras-olt> 

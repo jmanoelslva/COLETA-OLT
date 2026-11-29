@@ -94,7 +94,9 @@ export interface CadastroOlt {
   senha?: string; senha_enable?: string
 }
 
-export interface Fabricante { nome: string; coleta: boolean; modelo_padrao: string }
+export interface Fabricante {
+  nome: string; coleta: boolean; modelo_padrao: string; protocolo?: 'ssh' | 'telnet'; porta_padrao?: number
+}
 
 export interface ResultadoTeste {
   ok: boolean; erro?: string; hostname?: string | null; firmware?: string | null

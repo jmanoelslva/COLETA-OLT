@@ -64,6 +64,12 @@ export function FormOlt() {
 
   const campo = <K extends keyof CadastroOlt>(k: K, v: CadastroOlt[K]) => setF(x => ({ ...x, [k]: v }))
   const fab = fabs[f.fabricante]
+  // A porta acompanha o protocolo do fabricante enquanto ainda é a padrão do anterior.
+  const trocarFabricante = (novo: string) => setF(x => {
+    const padraoAntes = fabs[x.fabricante]?.porta_padrao ?? 22
+    const porta = x.porta_ssh === padraoAntes ? (fabs[novo]?.porta_padrao ?? 22) : x.porta_ssh
+    return { ...x, fabricante: novo, porta_ssh: porta }
+  })
 
   const montar = (): CadastroOlt | null => {
     const portas = lerPortas(portasTexto)
@@ -146,7 +152,7 @@ export function FormOlt() {
           <div className="linha-campos">
             <label className="campo">
               Fabricante
-              <select value={f.fabricante} onChange={e => campo('fabricante', e.target.value)}>
+              <select value={f.fabricante} onChange={e => trocarFabricante(e.target.value)}>
                 {Object.entries(fabs).map(([k, v]) => <option key={k} value={k}>{v.nome}</option>)}
               </select>
             </label>
@@ -164,7 +170,7 @@ export function FormOlt() {
         </fieldset>
 
         <fieldset>
-          <legend>Acesso SSH</legend>
+          <legend>Acesso {fab?.protocolo === 'telnet' ? 'Telnet' : 'SSH'}</legend>
           <div className="linha-campos">
             <label className="campo cresce">
               Endereço (IP ou nome)

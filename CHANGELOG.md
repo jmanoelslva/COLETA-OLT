@@ -9,6 +9,23 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ### Adicionado
 
+- Suporte à Intelbras GPON 8820i, por Telnet: ONUs com sinal na ONU e na OLT,
+  distância, uptime e motivo da queda num comando por PON; alarmes ativos e
+  histórico; CPU, memória, temperatura, ventoinhas e SFP das PONs.
+- Suporte à Intelbras EPON 4840E, por Telnet: ONUs (serial = MAC) com
+  distância e sinal na ONU de todas as PONs em dois comandos; quedas e voltas
+  pela mudança de estado (volta com a hora exata do registro); CPU, memória,
+  uptime, relógio e SFP das PONs. Sem sinal na OLT por ONU (a OLT não informa).
+- Suporte à VSOL GPON V1600G, por Telnet: por PON, estado e serial, sinal na
+  ONU e na OLT, distância, modelo e descrição; quedas com hora e motivo da
+  própria OLT (Power Off = falta de energia, Onu Los = sem sinal); CPU,
+  memória, temperatura, ventoinha, fontes, relógio e SFP das PONs. Requer
+  `alarm all print disable` na OLT.
+- Leitura da CLI troca o avanço de cursor (`ESC[nC`) por espaços, em vez de
+  apagá-lo (a VSOL alinha as colunas assim).
+- Login aceita prompt com dica entre parênteses (`Username(1-32 chars):`).
+- Cadastro de OLT mostra o protocolo de acesso do fabricante (SSH ou Telnet) e
+  sugere a porta padrão.
 - Busca de cliente ou serial em todas as OLTs, no alto da tela inicial
   (`GET /api/busca`): mostra OLT, PON, situação e sinal (na cor da faixa), e abre a ONU num toque.
 - Abas da OLT ficam fixas no alto ao rolar a página.
@@ -72,6 +89,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ### Corrigido
 
+- Queda por falta de energia aparecia como "sem sinal (LOS)" nos alarmes. A
+  C-DATA gera DGi e, 1 s depois, LOSi e LOFi da mesma ONU; numa queda em massa
+  os alarmes das várias ONUs vêm intercalados e o agrupamento, que só juntava
+  vizinhos, separava o trio (ex.: OLT-BDI PON 1, 29/11: 8 ONUs como LOS). Agora
+  agrupa por ONU. A contagem de alarmes por gravidade da tela inicial também
+  conta o trio como um alarme só, e LOFi sem LOSi aparece como perda de quadro.
 - ONU removida da OLT continuava no coletor por até 90 dias: contava como
   offline nos totais e, na Datacom, era consultada a cada ciclo de RX OLT
   (216 falhas por dia "syntax error: incomplete path" na OLT-VSJ). Agora,

@@ -1,0 +1,4 @@
+# show sys running-time
+show sys running-time
+  Syetem Running Time:         7 Days 9 Hours 5 Minutes 42 Seconds
+OLT-TESTE(config)# 

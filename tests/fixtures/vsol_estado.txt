@@ -1,0 +1,48 @@
+# show onu state
+show onu state
+OnuIndex    Admin State    OMCC State    Phase State    Serial Number
+---------------------------------------------------------------
+GPON0/7:1            enable                           enable                                         working                                                        TEST00000001
+GPON0/7:2            enable                           enable                                         working                                                        TEST00000002
+GPON0/7:3            enable                           enable                                         working                                                        TEST00000003
+GPON0/7:4            enable                           enable                                         working                                                        TEST00000004
+GPON0/7:5            enable                           enable                                         working                                                        TEST00000005
+GPON0/7:6            enable                           enable                                         working                                                        TEST00000006
+GPON0/7:7            enable                           enable                                         working                                                        TEST00000007
+GPON0/7:8            enable                           enable                                         working                                                        TEST00000008
+GPON0/7:9            enable                           enable                                         working                                                        TEST00000009
+GPON0/7:10            enable                           enable                                         working                                                        TEST0000000A
+GPON0/7:11            enable                           enable                                         working                                                        TEST0000000B
+GPON0/7:12            enable                           enable                                         working                                                        TEST0000000C
+GPON0/7:13            enable                           enable                                         working                                                        TEST0000000D
+GPON0/7:14            enable                           enable                                         working                                                        TEST0000000E
+GPON0/7:15            enable                           enable                                         working                                                        TEST0000000F
+GPON0/7:16            enable                           disable                                         offline                                                        TEST00000010
+GPON0/7:17            enable                           enable                                         working                                                        TEST00000011
+GPON0/7:18            enable                           enable                                         working                                                        TEST00000012
+GPON0/7:19            enable                           enable                                         working                                                        TEST00000013
+GPON0/7:20            enable                           enable                                         working                                                        TEST00000014
+GPON0/7:21            enable                           enable                                         working                                                        TEST00000015
+GPON0/7:22            enable                           enable                                         working                                                        TEST00000016
+GPON0/7:23            enable                           enable                                         working                                                        TEST00000017
+GPON0/7:24            enable                           enable                                         working                                                        TEST00000018
+GPON0/7:26            enable                           enable                                         working                                                        TEST00000019
+GPON0/7:27            enable                           enable                                         working                                                        TEST0000001A
+GPON0/7:28            enable                           enable                                         working                                                        TEST0000001B
+GPON0/7:29            enable                           enable                                         working                                                        TEST0000001C
+GPON0/7:30            enable                           enable                                         working                                                        TEST0000001D
+GPON0/7:31            enable                           enable                                         working                                                        TEST0000001E
+GPON0/7:32            enable                           enable                                         working                                                        TEST0000001F
+GPON0/7:34            enable                           enable                                         working                                                        TEST00000020
+GPON0/7:35            enable                           enable                                         working                                                        TEST00000021
+GPON0/7:36            enable                           enable                                         working                                                        TEST00000022
+GPON0/7:38            enable                           enable                                         working                                                        TEST00000023
+GPON0/7:39            enable                           enable                                         working                                                        TEST00000024
+GPON0/7:40            enable                           enable                                         working                                                        TEST00000025
+GPON0/7:41            enable                           enable                                         working                                                        TEST00000026
+GPON0/7:42            enable                           enable                                         working                                                        TEST00000027
+GPON0/7:43            enable                           enable                                         working                                                        TEST00000028
+GPON0/7:44            enable                           enable                                         working                                                        TEST00000029
+pon: 7 total: 41 working: 40
+
+OLT-TESTE(config-pon-0/7)# 

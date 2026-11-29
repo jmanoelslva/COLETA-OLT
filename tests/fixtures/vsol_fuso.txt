@@ -1,0 +1,4 @@
+# show sys timezone
+show sys timezone
+Time Zone : -3
+OLT-TESTE(config)# 

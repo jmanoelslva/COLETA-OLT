@@ -1,0 +1,7 @@
+# show memory
+show memory
+Memory information:
+Total Memory :512 MB
+Free Memory  :181 MB
+
+OLT_TESTE#

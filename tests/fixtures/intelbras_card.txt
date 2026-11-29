@@ -1,0 +1,9 @@
+# card stats
+card stats
+
+The OLT system is processing, waiting to execute command...
+ ------ cpu % utilization ------    ------ memory (KB) ------       Card Memory         Uptime                    
+ slot     idle       usage        %Used      Total       Avail       Status         ddd:hh:mm:ss     s/w version 
+======   =======    =======      =======   =========   ==========   ==============  ==============  ==============
+ 1        58.4       41.6         57.0      1028352     292628      1 - OK          134:21:23:48    2.106
+intelbras-olt> 

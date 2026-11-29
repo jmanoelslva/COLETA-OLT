@@ -1,0 +1,6 @@
+# show sys power
+show sys power
+ system power status: 
+ power1 status:  on
+ power2 status:  off
+OLT-TESTE(config)# 

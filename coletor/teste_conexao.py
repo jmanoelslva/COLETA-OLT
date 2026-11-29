@@ -10,6 +10,12 @@ import paramiko
 from .cdata import parsers as p
 from .cdata.sessao import VIEW_CONFIG, ErroSessao, SessaoCData
 from .config import OltConfig
+from .intelbras import parsers as pi
+from .intelbras.sessao import SessaoIntelbras
+from .intelbras_epon import parsers as pe
+from .intelbras_epon.sessao import SessaoIntelbrasEpon
+from .vsol import parsers as pv
+from .vsol.sessao import SessaoVsol
 
 
 def testar(olt: OltConfig, known_hosts: Path) -> dict:
@@ -31,6 +37,22 @@ def testar(olt: OltConfig, known_hosts: Path) -> dict:
             "relogio_olt": relogio.isoformat() if relogio else None,
             "tempo_ms": int((time.monotonic() - inicio) * 1000),
         }
+
+    if olt.fabricante in ("intelbras", "intelbras_epon", "vsol"):
+        classe = {"intelbras": SessaoIntelbras, "intelbras_epon": SessaoIntelbrasEpon, "vsol": SessaoVsol}
+        si = classe[olt.fabricante](olt, known_hosts)
+        try:
+            si.conectar()
+            if olt.fabricante == "intelbras":
+                fw = pi.firmware(si.executar("firmware show", timeout=120)).get("ativa")
+            else:
+                fw = (pv if olt.fabricante == "vsol" else pe).versao(si.executar("show version", timeout=120))["firmware"]
+        except (ErroSessao, p.ErroCli, OSError) as e:
+            return {"ok": False, "erro": str(e)}
+        finally:
+            si.fechar()
+        return {"ok": True, "hostname": si.hostname, "firmware": fw, "relogio_olt": None,
+                "tempo_ms": int((time.monotonic() - inicio) * 1000)}
 
     # Fabricante sem driver ainda: só confirma que SSH + login funcionam.
     c = paramiko.SSHClient()

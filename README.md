@@ -5,9 +5,13 @@ saúde do equipamento, guarda o histórico em SQLite e mostra tudo numa
 interface web pensada para o técnico em campo. Depois será integrado ao
 app do técnico (`PROJETO_PWA_TÉCNICO_HOTNET`) pela API.
 
-Fabricantes suportados: **C-DATA FD16xx** (testado na FD1616GS) e **Datacom
-DmOS** (testado no DM4610, DmOS 12.6). Comandos e particularidades de cada
-CLI em [NOTAS_CDATA.md](NOTAS_CDATA.md) e [NOTAS_DATACOM.md](NOTAS_DATACOM.md).
+Fabricantes suportados: **C-DATA FD16xx** (testado na FD1616GS), **Datacom
+DmOS** (testado no DM4610, DmOS 12.6), **Intelbras GPON 8820i** (firmware
+2.106), **Intelbras EPON 4840E** (V100R001B01D001P007SP6) e **VSOL GPON
+V1600G** (V1600G1-B e V1600G2-B), as três por Telnet. Comandos e
+particularidades de cada CLI em [NOTAS_CDATA.md](NOTAS_CDATA.md),
+[NOTAS_DATACOM.md](NOTAS_DATACOM.md), [NOTAS_INTELBRAS.md](NOTAS_INTELBRAS.md),
+[NOTAS_INTELBRAS_EPON.md](NOTAS_INTELBRAS_EPON.md) e [NOTAS_VSOL.md](NOTAS_VSOL.md).
 
 As OLTs são cadastradas pela interface (**Cadastrar OLT**), com teste de
 acesso antes de salvar. A senha fica criptografada no banco
@@ -31,7 +35,7 @@ para forçar qualquer coleta, de uma porta ou da OLT inteira, pelo botão
 A CLI das OLTs atende **um comando por vez**, mesmo com várias sessões. Por
 isso cada OLT tem uma sessão SSH e uma fila com prioridade (manual →
 alarmes → equipamento → ONUs → sinal na OLT). O sinal na OLT roda em
-pedaços (C-DATA: uma porta; Datacom: uma ONU), e entre um pedaço e outro o
+pedaços (C-DATA: uma porta; Datacom: uma ONU; Intelbras: vem no ciclo de ONUs), e entre um pedaço e outro o
 que for mais prioritário passa na frente. Uma coleta nunca é empilhada
 sobre outra.
 

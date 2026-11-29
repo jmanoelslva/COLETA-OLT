@@ -1,0 +1,5 @@
+# show onu-description 0/1/2
+show onu-description 0/1/2
+^
+ % Unrecognized command, and error detected at '^' marker.
+OLT_TESTE(config)#

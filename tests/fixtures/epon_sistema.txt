@@ -1,0 +1,14 @@
+# show system
+show system
+system configuration
+system description     :EPON
+system object id       :1.3.6.1.4.1.13464.1.10.5.2
+system name            :OLT_TESTE
+system run time        :3 day 23 hour 37 minute 49 second 61 tick
+system application     :running default application
+system location        :sample sysLocation factory default
+administrator contact  :admin
+product name           :OLT-04P EPON Product
+interface of system    :16
+
+OLT_TESTE#

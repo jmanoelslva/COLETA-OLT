@@ -1,8 +1,9 @@
-"""Sessão SSH interativa e persistente com a OLT, controlada por HTTP local.
+"""Sessão SSH ou Telnet interativa e persistente com a OLT, controlada por HTTP local.
 
 Uso só de desenvolvimento: mantém um shell aberto na OLT de testes e expõe
 POST http://127.0.0.1:8765/cmd (corpo = comando) para rodar comandos sob
 demanda. Cada saída é gravada em tools/capturas/ para escrever os parsers.
+Telnet: `OLT_PROTO=telnet` no olt_teste.env. Porta HTTP: `OLT_SESSAO_PORTA`.
 
 Credenciais: `--olt <id>` usa o cadastro do coletor (recomendado); sem isso,
 tools/olt_teste.env (fora do Git) — ver olt_teste.env.example.
@@ -14,6 +15,7 @@ comandos de leitura (show/display). Qualquer outro exige ?force=1.
 from __future__ import annotations
 
 import datetime as dt
+import os
 import re
 import sys
 import threading
@@ -24,17 +26,27 @@ from urllib.parse import parse_qs, urlparse
 
 import paramiko
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from coletor.telnet import CanalTelnet  # noqa: E402
+
 AQUI = Path(__file__).resolve().parent
 ENV = AQUI / "olt_teste.env"
 CAPTURAS = AQUI / "capturas"
-PORTA_HTTP = 8765
+PORTA_HTTP = int(os.environ.get("OLT_SESSAO_PORTA", "8765"))
 OCIOSO_KEEPALIVE_S = 120
 
 ANSI = re.compile(r"\x1b\[[0-9;?]*[A-Za-z]|\x1b[()][A-Z0-9]|\r")
 PROMPT = re.compile(r"(?m)^\S*[>#]\s*$")
 PERMITIDOS = re.compile(
-    r"^\s*(enable|config(ure)?( terminal)?|interface\s+gpon\s+\d+/\d+|exit|end|"
-    r"show\b.*|display\b.*|paginate\s+false|terminal\s+length\s+0|)\s*$",
+    r"^\s*(enable|config(ure)?( terminal)?|interface\s+(gpon|pon)\s+\d+/\d+|onu\s+\d+/\d+/\d+|exit|end|"
+    r"show\b.*|display\b.*|paginate\s+false|terminal\s+length\s+0|"
+    # Intelbras 8820i (sintaxe "objeto ação"): só leitura; "onu show refresh" e "alarm clear" ficam de fora.
+    r"onu\s+(status|inventory|show|description\s+show)(\s+gpon\s+\d+(\s+onu\s+\d+)?)?|"
+    r"onu\s+statistics\s+gpon\s+\d+\s+onu\s+\d+|onu\s+find\s+fsan\s+\w+|onu\s+block\s+show|"
+    r"alarm\s+show(\s+(onu|module))?|shelfctrl\s+monitor|card\s+stats|"
+    r"olt\s+show\s+(port|bw\s+gpon\s+\d+)|(sfp|port)\s+show\s+(gpon|eth|xeth)\s+\d+|"
+    r"port\s+description\s+show(\s+(gpon|eth|xeth)\s+\d+)?|firmware\s+show|interface\s+show|"
+    r"session\s+connections\s+show|)\s*$",
     re.IGNORECASE,
 )
 
@@ -78,6 +90,15 @@ class Sessao:
         self.canal: paramiko.Channel | None = None
 
     def conectar(self) -> str:
+        if self.cfg.get("OLT_PROTO", "ssh").lower() == "telnet":
+            self.canal = CanalTelnet(self.cfg["OLT_HOST"], int(self.cfg.get("OLT_PORT", "23")))
+            saida = self._ler_ate_prompt(timeout=20)
+            # re.M: a VSOL imprime alarmes logo depois do "Login:".
+            if re.search(r"(user ?name|login)(\([^)]*\))?\s*:\s*$", saida, re.I | re.M):
+                saida = self._enviar(self.cfg["OLT_USER"])
+            if re.search(r"password(\([^)]*\))?\s*:\s*$", saida, re.I | re.M):
+                saida = self._enviar(self.cfg["OLT_PASSWORD"], eco=False)
+            return saida
         c = paramiko.SSHClient()
         c.set_missing_host_key_policy(paramiko.AutoAddPolicy())
         c.connect(
@@ -94,9 +115,9 @@ class Sessao:
         self.canal = c.invoke_shell(width=512, height=1000)
         saida = self._ler_ate_prompt(timeout=20)
         # Algumas C-DATA pedem login de novo dentro do shell.
-        if re.search(r"(user ?name|login)\s*:\s*$", saida, re.I):
+        if re.search(r"(user ?name|login)(\([^)]*\))?\s*:\s*$", saida, re.I):
             saida += self._enviar(self.cfg["OLT_USER"])
-            if re.search(r"password\s*:\s*$", saida, re.I):
+            if re.search(r"password(\([^)]*\))?\s*:\s*$", saida, re.I):
                 saida += self._enviar(self.cfg["OLT_PASSWORD"], eco=False)
         return saida
 
@@ -117,7 +138,7 @@ class Sessao:
             parado = time.monotonic() - quieto_desde
             if parado > 0.6 and (
                 PROMPT.search(limpo.splitlines()[-1] if limpo.splitlines() else "")
-                or re.search(r"(password|user ?name|login)\s*:\s*$", limpo, re.I)
+                or re.search(r"(password|user ?name|login)(\([^)]*\))?\s*:\s*$", limpo, re.I)
             ):
                 break
             if self.canal.closed:
@@ -137,7 +158,7 @@ class Sessao:
             if not self.canal or self.canal.closed:
                 raise RuntimeError("sessão SSH caiu — reinicie o script")
             saida = self._enviar(comando, timeout=timeout)
-            if comando.strip().lower() == "enable" and re.search(r"password\s*:\s*$", saida, re.I):
+            if comando.strip().lower() == "enable" and re.search(r"password(\([^)]*\))?\s*:\s*$", saida, re.I | re.M):
                 senha = self.cfg.get("OLT_ENABLE_PASSWORD") or self.cfg["OLT_PASSWORD"]
                 saida += self._enviar(senha, eco=False)
             self.ultimo_uso = time.monotonic()

@@ -1,0 +1,15 @@
+# show version
+show version
+software platform   :Broadband Network Platform Software
+software version    :OLT-04P V100R001B01D001P007SP6
+copyright           :Copyright (C) 2001-2020.
+compiled time       :Nov 15 2021 15:23:00
+processor           :ARM Cortex-A9, 400MHz
+SDRAM(bytes)        :512M
+flash memory(bytes) :16M
+MAC address         :02:00:00:00:00:be
+product serial no.  :TESTE0000001
+hardware version    :V5.0
+bootrom version     :V1.5
+
+OLT_TESTE#

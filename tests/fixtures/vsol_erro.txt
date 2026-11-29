@@ -1,0 +1,4 @@
+# show onuinfo
+show onuinfo
+% Unknown command.
+OLT-TESTE(config-pon-0/1)# 

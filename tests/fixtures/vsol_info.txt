@@ -1,0 +1,107 @@
+# show onu info
+show onu info
+Onuindex   Model                Profile                Mode    AuthInfo                      
+---------------------------------------------------------------------------------------------
+GPON0/1:1           MAXF                                ONU                                                       sn                                                               TEST0000002A
+
+GPON0/1:2           FD511G-X-F670                                ONU                                                       sn                                                               TEST0000002B
+
+GPON0/1:3           FD511G-X-F670                                ONU                                                       sn                                                               TEST0000002C
+
+GPON0/1:4           MAXF                                ONU                                                       sn                                                               TEST0000002D
+
+GPON0/1:5           SM16101-GHZ-T10                                ONU                                                       sn                                                               TEST0000002E
+
+GPON0/1:6           MAXF                                ONU                                                       sn                                                               TEST0000002F
+
+GPON0/1:7           MAXF                                ONU                                                       sn                                                               TEST00000030
+
+GPON0/1:8           FD511G-X-F670                                ONU                                                       sn                                                               TEST00000031
+
+GPON0/1:9           MAXF                                ONU                                                       sn                                                               TEST00000032
+
+GPON0/1:10           D401                                ONU                                                       sn                                                               TEST00000033
+
+GPON0/1:11           R1v2                                ONU                                                       sn                                                               TEST00000034
+
+GPON0/1:12           FD511G-X-F670                                ONU                                                       sn                                                               TEST00000035
+
+GPON0/1:13           R1v2                                ONU                                                       sn                                                               TEST00000036
+
+GPON0/1:14           FD511G-X-F670                                ONU                                                       sn                                                               TEST00000037
+
+GPON0/1:15           FD511G-X-F670                                ONU                                                       sn                                                               TEST00000038
+
+GPON0/1:16           D401                                ONU                                                       sn                                                               TEST00000039
+
+GPON0/1:17           V664                                ONU                                                       sn                                                               TEST0000003A
+
+GPON0/1:18           D401                                ONU                                                       sn                                                               TEST0000003B
+
+GPON0/1:19           MAXF                                ONU                                                       sn                                                               TEST0000003C
+
+GPON0/1:20           MAXF                                ONU                                                       sn                                                               TEST0000003D
+
+GPON0/1:21           FD511G-X-F670                                ONU                                                       sn                                                               TEST0000003E
+
+GPON0/1:22           R1v2                                ONU                                                       sn                                                               TEST0000003F
+
+GPON0/1:23           D401                                ONU                                                       sn                                                               TEST00000040
+
+GPON0/1:24           D401                                ONU                                                       sn                                                               TEST00000041
+
+GPON0/1:25           FD511G-X-F670                                ONU                                                       sn                                                               TEST00000042
+
+GPON0/1:26           D401                                ONU                                                       sn                                                               TEST00000043
+
+GPON0/1:27           MAXF                                ONU                                                       sn                                                               TEST00000044
+
+GPON0/1:28           D401                                ONU                                                       sn                                                               TEST00000045
+
+GPON0/1:29           MAXF                                ONU                                                       sn                                                               TEST00000046
+
+GPON0/1:30           F601V7.0                                ONU                                                       sn                                                               TEST00000047
+
+GPON0/1:31           FD511G-X-F670                                ONU                                                       sn                                                               TEST00000048
+
+GPON0/1:32           R1v2                                ONU                                                       sn                                                               TEST00000049
+
+GPON0/1:33           R1v2                                ONU                                                       sn                                                               TEST0000004A
+
+GPON0/1:34           FD511G-X-F670                                ONU                                                       sn                                                               TEST0000004B
+
+GPON0/1:35           FD511G-X-F670                                ONU                                                       sn                                                               TEST0000004C
+
+GPON0/1:36           MAXF                                ONU                                                       sn                                                               TEST0000004D
+
+GPON0/1:37           MAXF                                ONU                                                       sn                                                               TEST0000004E
+
+GPON0/1:39           FD511G-X-F670                                ONU                                                       sn                                                               TEST0000004F
+
+GPON0/1:40           R1v2                                ONU                                                       sn                                                               TEST00000050
+
+GPON0/1:41           unknown                                ONU                                                       sn                                                               TEST00000051
+
+GPON0/1:42           FD511G-X-F670                                ONU                                                       sn                                                               TEST00000052
+
+GPON0/1:43           FD511G-X-F670                                ONU                                                       sn                                                               TEST00000053
+
+GPON0/1:44           FD511G-X-F670                                ONU                                                       sn                                                               TEST00000054
+
+GPON0/1:45           V664                                ONU                                                       sn                                                               TEST00000055
+
+GPON0/1:46           V664                                ONU                                                       sn                                                               TEST00000056
+
+GPON0/1:48           FD511G-X-F670                                ONU                                                       sn                                                               TEST00000057
+
+GPON0/1:49           V664                                ONU                                                       sn                                                               TEST00000058
+
+GPON0/1:50           D401                                ONU                                                       sn                                                               TEST00000059
+
+GPON0/1:51           FD511G-X-F670                                ONU                                                       sn                                                               TEST0000005A
+
+GPON0/1:52           V664                                ONU                                                       sn                                                               TEST0000005B
+
+GPON0/1:53           FD511G-X-F670                                ONU                                                       sn                                                               TEST0000005C
+
+OLT-TESTE(config-pon-0/1)# 
