@@ -4,8 +4,8 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 export interface DadosCabecalho {
   titulo: string
   subtitulo?: ReactNode
-  voltarPara: string
-  voltarRotulo: string
+  voltarPara?: string
+  voltarRotulo?: string
   acao?: ReactNode
 }
 

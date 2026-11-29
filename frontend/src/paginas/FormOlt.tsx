@@ -125,7 +125,7 @@ export function FormOlt() {
   useCabecalho({
     titulo: novo ? 'Cadastrar OLT' : 'Editar OLT',
     subtitulo: novo ? undefined : f.nome || id,
-    voltarPara: novo ? '/' : `/olt/${id}`, voltarRotulo: novo ? 'OLTs' : f.nome || id || 'OLT',
+    voltarPara: novo ? '/olts' : `/olt/${id}`, voltarRotulo: novo ? 'OLTs' : f.nome || id || 'OLT',
   }, [novo, f.nome, id])
 
   return (

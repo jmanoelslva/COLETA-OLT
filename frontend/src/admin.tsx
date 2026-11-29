@@ -35,21 +35,6 @@ export function ProvedorAdmin({ children }: { children: ReactNode }) {
   )
 }
 
-/** Botão da barra: "Admin" para entrar; logado, mostra o usuário e "Sair". */
-export function BotaoAdmin() {
-  const { estado, admin, sair, abrirLogin } = useAdmin()
-  if (!estado) return null
-  if (admin) {
-    return (
-      <span className="barra-admin">
-        <span className="barra-admin-selo" title="Logado como admin do coletor">Admin: {estado.usuario}</span>
-        <button type="button" className="barra-link barra-botao" onClick={() => sair()}>Sair</button>
-      </span>
-    )
-  }
-  return <button type="button" className="barra-link barra-botao" onClick={abrirLogin}>Admin</button>
-}
-
 /** Envolve as páginas de admin: sem login, explica e oferece entrar. */
 export function SoAdmin({ children }: { children: ReactNode }) {
   const { estado, admin, abrirLogin } = useAdmin()

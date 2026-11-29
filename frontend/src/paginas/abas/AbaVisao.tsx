@@ -1,9 +1,9 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { api, type DetalheOlt, type Incidente, type Onu } from '../../api'
-import { Estado, Seta, useDados } from '../../componentes/comum'
+import { Estado, useDados } from '../../componentes/comum'
 import { Icone } from '../../componentes/Icone'
 import { motivoOffline } from '../../formatos'
-import { ListaOcorrencias } from '../Olts'
+import { ListaOcorrencias, ListaOnusProblema } from '../Rede'
 import { AbaAlarmes } from './AbaAlarmes'
 
 // Problema de uma ONU só: lista compacta à parte.
@@ -70,21 +70,7 @@ export function AbaVisao({ olt }: { olt: DetalheOlt }) {
                 <h2>ONUs com problema</h2><small>{deOnus.length}</small>
                 <Link to={`/olt/${olt.id}?aba=onus&porta=todas&mostrar=problemas`}>Abrir na lista</Link>
               </div>
-              <ul className="lista-onus">
-                {deOnus.slice(0, 8).map((i, n) => (
-                  <li key={n}>
-                    <Link to={`/olt/${olt.id}/onu/${i.porta}/${i.onus![0]}`} className={`onu-linha grav-${i.severidade === 'maior' ? 3 : 2}`}>
-                      <span className={`ponto ${i.severidade === 'maior' ? 'ponto-ruim' : 'ponto-atento'}`} aria-hidden="true" />
-                      <span className="onu-quem">
-                        <strong>{i.descricao || i.titulo}</strong>
-                        <span className="onu-alerta">{i.texto}</span>
-                      </span>
-                      <span className="sutil">{i.porta}/{i.onus![0]}</span>
-                      <Seta />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
+              <ListaOnusProblema itens={deOnus.map(i => ({ oltId: olt.id, i }))} limite={8} />
               {deOnus.length > 8 && <p className="nota">Mais {deOnus.length - 8} em Abrir na lista.</p>}
             </section>
           )}

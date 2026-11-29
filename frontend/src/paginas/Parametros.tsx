@@ -121,7 +121,7 @@ export function Parametros() {
     }
   }
 
-  useCabecalho({ titulo: 'Configurações', subtitulo: `Coletor de OLTs, versão ${__VERSAO__}`, voltarPara: '/', voltarRotulo: 'OLTs' }, [])
+  useCabecalho({ titulo: 'Configurações', subtitulo: `Coletor de OLTs, versão ${__VERSAO__}` }, [])
 
   return (
     <main className="pagina">

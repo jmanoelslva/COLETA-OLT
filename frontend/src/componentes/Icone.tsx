@@ -9,6 +9,16 @@ const CAMINHOS = {
   vazio: 'M5 12.5l4 4 10-10',
   atualizar: 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7',
   copiar: 'M9 9h11v11H9zM5 15H4V4h11v1',
+  rede: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z',
+  busca: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',
+  menu: 'M4 7h16M4 12h16M4 17h16',
+  config: 'M4 6h9M17 6h3M15 4v4M4 12h3M11 12h9M9 10v4M4 18h11M19 18h1M17 16v4',
+  claro: 'M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',
+  escuro: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',
+  auto: 'M12 3a9 9 0 1 0 0 18zM12 3a9 9 0 0 1 0 18',
+  admin: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
+  voltar: 'M15 5l-7 7 7 7',
+  mais: 'M12 5v14M5 12h14',
 } as const
 
 export type NomeIcone = keyof typeof CAMINHOS

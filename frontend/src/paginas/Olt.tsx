@@ -34,7 +34,7 @@ export function Olt() {
     subtitulo: olt ? <>{online}/{total} online · {emExecucao
       ? <span className="coletando">{NOME_COLETA[emExecucao.tipo] ?? emExecucao.tipo}…</span>
       : `alarmes lidos ${ha(olt.coletas.alarmes?.ultimo_ok)}`}</> : undefined,
-    voltarPara: '/', voltarRotulo: 'OLTs',
+    voltarPara: '/olts', voltarRotulo: 'OLTs',
     acao: olt?.coleta_suportada ? (
       <button type="button" className="barra-acao" aria-expanded={coletarAberto} aria-label="Atualizar da OLT agora"
         title="Atualizar da OLT agora" onClick={() => setColetarAberto(a => !a)}>

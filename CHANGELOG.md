@@ -9,13 +9,21 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ### Alterado
 
-- Interface refeita: barra escura, números em blocos e duas colunas no computador.
-- Início "Rede agora": quatro números (online, fora do ar por causa, sem sinal, alarmes graves),
-  todas as ocorrências críticas e maiores com a ação sugerida e cartões de OLT com a cor de cada PON.
-- OLT em quatro abas: Visão geral (números, ocorrências, ONUs com problema, alarmes ativos e
-  cartões de PON com quedas por causa), ONUs, Linha do tempo e Equipamento.
-- ONU: situação em frase, ação sugerida pelo motivo da queda, dois medidores com régua e identificação ao lado.
-- Cadastro, Configurações e admin no mesmo estilo, com cada grupo em cartão.
+- Interface refeita do zero, com menu: lateral no computador e barra de navegação embaixo no celular
+  (Rede, Ocorrências, OLTs, Buscar e Mais).
+- Rede: quatro números (online, fora do ar por causa, sem sinal, alarmes graves), as cinco ocorrências
+  mais graves com a ação sugerida e as OLTs em linhas com a cor de cada PON.
+- Ocorrências (nova): tudo que pede ação em todas as OLTs, filtrado por críticas, maiores e ONUs;
+  o menu mostra quantas há.
+- OLTs (nova) com os cartões de cada OLT e Cadastrar OLT; Buscar (nova) para cliente ou serial.
+- OLT em quatro abas: Visão geral (números, ocorrências, ONUs com problema, alarmes ativos e PONs
+  com as quedas por causa), ONUs, Linha do tempo e Equipamento.
+- ONU: situação em frase, ação sugerida pelo motivo da queda e dois medidores com régua.
+- Lista de OLTs e diagnóstico buscados uma vez e compartilhados pelo menu e pelas telas.
+
+### Adicionado
+
+- Botão Aparência no menu: automático (segue o sistema), claro ou escuro; fica guardado no aparelho.
 
 ### Corrigido
 
