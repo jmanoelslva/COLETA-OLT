@@ -1,9 +1,11 @@
-import { useState, useSyncExternalStore } from 'react'
-import { Folha } from './Folha'
+import { useEffect, useState, useSyncExternalStore } from 'react'
+import { Link } from 'react-router-dom'
+import { useAdmin } from '../admin'
+import { api, DENTRO_DO_TECNICO } from '../api'
 import { Icone, type NomeIcone } from './Icone'
 
-/** Aparência igual à do app técnico: tema (claro/escuro/automático), modo sol e texto grande.
- *  Mesmas chaves do app técnico: no mesmo domínio (/olt/), a escolha vale nos dois. */
+/* Aparência igual à do app técnico: tema (claro/escuro/automático), modo sol e texto grande.
+   Mesmas chaves do app técnico: no mesmo domínio (/olt/), a escolha vale nos dois. */
 type Escolha = 'light' | 'dark' | 'auto'
 const CHAVE_TEMA = 'hotnet-tecnico-tema'
 const CHAVE_SOL = 'hotnet-tecnico-sol'
@@ -41,39 +43,92 @@ const OPCOES: { valor: Escolha; rotulo: string; icone: NomeIcone }[] = [
   { valor: 'auto', rotulo: 'Automático', icone: 'auto' },
 ]
 
-/** Item do menu: abre a folha de aparência. */
-export function BotaoAparencia() {
-  const [aberta, setAberta] = useState(false)
+/** Usuário mostrado no perfil: o do app técnico (modo /olt/) ou o admin logado. */
+export function useUsuario(): string | null {
+  const { estado } = useAdmin()
+  const [tecnico, setTecnico] = useState<string | null>(null)
+  useEffect(() => { if (DENTRO_DO_TECNICO) api.acesso().then(a => setTecnico(a.usuario ?? null)).catch(() => {}) }, [])
+  return tecnico ?? (estado?.logado ? estado.usuario ?? null : null)
+}
+
+export const iniciais = (nome: string | null) =>
+  (nome ?? '').split(/[\s._-]+/).filter(Boolean).slice(0, 2).map(p => p[0]).join('').toUpperCase() || 'OLT'
+
+/** Configurações (pelo perfil): aparência, admin, app técnico e versão — uma folha só, como no app técnico. */
+export function FolhaConfiguracoes({ aoFechar }: { aoFechar: () => void }) {
   const e = useSyncExternalStore(inscrever, escolha)
   const sol = useSyncExternalStore(inscrever, solLigado)
   const grande = useSyncExternalStore(inscrever, textoGrande)
-  const rotulo = [OPCOES.find(o => o.valor === e)!.rotulo, sol && 'sol', grande && 'texto grande'].filter(Boolean).join(' · ')
+  const { estado, admin, sair, abrirLogin } = useAdmin()
+  const usuario = useUsuario()
+
+  useEffect(() => {
+    const tecla = (ev: KeyboardEvent) => { if (ev.key === 'Escape') aoFechar() }
+    document.addEventListener('keydown', tecla)
+    document.documentElement.classList.add('folha-aberta')
+    return () => { document.removeEventListener('keydown', tecla); document.documentElement.classList.remove('folha-aberta') }
+  }, [aoFechar])
+
   return (
-    <>
-      <button type="button" className="menu-item" onClick={() => setAberta(true)}>
-        <Icone nome={sol ? 'sol' : e === 'auto' ? 'auto' : e === 'dark' ? 'escuro' : 'claro'} tamanho={20} />
-        <span>Aparência<small>{rotulo}</small></span>
-      </button>
-      {aberta && (
-        <Folha titulo="Aparência" aoFechar={() => setAberta(false)}>
-          {/* Automático segue o tema do aparelho (claro de dia, escuro à noite). */}
-          <div className="aparencia-temas" role="radiogroup" aria-label="Tema">
-            {OPCOES.map(o => (
-              <button key={o.valor} type="button" role="radio" aria-checked={e === o.valor}
-                onClick={() => { gravar(CHAVE_TEMA, o.valor === 'auto' ? null : o.valor); avisar() }}>
-                <Icone nome={o.icone} tamanho={20} />{o.rotulo}
-              </button>
-            ))}
+    <div className="config-fundo" onClick={aoFechar}>
+      <div className="config" role="dialog" aria-modal="true" aria-label="Configurações" onClick={ev => ev.stopPropagation()}>
+        <div className="config-perfil">
+          <span className="config-avatar" aria-hidden="true">{iniciais(usuario)}</span>
+          <div>
+            <h2>Configurações</h2>
+            <p>{usuario ? `Conectado como ${usuario}` : 'Coletor de OLTs'}</p>
           </div>
-          <div className="aparencia-grupo">
-            <Interruptor icone="sol" titulo="Modo sol" dica="Alto contraste para tela no sol" ligado={sol}
-              aoAlternar={() => { gravar(CHAVE_SOL, sol ? null : '1'); avisar() }} />
-            <Interruptor icone="texto" titulo="Texto grande" dica="Amplia todo o app" ligado={grande}
-              aoAlternar={() => { gravar(CHAVE_TEXTO, grande ? null : 'grande'); avisar() }} />
+        </div>
+
+        <h3 id="config-tema">Aparência</h3>
+        {/* Automático segue o tema do aparelho (claro de dia, escuro à noite). */}
+        <div className="config-segmentos" role="radiogroup" aria-labelledby="config-tema">
+          {OPCOES.map(o => (
+            <button key={o.valor} type="button" role="radio" aria-checked={e === o.valor}
+              onClick={() => { gravar(CHAVE_TEMA, o.valor === 'auto' ? null : o.valor); avisar() }}>
+              <Icone nome={o.icone} tamanho={20} />{o.rotulo}
+            </button>
+          ))}
+        </div>
+        <div className="config-grupo">
+          <Interruptor icone="sol" titulo="Modo sol" dica="Alto contraste para tela no sol" ligado={sol}
+            aoAlternar={() => { gravar(CHAVE_SOL, sol ? null : '1'); avisar() }} />
+          <Interruptor icone="texto" titulo="Texto grande" dica="Amplia todo o app" ligado={grande}
+            aoAlternar={() => { gravar(CHAVE_TEXTO, grande ? null : 'grande'); avisar() }} />
+        </div>
+
+        {estado && (
+          <>
+            <h3>Coletor</h3>
+            <div className="config-grupo">
+              {admin && (
+                <Link to="/configuracoes" className="config-linha" onClick={aoFechar}>
+                  <Icone nome="config" tamanho={20} /><span>Intervalos, faixas e acesso<small>Configurações do coletor</small></span>
+                </Link>
+              )}
+              {admin
+                ? <button type="button" className="config-linha" onClick={() => { sair(); aoFechar() }}>
+                    <Icone nome="admin" tamanho={20} /><span>Sair do admin<small>{estado.usuario}</small></span>
+                  </button>
+                : <button type="button" className="config-linha" onClick={() => { aoFechar(); abrirLogin() }}>
+                    <Icone nome="admin" tamanho={20} /><span>Entrar como admin<small>Cadastro de OLTs e configurações</small></span>
+                  </button>}
+            </div>
+          </>
+        )}
+
+        {/* Dentro do app técnico: volta para ele (sai do coletor, recarrega o PWA). */}
+        {DENTRO_DO_TECNICO && (
+          <div className="config-grupo config-acoes">
+            <a href="/" className="config-linha">
+              <Icone nome="voltar" tamanho={20} /><span>Voltar ao app técnico</span>
+            </a>
           </div>
-        </Folha>
-      )}
-    </>
+        )}
+
+        <p className="config-versao">Coletor de OLTs · v{__VERSAO__}</p>
+      </div>
+    </div>
   )
 }
 
@@ -81,7 +136,7 @@ function Interruptor({ icone, titulo, dica, ligado, aoAlternar }: {
   icone: NomeIcone; titulo: string; dica: string; ligado: boolean; aoAlternar: () => void
 }) {
   return (
-    <button type="button" role="switch" aria-checked={ligado} className="aparencia-linha" onClick={aoAlternar}>
+    <button type="button" role="switch" aria-checked={ligado} className="config-linha" onClick={aoAlternar}>
       <Icone nome={icone} tamanho={20} />
       <span>{titulo}<small>{dica}</small></span>
       <i className="interruptor" aria-hidden="true" />

@@ -10,7 +10,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 ### Alterado
 
 - Interface refeita do zero, com menu: lateral no computador e barra de navegação embaixo no celular
-  (Rede, Ocorrências, OLTs, Buscar e Mais).
+  (Rede, Ocorrências, OLTs, Buscar e Ajustes).
 - Rede: quatro números (online, fora do ar por causa, sem sinal, alarmes graves), as cinco ocorrências
   mais graves com a ação sugerida e as OLTs em linhas com a cor de cada PON.
 - Ocorrências (nova): tudo que pede ação em todas as OLTs, filtrado por críticas, maiores e ONUs;
@@ -23,8 +23,9 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ### Adicionado
 
-- Aparência no menu, igual à do app técnico: claro, escuro ou automático, modo sol (alto contraste
-  para tela no sol) e texto grande. Usa as mesmas escolhas salvas do app técnico: dentro dele, vale nos dois.
+- Configurações numa folha só, igual à do app técnico (perfil no menu lateral, Ajustes no celular):
+  aparência (claro, escuro ou automático), modo sol (alto contraste para tela no sol), texto grande,
+  admin, volta ao app técnico e versão. Usa as mesmas escolhas salvas do app técnico: dentro dele, vale nos dois.
 
 ### Corrigido
 

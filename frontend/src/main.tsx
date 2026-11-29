@@ -1,9 +1,8 @@
-import { StrictMode, useEffect, useState, type ReactNode } from 'react'
+import { StrictMode, useCallback, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
-import { aplicarAparencia, BotaoAparencia } from './componentes/Aparencia'
+import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom'
+import { aplicarAparencia, FolhaConfiguracoes, iniciais, useUsuario } from './componentes/Aparencia'
 import { ProvedorCabecalho, useDadosCabecalho } from './componentes/cabecalho'
-import { Folha } from './componentes/Folha'
 import { Icone, type NomeIcone } from './componentes/Icone'
 import { RegistroHistorico, Voltar } from './componentes/Voltar'
 import { FormOlt } from './paginas/FormOlt'
@@ -11,8 +10,7 @@ import { Olt } from './paginas/Olt'
 import { Onu } from './paginas/Onu'
 import { Parametros } from './paginas/Parametros'
 import { Buscar, ListaOlts, Ocorrencias, ProvedorRede, Rede, ocorrenciasGraves, useRede } from './paginas/Rede'
-import { api, DENTRO_DO_TECNICO } from './api'
-import { ProvedorAdmin, SoAdmin, useAdmin } from './admin'
+import { ProvedorAdmin, SoAdmin } from './admin'
 import { ProvedorParametros } from './parametros'
 import './estilo.css'
 
@@ -24,13 +22,6 @@ const MENU: { para: string; nome: string; icone: NomeIcone }[] = [
   { para: '/olts', nome: 'OLTs', icone: 'equipamento' },
   { para: '/buscar', nome: 'Buscar', icone: 'busca' },
 ]
-
-/** Quem está logado no app técnico (modo /olt/). */
-function UsuarioTecnico() {
-  const [usuario, setUsuario] = useState<string | null>(null)
-  useEffect(() => { api.acesso().then(a => setUsuario(a.usuario)).catch(() => {}) }, [])
-  return usuario ? <small>{usuario}</small> : null
-}
 
 /** Menu principal: lateral no computador, barra de baixo no celular. */
 function ItensMenu() {
@@ -53,31 +44,14 @@ function ItensMenu() {
   )
 }
 
-/** Configurações, aparência, admin e app técnico: rodapé do menu lateral e folha "Mais" do celular. */
-function ItensConta({ aoEscolher }: { aoEscolher?: () => void }) {
-  const { estado, admin, sair, abrirLogin } = useAdmin()
+/** Perfil no rodapé do menu lateral: abre as Configurações, como o avatar do app técnico. */
+function BotaoPerfil({ aoAbrir }: { aoAbrir: () => void }) {
+  const usuario = useUsuario()
   return (
-    <>
-      {admin && (
-        <NavLink to="/configuracoes" className="menu-item" onClick={aoEscolher}>
-          <Icone nome="config" tamanho={20} /><span>Configurações</span>
-        </NavLink>
-      )}
-      <BotaoAparencia />
-      {estado && (admin
-        ? <button type="button" className="menu-item" onClick={() => { sair(); aoEscolher?.() }}>
-            <Icone nome="admin" tamanho={20} /><span>Sair do admin<small>{estado.usuario}</small></span>
-          </button>
-        : <button type="button" className="menu-item" onClick={() => { abrirLogin(); aoEscolher?.() }}>
-            <Icone nome="admin" tamanho={20} /><span>Entrar como admin</span>
-          </button>)}
-      {/* Dentro do app técnico: volta para ele (sai do coletor, recarrega o PWA). */}
-      {DENTRO_DO_TECNICO && (
-        <a href="/" className="menu-item">
-          <Icone nome="voltar" tamanho={20} /><span>App técnico<UsuarioTecnico /></span>
-        </a>
-      )}
-    </>
+    <button type="button" className="menu-item menu-perfil" onClick={aoAbrir}>
+      <b className="menu-avatar" aria-hidden="true">{iniciais(usuario)}</b>
+      <span>Configurações<small>{usuario ?? 'aparência e admin'}</small></span>
+    </button>
   )
 }
 
@@ -96,13 +70,14 @@ function Marca() {
 /** Moldura: menu lateral (computador), barra da tela no topo e navegação de baixo (celular). */
 function Moldura({ children }: { children: ReactNode }) {
   const cab = useDadosCabecalho()
-  const [mais, setMais] = useState(false)
+  const fecharConfig = useCallback(() => setConfig(false), [])
+  const [config, setConfig] = useState(false)
   return (
     <div className="app">
       <aside className="lateral" aria-label="Menu">
         <Marca />
         <nav className="menu"><ItensMenu /></nav>
-        <div className="menu menu-rodape"><ItensConta /></div>
+        <div className="menu menu-rodape"><BotaoPerfil aoAbrir={() => setConfig(true)} /></div>
       </aside>
       <div className="conteudo">
         <header className="barra">
@@ -117,15 +92,11 @@ function Moldura({ children }: { children: ReactNode }) {
       </div>
       <nav className="navegacao" aria-label="Menu">
         <ItensMenu />
-        <button type="button" className={`menu-item${mais ? ' ativo' : ''}`} onClick={() => setMais(true)}>
-          <Icone nome="menu" tamanho={20} /><span>Mais</span>
+        <button type="button" className={`menu-item${config ? ' ativo' : ''}`} onClick={() => setConfig(true)}>
+          <Icone nome="config" tamanho={20} /><span>Ajustes</span>
         </button>
       </nav>
-      {mais && (
-        <Folha titulo="Mais" aoFechar={() => setMais(false)}>
-          <div className="menu menu-folha"><ItensConta aoEscolher={() => setMais(false)} /></div>
-        </Folha>
-      )}
+      {config && <FolhaConfiguracoes aoFechar={fecharConfig} />}
     </div>
   )
 }
