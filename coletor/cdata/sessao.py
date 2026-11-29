@@ -38,8 +38,6 @@ class ErroSessao(Exception):
 
 
 class SessaoCData:
-    # Responde com Enter ao prompt "{ <cr>|... }:" de parâmetros opcionais (Huawei).
-    CONFIRMA_OPCIONAIS = False
     checar_erro = staticmethod(checar_erro)
 
     def __init__(self, olt: OltConfig, known_hosts: Path):
@@ -133,10 +131,6 @@ class SessaoCData:
                 ultima = limpo.splitlines()[-1] if limpo.splitlines() else ""
                 if _PROMPT.match(ultima) or _PEDE_LOGIN.search(ultima) or _PEDE_SENHA.search(ultima):
                     return _LIXO.sub("", _sem_ansi(buf))
-                # Huawei: parâmetros opcionais pedem confirmação ("{ <cr>|ontid<U><0,255> }:").
-                if self.CONFIRMA_OPCIONAIS and re.search(r"\{[^{}]*\}:\s*$", ultima):
-                    self._canal.send("\n")
-                    ultimo_dado = time.monotonic()
             time.sleep(0.05)
         raise ErroSessao(f"timeout de {timeout:.0f}s esperando o prompt")
 
@@ -158,7 +152,7 @@ class SessaoCData:
         self.hostname = m[1]
         modo = m[2] or ""
         # V1.x: "(config-interface-gpon-0/0)#"; V3.x: "(config-gpon-0/0)#".
-        if modo.startswith(("config-interface-gpon", "config-gpon", "config-if-gpon")):
+        if modo.startswith(("config-interface-gpon", "config-gpon")):
             self._view = VIEW_GPON
         elif modo == "config":
             self._view = VIEW_CONFIG

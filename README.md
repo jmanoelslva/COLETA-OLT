@@ -9,11 +9,9 @@ Fabricantes suportados: **C-DATA FD16xx** (testado na FD1616GS), **Datacom
 DmOS** (testado no DM4610, DmOS 12.6), **Intelbras GPON 8820i** (firmware
 2.106), **Intelbras EPON 4840E** (V100R001B01D001P007SP6), **VSOL GPON
 V1600G** (V1600G1-B e V1600G2-B) e **ZTE ZXA10 C610** (V1.2.2), as quatro por
-Telnet. **Huawei MA5600T/MA5800**: driver preparado, ainda não validado em OLT
-real. Comandos e
-particularidades de cada CLI em [NOTAS_CDATA.md](NOTAS_CDATA.md),
+Telnet. Comandos e particularidades de cada CLI em [NOTAS_CDATA.md](NOTAS_CDATA.md),
 [NOTAS_DATACOM.md](NOTAS_DATACOM.md), [NOTAS_INTELBRAS.md](NOTAS_INTELBRAS.md),
-[NOTAS_INTELBRAS_EPON.md](NOTAS_INTELBRAS_EPON.md), [NOTAS_VSOL.md](NOTAS_VSOL.md), [NOTAS_ZTE.md](NOTAS_ZTE.md) e [NOTAS_HUAWEI.md](NOTAS_HUAWEI.md).
+[NOTAS_INTELBRAS_EPON.md](NOTAS_INTELBRAS_EPON.md), [NOTAS_VSOL.md](NOTAS_VSOL.md) e [NOTAS_ZTE.md](NOTAS_ZTE.md).
 
 As OLTs são cadastradas pela interface (**Cadastrar OLT**), com teste de
 acesso antes de salvar. A senha fica criptografada no banco

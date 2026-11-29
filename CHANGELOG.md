@@ -27,9 +27,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
   com o motivo: DyingGasp/LOS), serial e modelo, sinal na ONU e na OLT; alarmes
   ativos e histórico com início e fim exatos; nome, distância e últimas quedas
   da ONU aos poucos; CPU, memória, temperatura e SFP das portas.
-- Huawei MA5600T/MA5800: driver preparado e testado com OLT fictícia
-  (não validado em OLT real). Cadastro aceita porta 0 para Huawei e mostra
-  "Frame/slot" para Huawei e ZTE.
+- Cadastro mostra "Frame/slot" para a ZTE.
 - Intelbras 8820i passa a ler `onu status gpon <p> details`: grava também TX,
   tensão, bias e temperatura da ONU.
 - Leitura da CLI troca o avanço de cursor (`ESC[nC`) por espaços, em vez de

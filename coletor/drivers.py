@@ -18,8 +18,6 @@ from .vsol import coletas as vsol
 from .vsol.sessao import SessaoVsol
 from .zte import coletas as zte
 from .zte.sessao import SessaoZte
-from .huawei import coletas as huawei
-from .huawei.sessao import SessaoHuawei
 
 Rotina = Callable[..., dict]
 
@@ -123,20 +121,5 @@ ZTE = Driver(
     coleta_rx_olt=False,
 )
 
-# Não validado em OLT real (ver NOTAS_HUAWEI.md).
-HUAWEI = Driver(
-    sessao=SessaoHuawei,
-    tipos={
-        "alarmes": (0, "intervalo_alarmes_s", huawei.coletar_alarmes),
-        "sistema": (1, "intervalo_sistema_s", huawei.coletar_sistema),
-        "onus": (2, "intervalo_onus_s", huawei.coletar_onus),
-    },
-    itens_rx=lambda olt, banco, estado, portas=None: [],
-    funcao_rx=huawei.coletar_onus,
-    consultar_onu=huawei.consultar_onu,
-    coleta_rx_olt=False,
-)
-
 DRIVERS: dict[str, Driver] = {"cdata": CDATA, "datacom": DATACOM, "intelbras": INTELBRAS,
-                              "intelbras_epon": INTELBRAS_EPON, "vsol": VSOL, "zte": ZTE,
-                              "huawei": HUAWEI}
+                              "intelbras_epon": INTELBRAS_EPON, "vsol": VSOL, "zte": ZTE}

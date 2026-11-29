@@ -24,9 +24,6 @@ FABRICANTES: dict[str, dict[str, Any]] = {
     # Exige `alarm all print disable` na OLT (ver NOTAS_VSOL.md).
     "vsol": {"nome": "VSOL GPON (V1600G)", "coleta": True, "modelo_padrao": "VSOL V1600G", "protocolo": "telnet",
              "porta_padrao": 23},
-    # Frame/slot = placa GPON ("0/1"); portas a partir de 0. Não validado em OLT real.
-    "huawei": {"nome": "Huawei MA5600T/MA5800 (não validado)", "coleta": True, "modelo_padrao": "Huawei MA5800",
-               "protocolo": "ssh", "porta_padrao": 22},
     # Frame/slot = shelf/slot da placa GPON ("1/3"); 0/0 descobre pelo `show card`.
     "zte": {"nome": "ZTE (C610 Titan)", "coleta": True, "modelo_padrao": "ZTE ZXA10 C610", "protocolo": "telnet",
             "porta_padrao": 23},
@@ -94,8 +91,7 @@ def validar(dados: dict, novo: bool) -> dict[str, str]:
     if novo and not dados.get("senha"):
         erros["senha"] = "obrigatória"
     portas = dados.get("portas_pon")
-    menor = 0 if dados.get("fabricante") == "huawei" else 1  # Huawei: PON 0/S/0
-    if not isinstance(portas, list) or not portas or not all(isinstance(x, int) and menor <= x <= 64 for x in portas):
+    if not isinstance(portas, list) or not portas or not all(isinstance(x, int) and 1 <= x <= 64 for x in portas):
         erros["portas_pon"] = "informe as portas PON em uso (ex.: 1-8)"
     if not re.match(r"^\d+/\d+$", str(dados.get("frame_slot", "0/0"))):
         erros["frame_slot"] = "formato F/S, ex.: 0/0"

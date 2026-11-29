@@ -226,7 +226,7 @@ export function FormOlt() {
               <small className="sutil">Ex.: 1-8, ou 1, 2, 5-7. Porta vazia só gasta tempo de coleta.</small>
               <Erro k="portas_pon" />
             </label>
-            {['cdata', 'huawei', 'zte'].includes(f.fabricante) && (
+            {['cdata', 'zte'].includes(f.fabricante) && (
               <label className="campo curto">
                 Frame/slot
                 <input value={f.frame_slot} onChange={e => campo('frame_slot', e.target.value)} aria-invalid={!!erros.frame_slot} />
