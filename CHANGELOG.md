@@ -23,7 +23,8 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ### Adicionado
 
-- Botão Aparência no menu: automático (segue o sistema), claro ou escuro; fica guardado no aparelho.
+- Aparência no menu, igual à do app técnico: claro, escuro ou automático, modo sol (alto contraste
+  para tela no sol) e texto grande. Usa as mesmas escolhas salvas do app técnico: dentro dele, vale nos dois.
 
 ### Corrigido
 

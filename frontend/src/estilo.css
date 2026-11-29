@@ -66,6 +66,22 @@
   color-scheme: dark;
 }
 
+/* Modo sol (alto contraste para tela no sol), por cima do tema claro ou escuro; como no app técnico. */
+:root[data-sol='1'] {
+  --fundo: #ffffff; --painel: #ffffff; --painel-2: #f2f2f2; --tinta: #000000; --sutil: #1f1f1f;
+  --linha: #6b6b6b; --linha-forte: #4a4a4a; --menu: #000000; --menu-tinta: #ffffff; --menu-forte: #ffffff;
+  --bom: #0b5d2a; --atencao: #7a3d00; --critico: #a31515; --energia: #4a2a9c; --saturado: #4a2a9c;
+  --info: #123f85; --desc: #123f85; --sub: #075e68;
+  --bom-fundo: #ffffff; --atencao-fundo: #ffffff; --critico-fundo: #ffffff; --energia-fundo: #ffffff; --info-fundo: #ffffff;
+  --z-bom: #2e8b57; --z-atencao: #c26a00; --z-critico: #c0392b; --z-saturado: #6a4fc7; --vazio-cor: #9a9a9a;
+  color-scheme: light;
+}
+:root[data-sol='1'] body { font-weight: 500; }
+:root[data-sol='1'] :is(strong, b, h1, h2, h3, .oc-titulo, .kpi dd) { font-weight: 800; }
+:root[data-sol='1'] :is(.selo, .sev, .tudo-certo, .dica) { box-shadow: inset 0 0 0 1.5px currentColor; }
+/* Texto grande: amplia o app inteiro. */
+:root[data-texto='grande'] body { zoom: 1.125; }
+
 /* ---------- base ---------- */
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -698,3 +714,25 @@ html.folha-aberta { overflow: hidden; }
 .puxar.pronto { background-color: color-mix(in srgb, var(--fibra) 45%, var(--painel)); }
 .puxar.girando { animation: girar 0.7s linear infinite; opacity: 1; }
 @keyframes girar { from { transform: translate(-50%, 56px) rotate(0); } to { transform: translate(-50%, 56px) rotate(360deg); } }
+
+/* ---------- folha de aparência (igual ao app técnico) ---------- */
+
+.aparencia-temas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 14px; background: var(--fundo); border: 1px solid var(--linha); }
+.aparencia-temas button {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 60px;
+  border: 0; border-radius: 10px; background: transparent; font-weight: 600; color: var(--sutil);
+}
+.aparencia-temas button[aria-checked='true'] { background: var(--painel); color: var(--tinta); font-weight: 700; box-shadow: 0 0 0 1.5px var(--tinta); }
+.aparencia-grupo { border: 1px solid var(--linha); border-radius: 14px; overflow: hidden; }
+.aparencia-linha {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 14px;
+  border: 0; border-bottom: 1px solid var(--linha); background: transparent; font-weight: 600; color: var(--tinta); text-align: left;
+}
+.aparencia-linha:last-child { border-bottom: 0; }
+.aparencia-linha > .icone { color: var(--sutil); }
+.aparencia-linha span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.aparencia-linha small { font-size: 12px; font-weight: 500; color: var(--sutil); }
+.interruptor { position: relative; flex: none; width: 46px; height: 28px; border-radius: 14px; background: var(--linha-forte); transition: background-color var(--anima); }
+.interruptor::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgb(0 0 0 / 0.3); transition: transform var(--anima); }
+[aria-checked='true'] > .interruptor { background: var(--bom); }
+[aria-checked='true'] > .interruptor::after { transform: translateX(18px); }

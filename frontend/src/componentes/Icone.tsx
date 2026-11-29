@@ -19,6 +19,8 @@ const CAMINHOS = {
   admin: 'M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3',
   voltar: 'M15 5l-7 7 7 7',
   mais: 'M12 5v14M5 12h14',
+  sol: 'M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10z',
+  texto: 'M4 7V5h16v2M12 5v14M9 19h6',
 } as const
 
 export type NomeIcone = keyof typeof CAMINHOS
