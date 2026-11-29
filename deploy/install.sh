@@ -38,7 +38,7 @@ set -euo pipefail
 # --------------------------------------------------------------------------
 REPO_URL="${REPO_URL:-https://github.com/jmanoelslva/COLETA-OLT.git}"
 INSTALL_DIR="/opt/coletor-olt"
-DATA_DIR="/var/lib/coletor-olt"
+DATA_DIR="$INSTALL_DIR/dados"
 CONF_DIR="$INSTALL_DIR/config"
 WEB_SNIPPETS="$CONF_DIR/web"
 ENV_FILE="$CONF_DIR/coletor.env"
@@ -69,6 +69,13 @@ DEFAULT_IPS=""
 DEFAULT_MODO=""
 NODE_MAJOR="24"
 PYTHON_BIN="python3"
+# Até a 1.8 os dados ficavam em /var/lib/coletor-olt: move para $DATA_DIR (serviço parado).
+DADOS_ANTIGOS="/var/lib/coletor-olt"
+if [ -d "$DADOS_ANTIGOS" ] && [ ! -e "$DATA_DIR" ]; then
+  systemctl stop "$SERVICE_NAME" 2>/dev/null || true
+  mkdir -p "$INSTALL_DIR"
+  mv "$DADOS_ANTIGOS" "$DATA_DIR"
+fi
 if [ -f "$STATE_FILE" ]; then
   # shellcheck source=/dev/null
   source "$STATE_FILE"
@@ -357,6 +364,7 @@ if ! id -u "$SERVICE_USER" >/dev/null 2>&1; then
   useradd --system --no-create-home --home-dir "$DATA_DIR" --shell /usr/sbin/nologin "$SERVICE_USER"
 else
   ok "Usuário '$SERVICE_USER' já existe."
+  usermod -d "$DATA_DIR" "$SERVICE_USER" 2>/dev/null || true
 fi
 chown -R "$SERVICE_USER:$SERVICE_USER" "$INSTALL_DIR" "$DATA_DIR"
 # config/ fica com o root: tem trechos do servidor web e senhas.
@@ -404,6 +412,7 @@ definir_env() {  # definir_env CHAVE VALOR — troca a linha ou acrescenta
   fi
 }
 definir_env COLETOR_PORTA "$BACKEND_PORT"
+definir_env COLETOR_DADOS "$DATA_DIR"
 definir_env COLETOR_CORS "https://$DOMINIO"
 if [ "$MODO" = "tecnico" ]; then
   # Login pelo app técnico: valida o cookie TECSESSION no /auth/me dele.

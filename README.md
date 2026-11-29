@@ -112,7 +112,7 @@ Testes: `python -m pytest`.
   Usuário e senha próprios, guardados só como hash scrypt; sessão de 8 h em
   cookie HttpOnly; 5 tentativas erradas bloqueiam o IP por 15 minutos. O
   instalador pergunta na primeira vez; para trocar pelo servidor:
-  `cd /opt/coletor-olt && sudo -u coletor-olt env COLETOR_DADOS=/var/lib/coletor-olt .venv/bin/python -m coletor.admin`
+  `cd /opt/coletor-olt && sudo -u coletor-olt env COLETOR_DADOS=/opt/coletor-olt/dados .venv/bin/python -m coletor.admin`
   (ou em Configurações → Acesso de admin).
 - Só comandos de leitura (`show ...`) e navegação entre views são enviados.
 - A primeira conexão grava a chave SSH da OLT em `dados/known_hosts`; se

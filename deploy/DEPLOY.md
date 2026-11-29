@@ -25,7 +25,7 @@ técnico e volta para o coletor depois de entrar.
 | | |
 |---|---|
 | Código | `/opt/coletor-olt` (clone do repositório) |
-| Dados | `/var/lib/coletor-olt` — banco SQLite, `chave.key`, `known_hosts` das OLTs |
+| Dados | `/opt/coletor-olt/dados` — banco SQLite, `chave.key`, `known_hosts` das OLTs |
 | Configuração | `/opt/coletor-olt/config/coletor.env`, `install.conf`, `web/` (modo 1), `htpasswd` (modo 2) |
 | Serviço | `coletor-olt` (systemd), ouvindo só em `127.0.0.1:8090` |
 | Arquivos web | `/var/www/coletor-olt/dist` (nome próprio, não colide com o técnico) |
@@ -108,7 +108,7 @@ desativa o que era do modo anterior (só arquivos do coletor).
     lista que te tranque fora. Se o domínio tiver registro AAAA, o
     navegador costuma usar IPv6 — inclua a rede IPv6 também.
 - O serviço roda com usuário próprio (`coletor-olt`, sem shell), só escreve
-  em `/var/lib/coletor-olt` e só ouve em `127.0.0.1`.
+  em `/opt/coletor-olt/dados` e só ouve em `127.0.0.1`.
 - As senhas das OLTs ficam cifradas no banco com `chave.key`. **Faça backup
   do banco e da chave juntos** — sem a chave, as senhas cadastradas não
   servem e as OLTs precisam ser recadastradas.
@@ -119,13 +119,13 @@ desativa o que era do modo anterior (só arquivos do coletor).
 
 O normal é começar do zero no servidor e cadastrar as OLTs pela tela. Para
 levar o histórico já coletado, copie **juntos** `dados/coletor.sqlite3` e
-`dados/chave.key` para `/var/lib/coletor-olt/` com o serviço parado:
+`dados/chave.key` para `/opt/coletor-olt/dados/` com o serviço parado:
 
 ```bash
 sudo systemctl stop coletor-olt
-sudo cp coletor.sqlite3 chave.key /var/lib/coletor-olt/
-sudo chown coletor-olt:coletor-olt /var/lib/coletor-olt/*
-sudo chmod 600 /var/lib/coletor-olt/chave.key
+sudo cp coletor.sqlite3 chave.key /opt/coletor-olt/dados/
+sudo chown coletor-olt:coletor-olt /opt/coletor-olt/dados/*
+sudo chmod 600 /opt/coletor-olt/dados/chave.key
 sudo systemctl start coletor-olt
 ```
 
