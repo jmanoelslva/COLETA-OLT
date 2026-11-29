@@ -29,6 +29,8 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ### Corrigido
 
+- Abas da OLT e filtros em botões com rolagem horizontal no celular: agora dividem a largura da tela,
+  com nomes curtos (Visão, ONUs, Eventos, Equip.) em telas estreitas.
 - Botão voltar em laço: abrindo uma tela sem passar pela anterior (busca, link, ocorrência),
   o voltar seguinte reabria a mesma tela. Agora só usa o histórico quando a página anterior é
   a tela-pai; senão troca a entrada atual pela tela-pai.

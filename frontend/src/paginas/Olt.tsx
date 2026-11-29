@@ -11,10 +11,10 @@ import { useCabecalho } from '../componentes/cabecalho'
 import { Icone } from '../componentes/Icone'
 
 const ABAS = [
-  { id: 'visao', nome: 'Visão geral' },
-  { id: 'onus', nome: 'ONUs' },
-  { id: 'historico', nome: 'Linha do tempo' },
-  { id: 'equipamento', nome: 'Equipamento' },
+  { id: 'visao', nome: 'Visão geral', curto: 'Visão' },
+  { id: 'onus', nome: 'ONUs', curto: 'ONUs' },
+  { id: 'historico', nome: 'Linha do tempo', curto: 'Eventos' },
+  { id: 'equipamento', nome: 'Equipamento', curto: 'Equip.' },
 ] as const
 // Links antigos (?aba=diagnostico / alarmes) caem na visão geral.
 const abaValida = (a: string | null) => (ABAS.some(x => x.id === a) ? a! : 'visao')
@@ -61,8 +61,9 @@ export function Olt() {
             {coletarAberto && <ColetarAgora olt={olt} aoTerminar={recarregar} />}
             <nav className="abas" role="tablist" aria-label="Seções da OLT">
               {ABAS.map(a => (
-                <button key={a.id} role="tab" aria-selected={aba === a.id} className="aba" onClick={() => trocar(a.id)}>
-                  {a.nome}{a.id === 'onus' && <b>{total}</b>}
+                <button key={a.id} role="tab" aria-selected={aba === a.id} className="aba" aria-label={a.nome} onClick={() => trocar(a.id)}>
+                  <span className="aba-nome">{a.nome}</span><span className="aba-curto" aria-hidden="true">{a.curto}</span>
+                  {a.id === 'onus' && <b>{total}</b>}
                 </button>
               ))}
             </nav>
