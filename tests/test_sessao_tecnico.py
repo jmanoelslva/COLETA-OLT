@@ -17,7 +17,13 @@ class TecnicoFalso(BaseHTTPRequestHandler):
         if self.path != "/auth/me":
             self.send_response(404); self.end_headers(); return
         if self.headers.get("Cookie") == "TECSESSION=valida":
-            corpo = json.dumps({"username": "joao.campo", "user_pk": 7}).encode()
+            corpo = json.dumps({"username": "joao.campo", "user_pk": 7, "coletor_olt": True}).encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.end_headers()
+            self.wfile.write(corpo)
+        elif self.headers.get("Cookie") == "TECSESSION=sem-acesso":
+            corpo = json.dumps({"username": "maria.campo", "coletor_olt": False}).encode()
             self.send_response(200)
             self.send_header("Content-Type", "application/json")
             self.end_headers()
@@ -46,9 +52,13 @@ def limpa():
 
 
 def test_sessao_valida_e_cache(url):
-    assert st.validar("valida", url, "TECSESSION") == st.Tecnico("joao.campo")
-    assert st.validar("valida", url, "TECSESSION") == st.Tecnico("joao.campo")
+    assert st.validar("valida", url, "TECSESSION") == st.Tecnico("joao.campo", liberado=True)
+    assert st.validar("valida", url, "TECSESSION") == st.Tecnico("joao.campo", liberado=True)
     assert len(CHAMADAS) == 1  # a segunda veio do cache
+
+
+def test_tecnico_sem_acesso_ao_coletor(url):
+    assert st.validar("sem-acesso", url, "TECSESSION") == st.Tecnico("maria.campo", liberado=False)
 
 
 def test_sessao_invalida_ou_ausente(url):

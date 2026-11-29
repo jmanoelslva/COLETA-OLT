@@ -87,6 +87,9 @@ async def filtrar_por_ip(request: Request, call_next):
             if tecnico is None:
                 return JSONResponse(status_code=401, content={
                     "detail": "Entre no app técnico para usar o coletor.", "login": "/login"})
+            if not tecnico.liberado:
+                return JSONResponse(status_code=403, content={
+                    "detail": "Seu usuário não tem acesso ao Coletor de OLTs. Peça a liberação ao responsável."})
             request.state.tecnico = tecnico
     return await call_next(request)
 

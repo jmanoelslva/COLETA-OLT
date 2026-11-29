@@ -1,5 +1,5 @@
 """Login pelo PWA técnico (COLETOR_AUTH=tecnico): valida o cookie TECSESSION em GET /auth/me do
-backend do técnico; resposta em cache por 1 min."""
+backend do técnico; resposta em cache por 1 min. Acesso: campo `coletor_olt` (COLETOR_USUARIOS do técnico)."""
 
 from __future__ import annotations
 
@@ -20,6 +20,7 @@ _cache: dict[str, tuple[float, "Tecnico | None"]] = {}
 @dataclass(frozen=True)
 class Tecnico:
     usuario: str
+    liberado: bool = False
 
 
 class TecnicoIndisponivel(Exception):
@@ -45,7 +46,8 @@ def validar(cookie: str | None, url_tecnico: str, nome_cookie: str) -> Tecnico |
     try:
         with urllib.request.urlopen(req, timeout=15) as r:
             corpo = json.loads(r.read().decode("utf-8") or "{}")
-        tecnico: Tecnico | None = Tecnico(usuario=str(corpo.get("username") or "técnico"))
+        tecnico: Tecnico | None = Tecnico(usuario=str(corpo.get("username") or "técnico"),
+                                          liberado=corpo.get("coletor_olt") is True)
     except urllib.error.HTTPError as e:
         if e.code in (401, 403):
             tecnico = None

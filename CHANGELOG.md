@@ -7,6 +7,8 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não lançado]
 
+## [1.8.0] - 2026-11-29
+
 ### Alterado
 
 - Interface refeita do zero, com menu: lateral no computador e barra de navegação embaixo no celular
@@ -43,6 +45,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Botão voltar em laço: abrindo uma tela sem passar pela anterior (busca, link, ocorrência),
   o voltar seguinte reabria a mesma tela. Agora só usa o histórico quando a página anterior é
   a tela-pai; senão troca a entrada atual pela tela-pai.
+
+### Segurança
+
+- Com login pelo app técnico, só entra quem o app técnico libera (`coletor_olt` no /auth/me, lista
+  `COLETOR_USUARIOS` do servidor do técnico); os demais recebem "sem acesso". A integração com o
+  app técnico (histórico de sinal) segue pelo token de serviço.
 
 ## [1.7.0] - 2026-11-29
 
@@ -450,7 +458,8 @@ SQLite e interface web para o técnico.
 - Testes dos parsers e das coletas contra saídas reais anonimizadas
   (`tests/fixtures`), simulador e OLT de desenvolvimento (`tools/`).
 
-[Não lançado]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.7.0...HEAD
+[Não lançado]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.6.8...v1.7.0
 [1.6.8]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.6.7...v1.6.8
 [1.6.7]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.6.6...v1.6.7
