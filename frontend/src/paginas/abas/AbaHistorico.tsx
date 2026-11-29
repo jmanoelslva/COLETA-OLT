@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { BotaoFiltros, Folha, FiltrosAtivos, GradePons } from '../../componentes/Folha'
 import { api, type DetalheOlt } from '../../api'
-import { Estado, Sev, useDados } from '../../componentes/comum'
+import { Estado, useDados } from '../../componentes/comum'
 import { DataAlarme, Local } from './AbaAlarmes'
 import { useParametros } from '../../parametros'
 
@@ -84,16 +84,16 @@ export function AbaHistorico({ olt, porta, onuId }: { olt: DetalheOlt | { id: st
           {dados?.eventos.map(e => (
             <li key={e.id} className={e.acao === 'normalizou' ? 'normalizou' : ''}>
               <span className="lt-quando"><DataAlarme a={e} segundos /></span>
+              <span className={`lt-bola b-${e.acao === 'normalizou' ? 'volta' : /energia/i.test(e.rotulo) ? 'energia' : e.severidade}`} aria-hidden="true" />
               <span className="lt-o-que">
-                {e.acao === 'normalizou' ? <span className="sev sev-ok">Normalizou</span> : <Sev s={e.severidade} />}
-                {e.rotulo}
+                <strong>{e.acao === 'normalizou' ? `Normalizou: ${e.rotulo}` : e.rotulo}</strong>
+                {!fixo && <span className="lt-onde"><Local a={e} oltId={olt.id} />{e.descricao && <span className="cliente">{e.descricao}</span>}</span>}
               </span>
-              {!fixo && <span className="lt-onde"><Local a={e} oltId={olt.id} />{e.descricao && <span className="cliente">{e.descricao}</span>}</span>}
             </li>
           ))}
         </ol>
         {dados?.limite_atingido && (
-          <p className="sutil">Mostrando os eventos mais recentes. Diminua o período ou filtre para ver os anteriores.</p>
+          <p className="nota">Mostrando os eventos mais recentes. Diminua o período ou filtre para ver os anteriores.</p>
         )}
       </Estado>
     </>

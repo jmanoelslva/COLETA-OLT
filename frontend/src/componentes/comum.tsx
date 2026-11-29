@@ -111,3 +111,17 @@ export function Seta() {
   )
 }
 
+
+/** Régua das faixas de sinal (crítico, atenção, bom, saturado) com a marca do valor. */
+export function Regua({ valor, critico, atencao, saturado }: { valor: number | null; critico: number; atencao: number; saturado: number }) {
+  const min = critico - 6
+  const max = saturado + 2
+  const pos = (v: number) => Math.min(100, Math.max(0, ((v - min) / (max - min)) * 100))
+  const fundo = `linear-gradient(90deg, var(--z-critico) 0 ${pos(critico)}%, var(--z-atencao) ${pos(critico)}% ${pos(atencao)}%, `
+    + `var(--z-bom) ${pos(atencao)}% ${pos(saturado)}%, var(--z-saturado) ${pos(saturado)}% 100%)`
+  return (
+    <span className="regua" style={{ background: fundo }} aria-hidden="true">
+      {valor != null && <i style={{ left: `${pos(valor)}%` }} />}
+    </span>
+  )
+}

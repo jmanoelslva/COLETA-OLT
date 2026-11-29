@@ -1,32 +1,29 @@
 import { useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
-import { useAdmin } from '../admin'
+import { useParams, useSearchParams } from 'react-router-dom'
 import { api, type DetalheOlt } from '../api'
 import { Estado, useDados } from '../componentes/comum'
-import { NOME_COLETA, duracao, ha } from '../formatos'
-import { AbaAlarmes } from './abas/AbaAlarmes'
-import { AbaDiagnostico } from './abas/AbaDiagnostico'
+import { NOME_COLETA, ha } from '../formatos'
 import { AbaEquipamento } from './abas/AbaEquipamento'
 import { AbaHistorico } from './abas/AbaHistorico'
 import { AbaOnus } from './abas/AbaOnus'
+import { AbaVisao } from './abas/AbaVisao'
 import { useCabecalho } from '../componentes/cabecalho'
 import { Icone } from '../componentes/Icone'
 
-// No celular as abas viram a barra de baixo (ícone + nome curto).
 const ABAS = [
-  { id: 'diagnostico', nome: 'Diagnóstico', curto: 'Diagnóstico' },
-  { id: 'alarmes', nome: 'Alarmes ativos', curto: 'Alarmes' },
-  { id: 'historico', nome: 'Histórico', curto: 'Histórico' },
-  { id: 'onus', nome: 'ONUs', curto: 'ONUs' },
-  { id: 'equipamento', nome: 'Equipamento', curto: 'Equip.' },
+  { id: 'visao', nome: 'Visão geral' },
+  { id: 'onus', nome: 'ONUs' },
+  { id: 'historico', nome: 'Linha do tempo' },
+  { id: 'equipamento', nome: 'Equipamento' },
 ] as const
+// Links antigos (?aba=diagnostico / alarmes) caem na visão geral.
+const abaValida = (a: string | null) => (ABAS.some(x => x.id === a) ? a! : 'visao')
 
 export function Olt() {
   const { id = '' } = useParams()
   const [busca, setBusca] = useSearchParams()
-  const aba = busca.get('aba') ?? 'diagnostico'
+  const aba = abaValida(busca.get('aba'))
   const { dados: olt, erro, carregando, recarregar } = useDados(() => api.olt(id), [id], 20_000)
-  const { admin } = useAdmin()
   const [coletarAberto, setColetarAberto] = useState(false)
   const online = olt?.portas.reduce((n, p) => n + p.onus_online, 0) ?? 0
   const total = olt?.portas.reduce((n, p) => n + p.onus_total, 0) ?? 0
@@ -50,13 +47,11 @@ export function Olt() {
     const n = new URLSearchParams(busca)
     n.set('aba', a)
     setBusca(n, { replace: true })
-    // Trocando pela barra de baixo, começa a aba nova do topo.
-    if (window.matchMedia('(max-width: 759px)').matches) window.scrollTo({ top: 0 })
+    window.scrollTo({ top: 0 })
   }
 
   return (
-    <main className="pagina com-barra-abas">
-      {olt && <Resumo olt={olt} admin={admin} />}
+    <main className="pagina">
       <Estado erro={erro} carregando={carregando} vazio={!olt} tentar={recarregar}>
         {olt && !olt.coleta_suportada && (
           <p className="vazio">A coleta de {olt.fabricante_nome} ainda não está disponível. O cadastro está salvo e o acesso pode ser testado em Editar cadastro.</p>
@@ -66,17 +61,13 @@ export function Olt() {
             {coletarAberto && <ColetarAgora olt={olt} aoTerminar={recarregar} />}
             <nav className="abas" role="tablist" aria-label="Seções da OLT">
               {ABAS.map(a => (
-                <button key={a.id} role="tab" aria-selected={aba === a.id} className="aba" onClick={() => trocar(a.id)}
-                  aria-label={a.nome}>
-                  <Icone nome={a.id} />
-                  <span className="aba-nome">{a.nome}</span>
-                  <span className="aba-curto" aria-hidden="true">{a.curto}</span>
+                <button key={a.id} role="tab" aria-selected={aba === a.id} className="aba" onClick={() => trocar(a.id)}>
+                  {a.nome}{a.id === 'onus' && <b>{total}</b>}
                 </button>
               ))}
             </nav>
-            <section role="tabpanel" className="painel">
-              {aba === 'diagnostico' && <AbaDiagnostico olt={olt} />}
-              {aba === 'alarmes' && <AbaAlarmes olt={olt} />}
+            <section role="tabpanel" className="secao">
+              {aba === 'visao' && <AbaVisao olt={olt} />}
               {aba === 'historico' && <AbaHistorico olt={olt} />}
               {aba === 'onus' && <AbaOnus olt={olt} />}
               {aba === 'equipamento' && <AbaEquipamento olt={olt} />}
@@ -85,29 +76,6 @@ export function Olt() {
         )}
       </Estado>
     </main>
-  )
-}
-
-function Resumo({ olt, admin }: { olt: DetalheOlt; admin: boolean }) {
-  const s = olt.status
-  return (
-    <section className="info-olt" aria-label="Equipamento">
-      <dl>
-        <div className="io-modelo">
-          <dt>Modelo</dt>
-          <dd>{olt.modelo || olt.fabricante_nome}</dd>
-          {admin && <Link to={`/olt/${olt.id}/editar`} className="io-editar">Editar cadastro</Link>}
-        </div>
-        <div><dt>Ligada há</dt><dd>{s ? duracao(s.uptime_s) : '—'}</dd></div>
-        <div className={s?.temp_placa != null && s.temp_placa >= 65 ? 'atento' : ''}>
-          <dt>Temperatura</dt><dd>{s?.temp_placa != null ? `${s.temp_placa.toFixed(0)} °C` : '—'}</dd>
-        </div>
-        <div className={s?.cpu != null && s.cpu >= 80 ? 'atento' : ''}>
-          <dt>CPU</dt><dd>{s?.cpu != null ? `${s.cpu.toFixed(0)}%` : '—'}</dd>
-          {s?.cpu != null && <span className="io-barra" aria-hidden="true"><i style={{ width: `${Math.min(s.cpu, 100)}%` }} /></span>}
-        </div>
-      </dl>
-    </section>
   )
 }
 
@@ -139,9 +107,8 @@ function ColetarAgora({ olt, aoTerminar }: { olt: DetalheOlt; aoTerminar: () => 
   }
 
   return (
-    <div className="coletar">
         <div className="coletar-form">
-          <h2 className="titulo-grupo">Atualizar da OLT agora</h2>
+          <h2>Atualizar da OLT agora</h2>
           <fieldset>
             <legend>O que coletar</legend>
             {TIPOS.filter(t => t.id !== 'rx_olt' || olt.coleta_rx_olt).map(t => (
@@ -165,6 +132,5 @@ function ColetarAgora({ olt, aoTerminar }: { olt: DetalheOlt; aoTerminar: () => 
           </button>
           {msg && <p className={msg.ok ? 'ok' : 'aviso-erro'} role="status">{msg.texto}</p>}
         </div>
-    </div>
   )
 }

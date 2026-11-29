@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { api, type ClasseRx, type DetalheOlt, type Onu } from '../../api'
-import { Estado, Seta, useDados } from '../../componentes/comum'
+import { Estado, Regua, Seta, useDados } from '../../componentes/comum'
+import { useParametros } from '../../parametros'
 import { BotaoFiltros, Folha, FiltrosAtivos, GradePons } from '../../componentes/Folha'
 import { ROTULO_CLASSE, ROTULO_MOTIVO, dbm, motivoOffline, textoOffline, type MotivoOffline } from '../../formatos'
 
@@ -170,6 +171,7 @@ export function AbaOnus({ olt }: { olt: DetalheOlt }) {
 
 function LinhaOnu({ o, oltId }: { o: Onu; oltId: string }) {
   const motivo = motivoOffline(o.last_down_cause)
+  const { limites: l } = useParametros()
   return (
     <li>
       <Link to={`/olt/${oltId}/onu/${o.porta}/${o.onu_id}`} className={`onu-linha grav-${o.gravidade}`}>
@@ -180,12 +182,13 @@ function LinhaOnu({ o, oltId }: { o: Onu; oltId: string }) {
           {o.alertas.length > 0 && <span className="onu-alerta">{o.alertas[0]}{o.alertas.length > 1 ? ` (+${o.alertas.length - 1})` : ''}</span>}
         </span>
         {o.online ? (
-          <span className="onu-sinal">
-            <span className={`v-${o.classe_rx}`} title={`Sinal na ONU: ${ROTULO_CLASSE[o.classe_rx]}`}><small>ONU</small>{dbm(o.rx)}</span>
-            <span className={`v-${o.classe_rx_olt}`} title={`Sinal na OLT: ${ROTULO_CLASSE[o.classe_rx_olt]}`}><small>OLT</small>{dbm(o.rx_olt)}</span>
+          <span className="rx" title={`Sinal na ONU: ${ROTULO_CLASSE[o.classe_rx]} · na OLT: ${ROTULO_CLASSE[o.classe_rx_olt]}`}>
+            <b className={`v-${o.classe_rx}`}>{dbm(o.rx)}</b>
+            <Regua valor={o.rx} critico={l.rx_onu_critico} atencao={l.rx_onu_atencao} saturado={l.rx_onu_saturado} />
+            <small>OLT <span className={`v-${o.classe_rx_olt}`}>{dbm(o.rx_olt)}</span></small>
           </span>
         ) : (
-          <span className={`selo-motivo motivo-${motivo}`}>{textoOffline(o.last_down_cause).replace(/^Offline, /, '').replace(/^./, c => c.toUpperCase())}</span>
+          <span className={`selo selo-${motivo}`}>{textoOffline(o.last_down_cause).replace(/^Offline, /, '').replace(/^./, c => c.toUpperCase())}</span>
         )}
         <Seta />
       </Link>

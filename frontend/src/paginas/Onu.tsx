@@ -2,13 +2,23 @@ import { useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { api } from '../api'
 import { GraficoSinal } from '../componentes/GraficoSinal'
-import { BotaoCopiar, Estado, useDados } from '../componentes/comum'
-import { ROTULO_CLASSE, dataOlt, dbm, duracao, estadoOlt, ha, haDataOlt, num, textoOffline } from '../formatos'
+import { BotaoCopiar, Estado, Regua, useDados } from '../componentes/comum'
+import { ROTULO_CLASSE, ROTULO_MOTIVO, dataOlt, dbm, duracao, estadoOlt, ha, haDataOlt, motivoOffline, num, textoOffline, type MotivoOffline } from '../formatos'
 import { useParametros } from '../parametros'
 import { AbaHistorico } from './abas/AbaHistorico'
 import { useCabecalho } from '../componentes/cabecalho'
 import { Icone } from '../componentes/Icone'
 import type { ClasseRx } from '../api'
+
+// Ação sugerida por motivo da queda (padrão "Causa: X. Verificar Y.").
+const ACAO_OFFLINE: Record<MotivoOffline, string> = {
+  energia: 'Causa: ONU sem energia (dying gasp). Verificar com o cliente a tomada e a fonte antes de enviar técnico.',
+  sinal: 'Causa: sem sinal óptico (LOS). Verificar drop, conectores e a porta da CTO.',
+  ranging: 'Causa: falha de ranging. Verificar distância e atenuação do enlace; reiniciar a ONU.',
+  gerencia: 'Causa: falha de gerência (OMCI). Verificar o cadastro da ONU e reiniciá-la.',
+  outro: 'Causa informada pela OLT fora do padrão. Verificar a ONU no local.',
+  sem_registro: 'Causa: não subiu desde que a OLT ligou. Verificar se a ONU está instalada e ligada.',
+}
 
 const PERIODOS = [{ h: 24, nome: '24 h' }, { h: 72, nome: '3 dias' }, { h: 24 * 7, nome: '7 dias' }, { h: 24 * 30, nome: '30 dias' }, { h: 24 * 90, nome: '90 dias' }]
 
@@ -49,18 +59,33 @@ export function Onu() {
       : onu.last_down && haDataOlt(onu.last_down) ? `desde a última queda, há ${haDataOlt(onu.last_down)}` : '')
     : onu.last_down ? `desde ${dataOlt(onu.last_down)}` : '')
 
+  const motivo = motivoOffline(onu?.last_down_cause)
+  const situacao = !onu ? '' : !onu.online ? (motivo === 'energia' || motivo === 'sinal' ? motivo : 'atencao')
+    : onu.classe_rx === 'critico' ? 'critico' : onu.classe_rx === 'atencao' || onu.alertas.length ? 'atencao' : ''
+
   return (
     <main className="pagina">
       <Estado erro={erro} carregando={carregando} vazio={!onu} tentar={recarregar}>
         {onu && (
-          <div className="pilha">
-            <section className="cartao" aria-label="Situação">
-              <div className="situacao-linha">
-                <span className={onu.online ? 'selo selo-on' : 'selo selo-off'}><i aria-hidden="true" />
-                  {onu.online ? 'Online' : textoOffline(onu.last_down_cause)}
-                </span>
-                <span className="sutil">{[desde, onu.online && onu.sinal_em ? `lido ${ha(onu.sinal_em)}` : ''].filter(Boolean).join(' · ')}</span>
-              </div>
+          <div className="colunas">
+            <div className="coluna">
+            <section className={`cartao situacao s-${situacao}`} aria-label="Situação">
+              <h2>{onu.online
+                ? (onu.classe_rx === 'sem_leitura' ? 'Online' : `Online, sinal ${ROTULO_CLASSE[onu.classe_rx].toLowerCase()}`)
+                : `Fora do ar: ${motivo === 'outro' ? onu.last_down_cause : ROTULO_MOTIVO[motivo]}`}</h2>
+              <p className="situacao-sub">{[desde, onu.online && onu.sinal_em ? `lido ${ha(onu.sinal_em)}` : ''].filter(Boolean).join(' · ')}</p>
+
+              {!onu.online && (
+                <div className={`dica d-${motivo}`} role="note">
+                  <Icone nome="diagnostico" tamanho={20} /><span>{ACAO_OFFLINE[motivo]}</span>
+                </div>
+              )}
+              {onu.online && onu.alertas.length > 0 && (
+                <div className="dica" role="note">
+                  <Icone nome="diagnostico" tamanho={20} />
+                  <span><strong>{onu.alertas[0]}</strong>{onu.alertas.length > 1 && <> · {onu.alertas.slice(1).join(' · ')}</>}</span>
+                </div>
+              )}
 
               {onu.online && (
                 <div className="medidores">
@@ -83,34 +108,11 @@ export function Onu() {
                 </div>
               )}
 
-              {onu.alertas.length > 0 && (
-                <div className="dica" role="note">
-                  <Icone nome="diagnostico" tamanho={20} />
-                  <span><strong>{onu.alertas[0]}</strong>{onu.alertas.length > 1 && <> · {onu.alertas.slice(1).join(' · ')}</>}</span>
-                </div>
-              )}
-
-              <button className="botao-sec botao-largo com-icone" onClick={atualizar} disabled={atualizando}>
+              <button className="botao-sec botao-largo" onClick={atualizar} disabled={atualizando}>
                 <Icone nome="atualizar" tamanho={18} />{atualizando ? 'Lendo na OLT…' : 'Ler agora na OLT'}
               </button>
               {erroAtualizar && <p className="aviso-erro" role="alert">{erroAtualizar}</p>}
             </section>
-
-            <section className="cartao cartao-lista" aria-label="Identificação">
-              <dl className="linhas">
-                <div><dt>Serial</dt><dd className="mono">{onu.sn ?? '—'}</dd>{onu.sn && <BotaoCopiar texto={onu.sn} rotulo="Copiar serial" />}</div>
-                <div><dt>Posição</dt><dd>{id.toUpperCase()} · PON {porta} · ONU {onuId}</dd></div>
-                {onu.distancia_m != null && <div><dt>Distância</dt><dd>{(onu.distancia_m / 1000).toFixed(2)} km da OLT</dd></div>}
-                {onu.modelo_onu && <div><dt>Modelo</dt><dd>{onu.modelo_onu}{onu.versao_onu ? ` · ${onu.versao_onu}` : ''}</dd></div>}
-                {(onu.line_profile || onu.service_profile) && (
-                  <div><dt>Perfis</dt><dd>{[onu.line_profile, onu.service_profile].filter(Boolean).join(' · ')}</dd></div>
-                )}
-                <div><dt>Última queda</dt><dd>{dataOlt(onu.last_down)}{onu.last_down_cause ? ` (${textoOffline(onu.last_down_cause).replace(/^Offline,? ?/, '') || onu.last_down_cause})` : ''}</dd></div>
-                {onu.last_dying_gasp && <div><dt>Falta de energia</dt><dd>{dataOlt(onu.last_dying_gasp)}</dd></div>}
-                <div><dt>Na OLT</dt><dd>{[onu.control_flag, onu.config_state, onu.match_state].filter(Boolean).map(v => estadoOlt(v!)).join(', ') || '—'}</dd></div>
-              </dl>
-            </section>
-
             <section className="cartao" aria-label="Sinal no tempo">
               <div className="cartao-cabeca">
                 <h2>Sinal no tempo</h2>
@@ -136,13 +138,32 @@ export function Onu() {
                   />
                 )}
               </Estado>
-              <p className="sutil nota">O fundo mostra as faixas de crítico e atenção do sinal na ONU.</p>
+              <p className="nota">O fundo mostra as faixas de crítico e atenção do sinal na ONU.</p>
+            </section>
+
+            </div>
+            <div className="coluna">
+            <section className="cartao cartao-lista" aria-label="Identificação">
+              <h2>Identificação</h2>
+              <dl className="linhas">
+                <div><dt>Serial</dt><dd className="mono">{onu.sn ?? '—'}</dd>{onu.sn && <BotaoCopiar texto={onu.sn} rotulo="Copiar serial" />}</div>
+                <div><dt>Posição</dt><dd>{id.toUpperCase()} · PON {porta} · ONU {onuId}</dd></div>
+                {onu.distancia_m != null && <div><dt>Distância</dt><dd>{(onu.distancia_m / 1000).toFixed(2)} km da OLT</dd></div>}
+                {onu.modelo_onu && <div><dt>Modelo</dt><dd>{onu.modelo_onu}{onu.versao_onu ? ` · ${onu.versao_onu}` : ''}</dd></div>}
+                {(onu.line_profile || onu.service_profile) && (
+                  <div><dt>Perfis</dt><dd>{[onu.line_profile, onu.service_profile].filter(Boolean).join(' · ')}</dd></div>
+                )}
+                <div><dt>Última queda</dt><dd>{dataOlt(onu.last_down)}{onu.last_down_cause ? ` (${textoOffline(onu.last_down_cause).replace(/^Offline,? ?/, '') || onu.last_down_cause})` : ''}</dd></div>
+                {onu.last_dying_gasp && <div><dt>Falta de energia</dt><dd>{dataOlt(onu.last_dying_gasp)}</dd></div>}
+                <div><dt>Na OLT</dt><dd>{[onu.control_flag, onu.config_state, onu.match_state].filter(Boolean).map(v => estadoOlt(v!)).join(', ') || '—'}</dd></div>
+              </dl>
             </section>
 
             <section className="cartao" aria-label="Eventos desta ONU">
-              <h2 className="cartao-titulo">Eventos desta ONU</h2>
+              <h2>Eventos desta ONU</h2>
               <AbaHistorico olt={{ id, portas_pon: [porta] }} porta={porta} onuId={onuId} />
             </section>
+            </div>
           </div>
         )}
       </Estado>
@@ -150,22 +171,15 @@ export function Onu() {
   )
 }
 
-/** Valor do sinal com uma régua das faixas (crítico, atenção, bom) e a marca de onde ele está. */
+/** Valor do sinal com a régua das faixas. */
 function Medidor({ rotulo, valor, classe, critico, atencao, saturado }: {
   rotulo: string; valor: number | null; classe: ClasseRx; critico: number; atencao: number; saturado: number
 }) {
-  const min = critico - 6
-  const max = saturado + 2
-  const pos = (v: number) => Math.min(100, Math.max(0, ((v - min) / (max - min)) * 100))
-  const regua = `linear-gradient(90deg, var(--z-critico) 0 ${pos(critico)}%, var(--z-atencao) ${pos(critico)}% ${pos(atencao)}%, `
-    + `var(--z-bom) ${pos(atencao)}% ${pos(saturado)}%, var(--z-saturado) ${pos(saturado)}% 100%)`
   return (
     <div className={`medidor m-${classe}`}>
       <span className="medidor-rotulo">{rotulo}</span>
       <span className="medidor-valor">{dbm(valor)}<small> dBm</small></span>
-      <span className="medidor-regua" style={{ background: regua }} aria-hidden="true">
-        {valor != null && <i style={{ left: `${pos(valor)}%` }} />}
-      </span>
+      <Regua valor={valor} critico={critico} atencao={atencao} saturado={saturado} />
       <span className="medidor-classe">{ROTULO_CLASSE[classe]}</span>
     </div>
   )

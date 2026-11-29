@@ -7,6 +7,16 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não lançado]
 
+### Alterado
+
+- Interface refeita: barra escura, números em blocos e duas colunas no computador.
+- Início "Rede agora": quatro números (online, fora do ar por causa, sem sinal, alarmes graves),
+  todas as ocorrências críticas e maiores com a ação sugerida e cartões de OLT com a cor de cada PON.
+- OLT em quatro abas: Visão geral (números, ocorrências, ONUs com problema, alarmes ativos e
+  cartões de PON com quedas por causa), ONUs, Linha do tempo e Equipamento.
+- ONU: situação em frase, ação sugerida pelo motivo da queda, dois medidores com régua e identificação ao lado.
+- Cadastro, Configurações e admin no mesmo estilo, com cada grupo em cartão.
+
 ## [1.7.0] - 2026-11-29
 
 ### Adicionado

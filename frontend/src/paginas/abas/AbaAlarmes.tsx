@@ -27,16 +27,17 @@ export function DataAlarme({ a, segundos = false }: { a: Alarme; segundos?: bool
 
 const GRAVIDADES: Severidade[] = ['critico', 'maior', 'menor', 'info']
 
-export function AbaAlarmes({ olt }: { olt: DetalheOlt }) {
+export function AbaAlarmes({ olt, limite }: { olt: DetalheOlt; limite?: number }) {
   const { dados, erro, carregando, recarregar } = useDados(() => api.alarmesAtivos(olt.id), [olt.id], 30_000)
   const [sev, setSev] = useState<Severidade | ''>('')
+  const [todos, setTodos] = useState(!limite)
   const contagem = (s: Severidade) => dados?.filter(a => a.severidade === s).length ?? 0
   const lista = dados?.filter(a => !sev || a.severidade === sev) ?? []
 
   return (
     <Estado erro={erro} carregando={carregando} vazio={!dados} tentar={recarregar}>
       {/* Gravidade em controle segmentado: cada opção com a quantidade e a cor dela. */}
-      <div className="segmentos segmentos-cheios segmentos-topo filtro-gravidade" role="group" aria-label="Filtrar por gravidade">
+      <div className="segmentos segmentos-cheios" role="group" aria-label="Filtrar por gravidade">
         <button type="button" aria-pressed={sev === ''} onClick={() => setSev('')}>
           Todos<b>{dados?.length ?? 0}</b>
         </button>
@@ -50,7 +51,7 @@ export function AbaAlarmes({ olt }: { olt: DetalheOlt }) {
       {lista.length === 0 && <p className="vazio boa">Nenhum alarme ativo{sev ? ' com essa gravidade' : ''}.</p>}
       {lista.length > 0 && (
         <ul className="lista-alarmes">
-          {lista.map(a => (
+          {(todos ? lista : lista.slice(0, limite)).map(a => (
             <li key={String(a.id ?? a.chave)} className={`alarme borda-${a.severidade}`}>
               <span className="alarme-texto">
                 <strong>{a.rotulo}</strong>
@@ -65,6 +66,9 @@ export function AbaAlarmes({ olt }: { olt: DetalheOlt }) {
             </li>
           ))}
         </ul>
+      )}
+      {!todos && lista.length > limite! && (
+        <button type="button" className="botao-sec" onClick={() => setTodos(true)}>Mostrar todos os {lista.length}</button>
       )}
     </Estado>
   )
