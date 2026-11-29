@@ -71,9 +71,11 @@ NODE_MAJOR="24"
 PYTHON_BIN="python3"
 # Até a 1.8 os dados ficavam em /var/lib/coletor-olt: move para $DATA_DIR (serviço parado).
 DADOS_ANTIGOS="/var/lib/coletor-olt"
-if [ -d "$DADOS_ANTIGOS" ] && [ ! -e "$DATA_DIR" ]; then
+if [ -d "$DADOS_ANTIGOS" ]; then
   systemctl stop "$SERVICE_NAME" 2>/dev/null || true
   mkdir -p "$INSTALL_DIR"
+  # dados/ avulso (testes) não substitui o banco em uso: vai para dados.avulso-<data>.
+  [ -e "$DATA_DIR" ] && mv "$DATA_DIR" "$DATA_DIR.avulso-$(date +%Y%m%d%H%M%S)"
   mv "$DADOS_ANTIGOS" "$DATA_DIR"
 fi
 if [ -f "$STATE_FILE" ]; then
