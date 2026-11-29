@@ -1,16 +1,33 @@
-import type { MouseEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useEffect, type MouseEvent } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 
-/** Voltar: pelo histórico se a página anterior é do coletor (mantém filtros e rolagem); senão, para `para`. */
+// Caminho de cada posição do histórico (idx do react-router), para saber o que é a página anterior.
+const caminhos = new Map<number, string>()
+const idxAtual = () => (window.history.state as { idx?: number } | null)?.idx ?? 0
+
+// `a` é a própria `b` ou uma tela acima dela ("/" está acima de todas).
+const ehAcima = (a: string, b: string) => a === b || b.startsWith(a.endsWith('/') ? a : `${a}/`)
+
+/** Fica dentro do roteador e registra o caminho de cada posição do histórico. */
+export function RegistroHistorico() {
+  const { pathname } = useLocation()
+  useEffect(() => { caminhos.set(idxAtual(), pathname) }, [pathname])
+  return null
+}
+
+/** Voltar: pelo histórico só se a anterior é a tela-pai (mantém filtros e rolagem);
+ *  senão troca a entrada atual pela pai, para o voltar seguinte não reabrir esta (laço). */
 export function Voltar({ para, rotulo, icone = false }: { para: string; rotulo: string; icone?: boolean }) {
   const navegar = useNavigate()
-  const temAnterior = (window.history.state as { idx?: number } | null)?.idx
 
   const clicar = (e: MouseEvent<HTMLAnchorElement>) => {
     // Ctrl/Cmd/botão do meio: deixa abrir em outra aba normalmente.
-    if (!temAnterior || e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return
     e.preventDefault()
-    navegar(-1)
+    const idx = idxAtual()
+    const anterior = caminhos.get(idx - 1)
+    if (idx > 0 && anterior != null && ehAcima(anterior, para.split('?')[0])) navegar(-1)
+    else navegar(para, { replace: true })
   }
 
   return (

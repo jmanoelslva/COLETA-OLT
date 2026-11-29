@@ -113,7 +113,7 @@ function CartoesPon({ oltId, pons }: { oltId: string; pons: Pon[] }) {
         const cor = p.total === 0 ? 'p-vazia' : p.online === 0 || p.sinal >= 3 ? 'p-critico' : fora > 0 ? 'p-atencao' : ''
         const w = (n: number) => ({ width: `${p.total ? (n / p.total) * 100 : 0}%` })
         return (
-          <button key={p.porta} type="button" className={`pon ${cor}`} onClick={() => ir(`/olt/${oltId}?aba=onus&porta=${p.porta}`)}>
+          <button key={p.porta} type="button" className={`pon ${cor}`} onClick={() => { ir(`/olt/${oltId}?aba=onus&porta=${p.porta}`, { replace: true }); window.scrollTo({ top: 0 }) }}>
             <span className="pon-topo"><strong>PON {p.porta}</strong><span>{p.online}/{p.total}</span></span>
             <span className="pon-barra" aria-hidden="true">
               <i style={w(p.online)} /><i className="b-energia" style={w(p.energia)} />

@@ -17,6 +17,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - ONU: situação em frase, ação sugerida pelo motivo da queda, dois medidores com régua e identificação ao lado.
 - Cadastro, Configurações e admin no mesmo estilo, com cada grupo em cartão.
 
+### Corrigido
+
+- Botão voltar em laço: abrindo uma tela sem passar pela anterior (busca, link, ocorrência),
+  o voltar seguinte reabria a mesma tela. Agora só usa o histórico quando a página anterior é
+  a tela-pai; senão troca a entrada atual pela tela-pai.
+
 ## [1.7.0] - 2026-11-29
 
 ### Adicionado

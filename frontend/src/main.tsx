@@ -2,7 +2,7 @@ import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import { ProvedorCabecalho, useDadosCabecalho } from './componentes/cabecalho'
-import { Voltar } from './componentes/Voltar'
+import { RegistroHistorico, Voltar } from './componentes/Voltar'
 import { FormOlt } from './paginas/FormOlt'
 import { Olt } from './paginas/Olt'
 import { Olts } from './paginas/Olts'
@@ -76,6 +76,7 @@ function App() {
     <ProvedorAdmin>
     <ProvedorParametros>
     <ProvedorCabecalho>
+      <RegistroHistorico />
       <BarraTopo />
       <Routes>
         <Route path="/" element={<Olts />} />
