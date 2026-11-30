@@ -1,5 +1,5 @@
 # @coletor-olt@ (marca usada pelo install.sh para reconhecer os vhosts deste app)
-# Exemplo de VirtualHost Apache para olt.hotnet.net.br (Coletor de OLTs)
+# Exemplo de VirtualHost Apache para olt.exemplo.com.br (Coletor de OLTs)
 #
 # Serve o build estático do Vite (frontend/dist) e faz reverse proxy de
 # /api/* para o coletor (FastAPI, serviço systemd em 127.0.0.1:8090 — ver
@@ -13,7 +13,7 @@
 # install.sh troca domínio, caminhos, porta e a lista de IPs sozinho.
 
 <VirtualHost *:80>
-    ServerName olt.hotnet.net.br
+    ServerName olt.exemplo.com.br
 
     # Renovação do certificado (certbot --webroot) sem senha.
     Alias /.well-known/acme-challenge/ /var/www/certbot-acme/.well-known/acme-challenge/
@@ -23,15 +23,15 @@
 
     RewriteEngine On
     RewriteCond %{REQUEST_URI} !^/\.well-known/acme-challenge/
-    RewriteRule ^ https://olt.hotnet.net.br%{REQUEST_URI} [R=301,L]
+    RewriteRule ^ https://olt.exemplo.com.br%{REQUEST_URI} [R=301,L]
 </VirtualHost>
 
 <VirtualHost *:443>
-    ServerName olt.hotnet.net.br
+    ServerName olt.exemplo.com.br
 
     SSLEngine on
-    SSLCertificateFile      /etc/letsencrypt/live/olt.hotnet.net.br/fullchain.pem
-    SSLCertificateKeyFile   /etc/letsencrypt/live/olt.hotnet.net.br/privkey.pem
+    SSLCertificateFile      /etc/letsencrypt/live/olt.exemplo.com.br/fullchain.pem
+    SSLCertificateKeyFile   /etc/letsencrypt/live/olt.exemplo.com.br/privkey.pem
 
     DocumentRoot /var/www/coletor-olt/dist
 

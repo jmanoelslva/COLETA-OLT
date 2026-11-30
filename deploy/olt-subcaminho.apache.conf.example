@@ -1,5 +1,5 @@
 # @coletor-olt@ trecho do Coletor de OLTs para rodar em /olt/ DENTRO do
-# VirtualHost do PWA técnico (tecnico.hotnet.net.br/olt/).
+# VirtualHost do PWA técnico (tecnico.exemplo.com.br/olt/).
 #
 # O install.sh do coletor grava este arquivo em
 # /opt/coletor-olt/config/web/apache-olt.conf, e o vhost do técnico (versão 1.6.0+)

@@ -1,5 +1,5 @@
 # @coletor-olt@ (marca usada pelo install.sh para reconhecer os vhosts deste app)
-# Exemplo de vhost Nginx para olt.hotnet.net.br (Coletor de OLTs)
+# Exemplo de vhost Nginx para olt.exemplo.com.br (Coletor de OLTs)
 #
 # Serve o build estático do Vite (frontend/dist) e faz reverse proxy de
 # /api/* para o coletor (FastAPI, serviço systemd em 127.0.0.1:8090 — ver
@@ -15,7 +15,7 @@
 server {
     listen 80;
     listen [::]:80;
-    server_name olt.hotnet.net.br;
+    server_name olt.exemplo.com.br;
 
     # Renovação do certificado (certbot --webroot) sem senha.
     location /.well-known/acme-challenge/ {
@@ -30,10 +30,10 @@ server {
 server {
     listen 443 ssl http2;
     listen [::]:443 ssl http2;
-    server_name olt.hotnet.net.br;
+    server_name olt.exemplo.com.br;
 
-    ssl_certificate     /etc/letsencrypt/live/olt.hotnet.net.br/fullchain.pem;
-    ssl_certificate_key /etc/letsencrypt/live/olt.hotnet.net.br/privkey.pem;
+    ssl_certificate     /etc/letsencrypt/live/olt.exemplo.com.br/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/olt.exemplo.com.br/privkey.pem;
 
     root /var/www/coletor-olt/dist;
     index index.html;

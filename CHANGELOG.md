@@ -7,6 +7,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não lançado]
 
+### Alterado
+
+- Documentação, exemplos de vhost e instalador sem nome de empresa: exemplos em `exemplo.com.br` e
+  `/opt/<empresa>-tecnico`; no modo de domínio próprio, o instalador pede o domínio sem sugerir um.
+
 ## [1.9.0] - 2026-11-30
 
 ### Corrigido

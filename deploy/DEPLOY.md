@@ -1,6 +1,6 @@
 # Deploy do Coletor de OLTs
 
-Pensado para o **mesmo servidor do PWA HOTNET Técnico** (e do portal do
+Pensado para o **mesmo servidor do app técnico** (e do portal do
 cliente), sem mexer nos arquivos deles: outro diretório, outro serviço
 systemd e outra porta local. Mesmo modelo do `deploy/install.sh` do app
 técnico.
@@ -9,7 +9,7 @@ técnico.
 
 | | 1. Dentro do app técnico (recomendado) | 2. Domínio próprio |
 |---|---|---|
-| Endereço | `https://tecnico.hotnet.net.br/olt/` | `https://olt.hotnet.net.br` (ou outro) |
+| Endereço | `https://tecnico.exemplo.com.br/olt/` | `https://olt.exemplo.com.br` (ou outro) |
 | Login | **o do app técnico** — quem está logado no PWA entra direto | usuário e senha do servidor web (HTTP Basic) |
 | No PWA técnico | aparece o menu **OLTs** no painel | nada muda |
 | DNS / certificado | usa os do técnico | precisa de DNS e certificado novos |
@@ -33,7 +33,7 @@ técnico e volta para o coletor depois de entrar.
 ## Antes de instalar
 
 1. **Modo 1**: atualize o PWA técnico para a **1.6.0 ou mais nova** e rode
-   o instalador dele (`sudo bash /opt/hotnet-tecnico/deploy/install.sh`,
+   o instalador dele (`sudo bash /opt/<empresa>-tecnico/deploy/install.sh`,
    Enter nas perguntas) — é isso que coloca a linha de include no vhost.
    **Modo 2**: crie o DNS de um domínio **só do coletor**; o instalador
    recusa domínio que já pertence a outro site.
@@ -64,7 +64,7 @@ O script pergunta:
   acesso.
 
 Depois: abra o coletor (modo 1: pelo menu **OLTs** do PWA técnico ou em
-`https://tecnico.hotnet.net.br/olt/`) e cadastre as OLTs em **Cadastrar
+`https://tecnico.exemplo.com.br/olt/`) e cadastre as OLTs em **Cadastrar
 OLT**, usando **Testar acesso** antes de salvar.
 
 Se o vhost do técnico ainda não tiver a linha de include, o instalador do
@@ -201,10 +201,10 @@ curl -s 127.0.0.1:8090/api/saude          # {"app": "coletor-olt", ...}
 
 Checklist — modo 1 (dentro do app técnico):
 
-- [ ] `https://tecnico.hotnet.net.br/` continua abrindo o PWA técnico normal.
+- [ ] `https://tecnico.exemplo.com.br/` continua abrindo o PWA técnico normal.
 - [ ] Logado no PWA, aparece o menu **OLTs** e ele abre o coletor sem pedir
       senha.
-- [ ] Numa aba anônima, `https://tecnico.hotnet.net.br/olt/` leva ao login
+- [ ] Numa aba anônima, `https://tecnico.exemplo.com.br/olt/` leva ao login
       do técnico e, depois de entrar, volta para o coletor.
 - [ ] Recarregar uma tela interna do coletor (ex.: uma ONU) abre a mesma
       tela, não o app técnico.

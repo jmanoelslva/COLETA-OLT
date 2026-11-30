@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Instalador do Coletor de OLTs num servidor Debian/Ubuntu — no mesmo
-# servidor do PWA HOTNET Técnico (e do portal do cliente), sem mexer nos
+# servidor do app técnico (e do portal do cliente), sem mexer nos
 # arquivos deles. Mesmo jeito do deploy/install.sh do app técnico.
 #
 # Duas formas de publicar:
@@ -63,7 +63,7 @@ SERVICE_NAME="coletor-olt"
 WWW_ROOT="/var/www/coletor-olt"
 PUBLISH_DIR="$WWW_ROOT/dist"
 TEMPLATE_DIR="$INSTALL_DIR/deploy"
-DEFAULT_DOMAIN="olt.hotnet.net.br"
+DEFAULT_DOMAIN=""
 DEFAULT_PORT="8090"
 DEFAULT_IPS=""
 DEFAULT_MODO=""
@@ -119,7 +119,7 @@ trap 'err "Instalação interrompida (linha $LINENO). Nada foi desfeito — corr
 # --------------------------------------------------------------------------
 cat <<'BANNER'
 ==========================================================================
- Instalador do Coletor de OLTs (HOTNET)
+ Instalador do Coletor de OLTs
 ==========================================================================
  Este script vai, nesta ordem:
    1. Instalar dependências (Python 3.11+, Node.js, git, rsync, certbot)
@@ -192,8 +192,12 @@ if [ "$MODO" = "tecnico" ]; then
   DOMINIO="$TEC_DOMINIO"
   ok "Coletor em https://$DOMINIO/olt/ — backend do técnico em 127.0.0.1:$TEC_PORTA."
 else
-  [ "$DEFAULT_DOMAIN" = "$TEC_DOMINIO" ] && DEFAULT_DOMAIN="olt.hotnet.net.br"
-  read -rp "Domínio do coletor (Enter para usar '$DEFAULT_DOMAIN'): " DOMINIO
+  [ "$DEFAULT_DOMAIN" = "$TEC_DOMINIO" ] && DEFAULT_DOMAIN=""
+  if [ -n "$DEFAULT_DOMAIN" ]; then
+    read -rp "Domínio do coletor (Enter para usar '$DEFAULT_DOMAIN'): " DOMINIO
+  else
+    read -rp "Domínio do coletor (ex.: olt.exemplo.com.br): " DOMINIO
+  fi
   DOMINIO="${DOMINIO:-$DEFAULT_DOMAIN}"
   [[ "$DOMINIO" =~ $DOMAIN_REGEX ]] || err "Domínio inválido: '$DOMINIO' (sem http://, sem barra no fim)."
 
@@ -213,7 +217,7 @@ else
     return 1
   }
   if ARQ_ALHEIO="$(site_alheio_com_dominio)"; then
-    err "O domínio '$DOMINIO' já é de outro site deste servidor ($ARQ_ALHEIO). Para usar o domínio do app técnico, escolha a opção 1; senão, use um domínio só do coletor (ex: olt.hotnet.net.br)."
+    err "O domínio '$DOMINIO' já é de outro site deste servidor ($ARQ_ALHEIO). Para usar o domínio do app técnico, escolha a opção 1; senão, use um domínio só do coletor (ex: olt.exemplo.com.br)."
   fi
 fi
 
@@ -446,7 +450,7 @@ chmod 640 "$ENV_FILE"
 info "Configurando o serviço systemd $SERVICE_NAME..."
 cat > "/etc/systemd/system/$SERVICE_NAME.service" <<EOF
 [Unit]
-Description=Coletor de OLTs HOTNET (FastAPI + coleta SSH)
+Description=Coletor de OLTs (FastAPI + coleta SSH)
 After=network-online.target
 Wants=network-online.target
 
@@ -567,7 +571,7 @@ if [ "$MODO" = "tecnico" ]; then
   else
     warn "O vhost do app técnico ainda não inclui o coletor (${VHOST_TEC:-vhost de $TEC_DOMINIO não encontrado})."
     warn "Atualize o PWA técnico para a versão 1.6.0 ou mais nova e rode o instalador dele:"
-    warn "  sudo bash /opt/hotnet-tecnico/deploy/install.sh"
+    warn "  sudo bash /opt/<empresa>-tecnico/deploy/install.sh"
     warn "O coletor já está rodando; /olt/ e o menu \"OLTs\" aparecem depois disso."
   fi
 else
@@ -634,7 +638,7 @@ EOF
   info "Publicando o vhost definitivo (HTTPS + senha + proxy para o coletor)..."
   if [ "$WEBSERVER" = "nginx" ]; then
     sed \
-      -e "s/olt\.hotnet\.net\.br/$DOMINIO/g" \
+      -e "s/olt\.exemplo\.com\.br/$DOMINIO/g" \
       -e "s#/var/www/coletor-olt/dist#$PUBLISH_DIR#g" \
       -e "s#/opt/coletor-olt/config/htpasswd#$HTPASSWD_FILE#g" \
       -e "s/127\.0\.0\.1:8090/127.0.0.1:$BACKEND_PORT/g" \
@@ -643,7 +647,7 @@ EOF
     ln -sf "/etc/nginx/sites-available/$VHOST.conf" "/etc/nginx/sites-enabled/$VHOST.conf"
   else
     sed \
-      -e "s/olt\.hotnet\.net\.br/$DOMINIO/g" \
+      -e "s/olt\.exemplo\.com\.br/$DOMINIO/g" \
       -e "s#/var/www/coletor-olt/dist#$PUBLISH_DIR#g" \
       -e "s#/opt/coletor-olt/config/htpasswd#$HTPASSWD_FILE#g" \
       -e "s/127\.0\.0\.1:8090/127.0.0.1:$BACKEND_PORT/g" \

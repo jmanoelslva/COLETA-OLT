@@ -3,7 +3,7 @@
 Serviço que entra nas OLTs por SSH, coleta alarmes, sinais das ONUs e
 saúde do equipamento, guarda o histórico em SQLite e mostra tudo numa
 interface web pensada para o técnico em campo. Depois será integrado ao
-app do técnico (`PROJETO_PWA_TÉCNICO_HOTNET`) pela API.
+app técnico pela API.
 
 Fabricantes suportados: **C-DATA FD16xx** (testado na FD1616GS), **Datacom
 DmOS** (testado no DM4610, DmOS 12.6), **Intelbras GPON 8820i** (firmware
@@ -59,7 +59,7 @@ sobre outra.
 ## Deploy em produção
 
 No mesmo servidor do PWA técnico, sem mexer nos arquivos dele. Duas formas:
-**dentro do app técnico** (`tecnico.hotnet.net.br/olt/`, com o login do
+**dentro do app técnico** (`tecnico.exemplo.com.br/olt/`, com o login do
 técnico e menu "OLTs" no PWA) ou **domínio próprio** (com usuário e senha do
 servidor web). Passo a passo e checklist em [deploy/DEPLOY.md](deploy/DEPLOY.md):
 
