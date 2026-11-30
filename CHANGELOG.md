@@ -12,6 +12,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Documentação, exemplos de vhost e instalador sem nome de empresa: exemplos em `exemplo.com.br` e
   `/opt/<empresa>-tecnico`; no modo de domínio próprio, o instalador pede o domínio sem sugerir um.
 
+### Corrigido
+
+- Instalação dentro do app técnico: o instalador não reconhecia o include em `/opt/coletor-olt/config/web/`
+  e não recarregava o servidor web, então `/olt/` abria o app técnico em vez do coletor.
+
 ## [1.9.0] - 2026-11-30
 
 ### Corrigido
