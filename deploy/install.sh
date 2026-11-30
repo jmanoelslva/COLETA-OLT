@@ -564,7 +564,7 @@ if [ "$MODO" = "tecnico" ]; then
   chmod 644 "$WEB_SNIPPETS"/*.conf
 
   INCLUIDO="nao"
-  if [ -n "$VHOST_TEC" ] && grep -q "coletor-olt/web" "$VHOST_TEC"; then
+  if [ -n "$VHOST_TEC" ] && grep -qE "coletor-olt/(config/)?web/" "$VHOST_TEC"; then
     INCLUIDO="sim"
     testar_web && systemctl reload "$SERVICE_WEB"
     ok "Coletor publicado em https://$DOMINIO/olt/ (incluído pelo vhost do técnico: $VHOST_TEC)."
