@@ -249,11 +249,11 @@ button:disabled { cursor: progress; opacity: 0.6; }
 .chip[aria-pressed='true'] small { color: inherit; opacity: 0.75; }
 .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
 /* Campos de texto e listas (não pega rádio nem caixa de marcar). */
-input:not([type='radio']):not([type='checkbox']), select {
+input:where(:not([type='radio'], [type='checkbox'])), select {
   font: inherit; color: var(--tinta); background: var(--painel); border: 1px solid var(--linha-forte);
   border-radius: var(--raio-ctl); padding: 0.5rem 0.75rem; min-height: 48px; transition: border-color var(--anima), box-shadow var(--anima);
 }
-input:not([type='radio']):not([type='checkbox']):focus, select:focus { outline: none; border-color: var(--acao); box-shadow: 0 0 0 3px color-mix(in srgb, var(--acao) 22%, transparent); }
+input:where(:not([type='radio'], [type='checkbox'])):focus, select:focus { outline: none; border-color: var(--acao); box-shadow: 0 0 0 3px color-mix(in srgb, var(--acao) 22%, transparent); }
 input[aria-invalid='true'] { border-color: var(--critico); }
 @media (max-width: 899px) { input, select { font-size: 16px; } }
 .campo { display: grid; gap: 0.25rem; font-weight: 600; align-content: start; }

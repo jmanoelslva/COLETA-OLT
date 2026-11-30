@@ -11,6 +11,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 - Botões de opção (rádio) esticados em oval: a altura mínima dos campos valia também para eles.
 - Faixa de 4 px acima das abas fixas deixava o conteúdo aparecer ao rolar.
+- Busca com contorno duplicado: a regra geral dos campos passava por cima da moldura da busca.
 
 ### Alterado
 
