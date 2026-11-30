@@ -81,7 +81,7 @@ def nota(versao: str, data: str, corpo: str, anterior: str | None) -> tuple[str,
     corpo = desquebrar(corpo)
     corpo = re.sub(r"^### (.+)$", lambda m: f"### {SECOES.get(m[1].strip(), m[1].strip())}", corpo, flags=re.M)
     d = date.fromisoformat(data).strftime("%d/%m/%Y")
-    partes = [f"**Coletor de OLTs HOTNET** · versão {versao} · {d}", "", corpo, "", "### 🚀 Como atualizar",
+    partes = [f"**Coletor de OLTs** · versão {versao} · {d}", "", corpo, "", "### 🚀 Como atualizar",
               "", "```bash", ATUALIZAR, "```"]
     if versao in EXTRA_ATUALIZAR:
         partes += ["", EXTRA_ATUALIZAR[versao]]
