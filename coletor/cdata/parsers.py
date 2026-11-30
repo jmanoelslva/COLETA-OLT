@@ -10,6 +10,10 @@ class ErroCli(Exception):
     """A OLT respondeu com erro (`Error:...`, `Unknown command:...`)."""
 
 
+class OnuAusente(ErroCli):
+    """A posição da ONU não existe mais na OLT (trocada ou removida)."""
+
+
 _ERRO = re.compile(r"^\s*(Error\s*:.*|Unknown command\s*:.*|% ?(Unknown|Invalid|Incomplete).*)$", re.I | re.M)
 
 

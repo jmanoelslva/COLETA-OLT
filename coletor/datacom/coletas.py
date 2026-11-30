@@ -5,9 +5,11 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from datetime import datetime, timedelta, timezone
 
 from .. import alarmes as cat
+from ..cdata.parsers import OnuAusente
 from ..coletas import EstadoOlt, _gravar_sfp
 from ..config import OltConfig
 from ..db import Banco, agora_utc, iso, remover_ausentes
@@ -170,6 +172,9 @@ def coletar_onus(s: SessaoDatacom, olt: OltConfig, banco: Banco, estado: EstadoO
     return {"onus": total, "mudaram_de_estado": mudaram, "removidas": removidas}
 
 
+_ONU_AUSENTE = re.compile(r"incomplete path|element does not exist", re.I)
+
+
 def _local(dt: datetime | None) -> str | None:
     return dt.strftime("%Y-%m-%d %H:%M:%S") if dt else None
 
@@ -177,7 +182,13 @@ def _local(dt: datetime | None) -> str | None:
 def coletar_onu(s: SessaoDatacom, olt: OltConfig, banco: Banco, estado: EstadoOlt, porta: int, onu_id: int) -> dict:
     """Detalhe + RSSI de uma ONU (rodízio e "Ler agora"). Registra a queda se a
     hora da última queda mudou desde a visita anterior."""
-    d = p.onu_detalhe(s.executar(f"show interface gpon 1/1/{porta} onu {onu_id}"))
+    try:
+        d = p.onu_detalhe(s.executar(f"show interface gpon 1/1/{porta} onu {onu_id}"))
+    except p.ErroCli as e:
+        # DmOS para posição sem ONU configurada.
+        if _ONU_AUSENTE.search(str(e)):
+            raise OnuAusente(f"a ONU {porta}/{onu_id} não existe mais na OLT (trocada ou removida)") from None
+        raise
     rx_olt = p.rssi(s.executar(f"show interface gpon 1/1/{porta} onu {onu_id} rssi")) if d["run_state"] == "online" else None
     agora = agora_utc()
     agora_s = iso(agora)

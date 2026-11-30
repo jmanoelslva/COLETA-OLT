@@ -7,6 +7,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não lançado]
 
+### Corrigido
+
+- **Datacom:** leitura de uma posição sem ONU (trocada ou removida) responde 404 "a ONU P/N não existe mais
+  na OLT" em vez de erro 502 da OLT (`syntax error: incomplete path`).
+
 ## [1.9.2] - 2026-11-30
 
 ### Corrigido

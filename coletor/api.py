@@ -23,7 +23,7 @@ from . import alarmes as cat
 from . import __version__, acl, admin, analise, integracao, inventario, sessao_tecnico
 from .agendador import TIPOS, Agendador
 from .drivers import DRIVERS
-from .cdata.parsers import ErroCli
+from .cdata.parsers import ErroCli, OnuAusente
 from .cdata.sessao import ErroSessao
 from .cofre import Cofre
 from .config import RAIZ, OltConfig, carregar_olts, carregar_settings
@@ -644,6 +644,8 @@ async def _esperar(futuro, timeout: float) -> dict:
         raise HTTPException(504, "a OLT ainda está respondendo; o resultado vai aparecer na próxima consulta")
     except ErroSessao as e:
         raise HTTPException(502, f"sem conexão com a OLT: {e}")
+    except OnuAusente as e:
+        raise HTTPException(404, f"{e}; a lista da PON se atualiza na próxima coleta")
     except ErroCli as e:
         raise HTTPException(502, f"a OLT respondeu erro: {e}")
 

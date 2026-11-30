@@ -127,3 +127,18 @@ def test_avaliar_causa_omcc():
     assert "OMCC" in r["alertas"][0]
     r = analise.avaliar_onu({"run_state": "offline", "last_down_cause": "Dying gasp"}, par)
     assert "energia" in r["alertas"][0]
+
+
+def test_posicao_sem_onu_vira_onu_ausente(ambiente):
+    from coletor.cdata.parsers import ErroCli, OnuAusente
+
+    banco, olt, estado = ambiente
+
+    class OltSemOnu(OltFalsa):
+        def executar(self, comando, view=None, timeout=60):
+            if comando == "show interface gpon 1/1/1 onu 70":
+                raise ErroCli("syntax error: incomplete path")
+            return super().executar(comando, view, timeout)
+
+    with pytest.raises(OnuAusente, match="1/70"):
+        dc.coletar_onu(OltSemOnu(), olt, banco, estado, porta=1, onu_id=70)
