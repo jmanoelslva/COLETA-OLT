@@ -330,8 +330,8 @@ function CartaoOlt({ o, saude }: { o: ResumoOlt; saude: Saude }) {
       <span className="olt-topo">
         <Berco estado={LED_SAUDE[saude]} titulo={ROTULO_SAUDE[saude]}><Icone nome="equipamento" tamanho={20} /></Berco>
         <span className="olt-nome">
-          <h3>{o.nome}</h3>
-          <p>{o.modelo || o.fabricante_nome}</p>
+          <h3 title={o.nome}>{o.nome}</h3>
+          <p title={o.modelo || o.fabricante_nome}>{o.modelo || o.fabricante_nome}</p>
         </span>
         {saude === 'pausada'
           ? <span className="selo">{ROTULO_SAUDE[saude]}</span>
@@ -344,7 +344,7 @@ function CartaoOlt({ o, saude }: { o: ResumoOlt; saude: Saude }) {
           : <>
               {!!m?.energia && <span className="selo selo-energia">{m.energia} energia</span>}
               {!!m?.sinal && <span className="selo selo-sinal">{m.sinal} sem sinal</span>}
-              {outros > 0 && <span className="selo selo-outro">{outros} outros</span>}
+              {outros > 0 && <span className="selo selo-outro">{outros} outro{outros === 1 ? '' : 's'}</span>}
               {!n && <span className="selo selo-bom">todas online</span>}
               {falhas > 0 && <span className="selo selo-sinal">falha na coleta</span>}
               {saude === 'sem_dados' && <span className="selo">{ROTULO_SAUDE[saude]}</span>}

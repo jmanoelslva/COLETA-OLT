@@ -11,6 +11,8 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 - Editar cadastro da OLT a qualquer momento: lápis no topo da tela da OLT (só admin). Antes o link só
   aparecia depois da primeira leitura do equipamento, e uma OLT cadastrada com IP errado ficava sem edição.
+- Cartões da lista de OLTs: nome e modelo em uma linha (nome longo termina em reticências e aparece inteiro
+  ao passar o mouse), o percentual não sai mais do cartão e os cartões têm a mesma altura; "1 outro" no singular.
 
 ## [1.9.1] - 2026-11-30
 
