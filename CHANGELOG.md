@@ -7,6 +7,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não lançado]
 
+### Corrigido
+
+- Editar cadastro da OLT a qualquer momento: lápis no topo da tela da OLT (só admin). Antes o link só
+  aparecia depois da primeira leitura do equipamento, e uma OLT cadastrada com IP errado ficava sem edição.
+
 ## [1.9.1] - 2026-11-30
 
 ### Alterado

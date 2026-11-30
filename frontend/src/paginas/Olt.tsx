@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { useParams, useSearchParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { useAdmin } from '../admin'
 import { api, type DetalheOlt } from '../api'
 import { Estado, useDados } from '../componentes/comum'
 import { NOME_COLETA, ha } from '../formatos'
@@ -25,6 +26,7 @@ export function Olt() {
   const aba = abaValida(busca.get('aba'))
   const { dados: olt, erro, carregando, recarregar } = useDados(() => api.olt(id), [id], 20_000)
   const [coletarAberto, setColetarAberto] = useState(false)
+  const { admin } = useAdmin()
   const online = olt?.portas.reduce((n, p) => n + p.onus_online, 0) ?? 0
   const total = olt?.portas.reduce((n, p) => n + p.onus_total, 0) ?? 0
   const emExecucao = olt?.faixas.map(f => f.em_execucao).find(Boolean)
@@ -35,13 +37,23 @@ export function Olt() {
       ? <span className="coletando">{NOME_COLETA[emExecucao.tipo] ?? emExecucao.tipo}…</span>
       : `alarmes lidos ${ha(olt.coletas.alarmes?.ultimo_ok)}`}</> : undefined,
     voltarPara: '/olts', voltarRotulo: 'OLTs',
-    acao: olt?.coleta_suportada ? (
-      <button type="button" className="barra-acao" aria-expanded={coletarAberto} aria-label="Atualizar da OLT agora"
-        title="Atualizar da OLT agora" onClick={() => setColetarAberto(a => !a)}>
-        <Icone nome="atualizar" tamanho={20} />
-      </button>
+    // Editar sempre à mão do admin: com IP errado a primeira leitura nunca termina.
+    acao: olt ? (
+      <>
+        {admin && (
+          <Link to={`/olt/${olt.id}/editar`} className="barra-acao" aria-label="Editar cadastro" title="Editar cadastro">
+            <Icone nome="editar" tamanho={20} />
+          </Link>
+        )}
+        {olt.coleta_suportada && (
+          <button type="button" className="barra-acao" aria-expanded={coletarAberto} aria-label="Atualizar da OLT agora"
+            title="Atualizar da OLT agora" onClick={() => setColetarAberto(a => !a)}>
+            <Icone nome="atualizar" tamanho={20} />
+          </button>
+        )}
+      </>
     ) : undefined,
-  }, [olt, id, coletarAberto, online, total, emExecucao?.tipo])
+  }, [olt, id, coletarAberto, online, total, emExecucao?.tipo, admin])
 
   const trocar = (a: string) => {
     const n = new URLSearchParams(busca)

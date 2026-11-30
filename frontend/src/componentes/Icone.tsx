@@ -9,6 +9,7 @@ const CAMINHOS = {
   vazio: 'M5 12.5l4 4 10-10',
   atualizar: 'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7',
   copiar: 'M9 9h11v11H9zM5 15H4V4h11v1',
+  editar: 'M4 20h4L18.5 9.5a2.1 2.1 0 0 0-3-3L5 17v3zM13.5 8.5l2 2',
   rede: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z',
   busca: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',
   menu: 'M4 7h16M4 12h16M4 17h16',
