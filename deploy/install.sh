@@ -412,7 +412,7 @@ else
 fi
 definir_env() {  # definir_env CHAVE VALOR — troca a linha ou acrescenta
   if grep -q "^$1=" "$ENV_FILE"; then
-    sed -i -E "s#^$1=.*#$1=$2#" "$ENV_FILE"
+    sed -i -E "s|^$1=.*|$1=$2|" "$ENV_FILE"  # | e não #: a cor (#rrggbb) tem #
   else
     echo "$1=$2" >> "$ENV_FILE"
   fi
