@@ -7,6 +7,8 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não lançado]
 
+## [1.9.1] - 2026-11-30
+
 ### Alterado
 
 - Documentação, exemplos de vhost e instalador sem nome de empresa: exemplos em `exemplo.com.br` e
@@ -502,7 +504,8 @@ SQLite e interface web para o técnico.
 - Testes dos parsers e das coletas contra saídas reais anonimizadas
   (`tests/fixtures`), simulador e OLT de desenvolvimento (`tools/`).
 
-[Não lançado]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.9.0...HEAD
+[Não lançado]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.9.1...HEAD
+[1.9.1]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.6.8...v1.7.0
