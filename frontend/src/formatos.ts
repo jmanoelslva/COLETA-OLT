@@ -59,12 +59,13 @@ export function duracao(seg: number | null | undefined): string {
   return `${m} min`
 }
 
+// Vírgula decimal, como no resto do app (93,4%).
 export function dbm(v: number | null | undefined): string {
-  return v == null ? '—' : `${v.toFixed(2)}`
+  return v == null ? '—' : v.toFixed(2).replace('.', ',')
 }
 
 export function num(v: number | null | undefined, casas = 0, sufixo = ''): string {
-  return v == null ? '—' : `${v.toFixed(casas)}${sufixo}`
+  return v == null ? '—' : `${v.toFixed(casas).replace('.', ',')}${sufixo}`
 }
 
 export type MotivoOffline = 'sinal' | 'energia' | 'ranging' | 'gerencia' | 'outro' | 'sem_registro'

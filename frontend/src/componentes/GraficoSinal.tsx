@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 
 export interface Serie {
   nome: string
@@ -14,13 +14,25 @@ interface Props {
   max?: number
 }
 
-const L = 640
+// Largura do desenho = largura real na tela: letra de 12 px e linha de 2 px também no celular.
+const L_PADRAO = 640
 const A = 220
 const M = { e: 38, d: 10, c: 10, b: 24 }
 
 /** Linhas no tempo com faixas de fundo. Buraco (sem leitura) quebra a linha. */
 export function GraficoSinal({ series, faixas = [], unidade, min, max }: Props) {
   const [foco, setFoco] = useState<number | null>(null)
+  const figura = useRef<HTMLElement>(null)
+  const [L, setL] = useState(L_PADRAO)
+  useEffect(() => {
+    const el = figura.current
+    if (!el) return
+    const medir = () => { if (el.clientWidth > 0) setL(Math.round(el.clientWidth)) }
+    medir()
+    const obs = new ResizeObserver(medir)
+    obs.observe(el)
+    return () => obs.disconnect()
+  })
 
   const { t0, t1, v0, v1 } = useMemo(() => {
     const ts = series.flatMap(s => s.pontos.map(p => p.t))
@@ -54,7 +66,9 @@ export function GraficoSinal({ series, faixas = [], unidade, min, max }: Props) 
   const dias = t1 - t0 > 6 * 86400e3
   const varios = t1 - t0 > 36 * 3600e3
   const fmt = new Intl.DateTimeFormat('pt-BR', dias ? { day: '2-digit', month: '2-digit' } : varios ? { day: '2-digit', month: '2-digit', hour: '2-digit' } : { hour: '2-digit', minute: '2-digit' })
-  const tiques = Array.from({ length: 5 }, (_, i) => t0 + ((t1 - t0) * i) / 4)
+  // Menos datas no eixo em tela estreita (não se sobrepõem).
+  const nTiques = L < 420 ? 3 : 5
+  const tiques = Array.from({ length: nTiques }, (_, i) => t0 + ((t1 - t0) * i) / (nTiques - 1))
 
   const pertoDe = (t: number) =>
     series.map(s => {
@@ -72,7 +86,7 @@ export function GraficoSinal({ series, faixas = [], unidade, min, max }: Props) 
   const lidos = foco != null ? pertoDe(foco) : null
 
   return (
-    <figure className="grafico">
+    <figure className="grafico" ref={figura}>
       <svg viewBox={`0 0 ${L} ${A}`} onPointerMove={mover} onPointerLeave={() => setFoco(null)} role="img"
         aria-label={`Gráfico de ${series.map(s => s.nome).join(' e ')} em ${unidade}`}>
         {faixas.map((f, i) => {
@@ -104,7 +118,7 @@ export function GraficoSinal({ series, faixas = [], unidade, min, max }: Props) 
           return (
             <span key={s.nome} className="g-item">
               <i className={`g-cor ${s.classe}`} />{s.nome}
-              <b>{p?.v != null ? `${p.v.toFixed(2)} ${unidade}` : '—'}</b>
+              <b>{p?.v != null ? `${p.v.toFixed(2).replace('.', ',')} ${unidade}` : '—'}</b>
             </span>
           )
         })}

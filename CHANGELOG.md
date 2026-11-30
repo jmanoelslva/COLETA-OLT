@@ -7,6 +7,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não lançado]
 
+### Corrigido
+
+- Botões de opção (rádio) esticados em oval: a altura mínima dos campos valia também para eles.
+- Faixa de 4 px acima das abas fixas deixava o conteúdo aparecer ao rolar.
+
 ### Alterado
 
 - Interface no padrão do app técnico: cor de ação da empresa (lida do app técnico do servidor pelo
@@ -15,6 +20,13 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
   e de estado iguais às do app, foco do teclado na cor de ação, nenhum texto abaixo de 12 px e sem caixa alta.
 - Fonte Inter e IBM Plex Mono servidas pelo próprio coletor (sem Google Fonts); título da página "Coletor de OLTs".
 - Aviso no rodapé ao salvar o cadastro de OLT e as Configurações; nas Configurações, com Desfazer.
+- ONU: média de 7 dias, atenuação, TX e temperatura em grade (nome em cima, valor embaixo); variação
+  zero aparece como "estável".
+- Gráfico de sinal desenhado na largura real da tela: letras e linhas no tamanho certo no celular, com
+  menos datas no eixo; período em largura total no celular.
+- Painel "Atualizar da OLT agora" com as opções em linhas de toque e Coletar na largura toda.
+- Botão Filtros e PON escolhida no padrão claro com borda na cor de ação; links de seção na cor de ação;
+  cartão sozinho na última linha do Equipamento ocupa a linha toda; números com vírgula decimal.
 - Configuração em `/opt/coletor-olt/config/` (era `/etc/coletor-olt`): `coletor.env`, `install.conf`, `web/`
   e `htpasswd`. O instalador move os arquivos e apaga a pasta antiga; acha o app técnico em
   `/opt/<empresa>-tecnico/config/` (ou em `/etc`, nas versões antigas).

@@ -219,7 +219,7 @@ code { font-size: 0.9em; }
 .secao { display: grid; gap: 0.65rem; min-width: 0; align-content: start; }
 .secao-titulo { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; min-height: 28px; }
 .secao-titulo small { font-size: 0.82rem; color: var(--sutil); }
-.secao-titulo a { margin-left: auto; color: var(--info); font-weight: 600; font-size: 0.88rem; }
+.secao-titulo a { margin-left: auto; color: var(--acao); font-weight: 700; font-size: 0.88rem; }
 .contador-sec { min-width: 22px; height: 22px; padding: 0 7px; border-radius: 11px; display: inline-grid; place-items: center; background: var(--critico-fundo); color: var(--critico); font: 700 0.78rem var(--fonte); }
 
 /* ---------- controles ---------- */
@@ -248,15 +248,17 @@ button:disabled { cursor: progress; opacity: 0.6; }
 .chip[aria-pressed='true'] { background: var(--painel); color: var(--tinta); border-color: var(--acao); box-shadow: 0 0 0 1px var(--acao); font-weight: 700; }
 .chip[aria-pressed='true'] small { color: inherit; opacity: 0.75; }
 .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
-input, select {
+/* Campos de texto e listas (não pega rádio nem caixa de marcar). */
+input:not([type='radio']):not([type='checkbox']), select {
   font: inherit; color: var(--tinta); background: var(--painel); border: 1px solid var(--linha-forte);
   border-radius: var(--raio-ctl); padding: 0.5rem 0.75rem; min-height: 48px; transition: border-color var(--anima), box-shadow var(--anima);
 }
-input:focus, select:focus { outline: none; border-color: var(--acao); box-shadow: 0 0 0 3px color-mix(in srgb, var(--acao) 22%, transparent); }
+input:not([type='radio']):not([type='checkbox']):focus, select:focus { outline: none; border-color: var(--acao); box-shadow: 0 0 0 3px color-mix(in srgb, var(--acao) 22%, transparent); }
 input[aria-invalid='true'] { border-color: var(--critico); }
 @media (max-width: 899px) { input, select { font-size: 16px; } }
 .campo { display: grid; gap: 0.25rem; font-weight: 600; align-content: start; }
 .opcao { display: flex; gap: 0.5rem; align-items: center; min-height: 32px; }
+input[type='radio'], input[type='checkbox'] { width: 20px; height: 20px; margin: 0; flex: none; accent-color: var(--acao); }
 .opcao .sutil { font-size: 0.85rem; }
 
 /* controle segmentado */
@@ -407,7 +409,7 @@ a.kpi:hover { border-color: var(--linha-forte); }
 
 .abas {
   display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; border: 1px solid var(--linha); border-radius: 14px;
-  position: sticky; top: calc(var(--altura-barra) + env(safe-area-inset-top) + 4px); z-index: 10; background: var(--trilho);
+  position: sticky; top: calc(var(--altura-barra) + env(safe-area-inset-top)); z-index: 10; background: var(--trilho);
   margin: -0.25rem 0 0;
 }
 .aba {
@@ -433,9 +435,16 @@ a.kpi:hover { border-color: var(--linha-forte); }
 .pon-barra .b-sinal { background: var(--critico); }
 .pon-barra .b-outro { background: var(--linha-forte); }
 .pon-nota { font-size: 0.75rem; color: var(--sutil); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.coletar-form { display: flex; flex-wrap: wrap; gap: 1rem; align-items: flex-end; padding: 1rem; }
-.coletar-form h2 { flex-basis: 100%; }
-.coletar-form fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 0.35rem; }
+/* Painel "Atualizar da OLT agora": opções em linhas de toque (como as do app) e Coletar na largura toda. */
+.coletar-form { display: grid; gap: 1rem; padding: 1rem; }
+.coletar-form fieldset { border: 0; padding: 0; margin: 0; display: grid; gap: 0.5rem; min-width: 0; }
+.coletar-form .opcao {
+  min-height: 52px; padding: 0.5rem 0.85rem; border-radius: var(--raio-ctl); border: 1px solid var(--linha);
+  flex-wrap: wrap; column-gap: 0.6rem; cursor: pointer;
+}
+.coletar-form .opcao:has(input:checked) { border-color: var(--acao); box-shadow: 0 0 0 1px var(--acao); font-weight: 700; }
+.coletar-form .opcao .sutil { font-weight: 500; }
+.coletar-form > .botao { width: 100%; }
 .coletar-form legend { font-weight: 600; margin-bottom: 0.3rem; }
 .coletar-form p.ok, .coletar-form p.aviso-erro { flex-basis: 100%; margin: 0; padding: 0.65rem 0.85rem; border-radius: var(--raio-ctl); font-weight: 600; }
 .coletar-form p.ok { background: var(--bom-fundo); color: var(--bom); }
@@ -452,8 +461,8 @@ a.kpi:hover { border-color: var(--linha-forte); }
 .campo-busca:focus-within { border-color: var(--acao); box-shadow: 0 0 0 3px color-mix(in srgb, var(--acao) 22%, transparent); }
 .campo-busca input { border: 0; background: none; min-height: 0; padding: 0; flex: 1; min-width: 0; outline: none; box-shadow: none; }
 .botao-filtros {
-  display: inline-flex; align-items: center; gap: 0.4rem; min-height: 46px; padding: 0 0.9rem; border: 1px solid var(--tinta);
-  border-radius: var(--raio-ctl); background: var(--tinta); color: var(--painel); font-weight: 600; transition: transform var(--anima);
+  display: inline-flex; align-items: center; gap: 0.4rem; min-height: 48px; padding: 0 0.9rem; border: 1px solid var(--linha-forte);
+  border-radius: var(--raio-ctl); background: var(--painel); color: var(--tinta); font-weight: 700; transition: transform var(--anima);
 }
 .contador { min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--acao); color: #fff; font-size: 0.75rem; display: inline-grid; place-items: center; }
 .filtros-ativos { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; min-height: 28px; }
@@ -520,6 +529,9 @@ li.normalizou .lt-o-que strong { font-weight: 500; color: var(--sutil); }
 
 .medidas { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; }
 @media (max-width: 760px) { .medidas { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; } }
+/* Último cartão sozinho na linha ocupa a linha toda (sem buraco ao lado). */
+@media (min-width: 761px) { .medidas > div:last-child:nth-child(4n + 1) { grid-column: 1 / -1; } }
+@media (max-width: 760px) { .medidas > div:last-child:nth-child(odd) { grid-column: 1 / -1; } }
 .medidas > div { padding: 0.85rem 1rem; display: grid; gap: 0.25rem; align-content: start; min-width: 0; }
 .medidas dt { font-size: 0.8rem; font-weight: 600; color: var(--sutil); }
 .medidas dd { margin: 0; font: 700 1.5rem/1.1 var(--fonte-cond); }
@@ -591,6 +603,11 @@ li.normalizou .lt-o-que strong { font-weight: 500; color: var(--sutil); }
 
 .cartao { padding: 1rem; display: grid; gap: 0.8rem; min-width: 0; }
 .cartao-cabeca { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+/* Celular: o período quebra para baixo do título e ocupa a largura toda. */
+@media (max-width: 560px) {
+  .cartao-cabeca .segmentos { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); width: 100%; }
+  .cartao-cabeca .segmentos button { padding-inline: 0.25rem; }
+}
 .cartao-lista { padding: 0; gap: 0; overflow: hidden; }
 .cartao-lista h2 { padding: 0.9rem 1rem 0.5rem; }
 .situacao-cabeca { display: flex; align-items: center; gap: 0.85rem; }
@@ -613,7 +630,14 @@ li.normalizou .lt-o-que strong { font-weight: 500; color: var(--sutil); }
 .m-atencao .medidor-valor, .m-atencao .medidor-classe { color: var(--atencao); }
 .m-critico .medidor-valor, .m-critico .medidor-classe { color: var(--critico); }
 .m-saturado .medidor-valor, .m-saturado .medidor-classe { color: var(--saturado); }
-.onu-meta { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+/* Medidas da ONU em grade: nome em cima, valor embaixo (4 colunas; 2 no celular). */
+.onu-meta { margin: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
+.onu-meta > div { min-width: 0; padding: 0.55rem 0.75rem; border-radius: 12px; background: var(--painel-2); border: 1px solid var(--linha); }
+.onu-meta dt { font-size: 0.75rem; font-weight: 600; color: var(--sutil); }
+.onu-meta dd { margin: 0.1rem 0 0; font-weight: 700; font-size: 1rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.35rem; }
+.onu-meta dd small { font-size: 0.75rem; font-weight: 600; color: var(--sutil); }
+.onu-meta dd small.ruim { color: var(--critico); }
+@media (max-width: 560px) { .onu-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .etiqueta { display: inline-flex; align-items: center; gap: 0.3rem; min-height: 30px; padding: 0.1rem 0.65rem; background: var(--painel-2); border: 1px solid var(--linha); border-radius: 999px; font-size: 0.85rem; }
 .etiqueta b { font-weight: 600; }
 .linhas { margin: 0; }
@@ -691,7 +715,7 @@ html.folha-aberta { overflow: hidden; }
 .grade-pons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.4rem; }
 .grade-pons button { border: 1px solid var(--linha); background: var(--painel); color: var(--tinta); border-radius: var(--raio-ctl); text-align: left; transition: transform var(--anima), border-color var(--anima); }
 .grade-pons button:hover { border-color: var(--linha-forte); }
-.grade-pons button[aria-pressed='true'] { background: var(--tinta); color: var(--painel); border-color: var(--tinta); }
+.grade-pons button[aria-pressed='true'] { background: var(--painel); color: var(--tinta); border-color: var(--acao); box-shadow: 0 0 0 1px var(--acao); }
 .gp-todas { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; min-height: 40px; padding: 0 0.8rem; font-weight: 600; }
 .gp-todas small { font-weight: 500; color: var(--sutil); }
 .gp-todas[aria-pressed='true'] small { color: inherit; opacity: 0.75; }
@@ -728,7 +752,7 @@ html.folha-aberta { overflow: hidden; }
 .aviso.aviso-erro { display: flex; gap: 0.75rem; align-items: flex-start; border-color: color-mix(in srgb, var(--critico) 40%, var(--linha)); }
 .aviso.aviso-erro p { color: var(--tinta); }
 .vazio { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; text-align: center; padding: 1.75rem 1rem; color: var(--sutil); margin: 0; }
-.vazio a { color: var(--info); font-weight: 600; }
+.vazio a { color: var(--acao); font-weight: 700; }
 .vazio.boa::before {
   content: ''; width: 44px; height: 44px; border-radius: 50%;
   background: var(--bom-fundo) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23198a5d' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 12.5l4 4 8-9'/%3E%3C/svg%3E") center / 22px no-repeat;

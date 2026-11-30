@@ -103,16 +103,39 @@ export function Onu() {
                 </div>
               )}
               {onu.online && (
-                <div className="onu-meta">
+                <dl className="onu-meta">
                   {onu.rx_media_7d != null && (
-                    <span className="etiqueta">Média 7 dias {dbm(onu.rx_media_7d)}
-                      {onu.delta_7d != null && <b className={onu.delta_7d <= -2 ? 'ruim' : ''}>&nbsp;({onu.delta_7d > 0 ? '+' : ''}{onu.delta_7d.toFixed(1)} dB)</b>}
-                    </span>
+                    <div>
+                      <dt>Média 7 dias</dt>
+                      <dd>
+                        {dbm(onu.rx_media_7d)} <small>dBm</small>
+                        {onu.delta_7d != null && (
+                          <small className={onu.delta_7d <= -2 ? 'ruim' : ''}>
+                            {Math.abs(onu.delta_7d) < 0.05 ? 'estável' : `${onu.delta_7d > 0 ? '+' : ''}${num(onu.delta_7d, 1)} dB`}
+                          </small>
+                        )}
+                      </dd>
+                    </div>
                   )}
-                  {onu.atenuacao_db != null && <span className="etiqueta" title="TX do SFP − sinal na ONU">Atenuação {num(onu.atenuacao_db, 1)} dB</span>}
-                  {onu.tx != null && <span className="etiqueta">TX da ONU {dbm(onu.tx)} dBm</span>}
-                  {onu.temp != null && <span className="etiqueta">{num(onu.temp, 0, ' °C')}</span>}
-                </div>
+                  {onu.atenuacao_db != null && (
+                    <div title="TX do SFP − sinal na ONU">
+                      <dt>Atenuação</dt>
+                      <dd>{num(onu.atenuacao_db, 1)} <small>dB</small></dd>
+                    </div>
+                  )}
+                  {onu.tx != null && (
+                    <div>
+                      <dt>TX da ONU</dt>
+                      <dd>{dbm(onu.tx)} <small>dBm</small></dd>
+                    </div>
+                  )}
+                  {onu.temp != null && (
+                    <div>
+                      <dt>Temperatura</dt>
+                      <dd>{num(onu.temp, 0)} <small>°C</small></dd>
+                    </div>
+                  )}
+                </dl>
               )}
 
               <button className="botao-sec botao-largo" onClick={atualizar} disabled={atualizando}>
@@ -155,7 +178,7 @@ export function Onu() {
               <dl className="linhas">
                 <div><dt>Serial</dt><dd className="mono">{onu.sn ?? '—'}</dd>{onu.sn && <BotaoCopiar texto={onu.sn} rotulo="Copiar serial" />}</div>
                 <div><dt>Posição</dt><dd>{id.toUpperCase()} · PON {porta} · ONU {onuId}</dd></div>
-                {onu.distancia_m != null && <div><dt>Distância</dt><dd>{(onu.distancia_m / 1000).toFixed(2)} km da OLT</dd></div>}
+                {onu.distancia_m != null && <div><dt>Distância</dt><dd>{(onu.distancia_m / 1000).toFixed(2).replace('.', ',')} km da OLT</dd></div>}
                 {onu.modelo_onu && <div><dt>Modelo</dt><dd>{onu.modelo_onu}{onu.versao_onu ? ` · ${onu.versao_onu}` : ''}</dd></div>}
                 {(onu.line_profile || onu.service_profile) && (
                   <div><dt>Perfis</dt><dd>{[onu.line_profile, onu.service_profile].filter(Boolean).join(' · ')}</dd></div>
