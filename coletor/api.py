@@ -753,7 +753,8 @@ def ler_parametros() -> dict:
 @app.get("/api/saude")
 def saude() -> dict:
     """Aberto (sem login): o app técnico usa para saber se mostra o menu OLTs."""
-    return {"app": "coletor-olt", "versao": __version__, "login": settings.auth_modo or "servidor-web"}
+    return {"app": "coletor-olt", "versao": __version__, "login": settings.auth_modo or "servidor-web",
+            "cor": settings.cor_marca or None}
 
 
 @app.get("/api/acesso", dependencies=[rotas])

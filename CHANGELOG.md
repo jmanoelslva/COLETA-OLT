@@ -9,6 +9,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ### Alterado
 
+- Interface no padrão do app técnico: cor de ação da empresa (lida do app técnico do servidor pelo
+  instalador, `COLETOR_COR_MARCA`, entregue em `/api/saude`), abas e filtros no trilho cinza com a opção
+  ativa em destaque, botões e campos de 48 px, folha com fundo desfocado, interruptor 40×24, cores de base
+  e de estado iguais às do app, foco do teclado na cor de ação, nenhum texto abaixo de 12 px e sem caixa alta.
+- Fonte Inter e IBM Plex Mono servidas pelo próprio coletor (sem Google Fonts); título da página "Coletor de OLTs".
+- Aviso no rodapé ao salvar o cadastro de OLT e as Configurações; nas Configurações, com Desfazer.
 - Configuração em `/opt/coletor-olt/config/` (era `/etc/coletor-olt`): `coletor.env`, `install.conf`, `web/`
   e `htpasswd`. O instalador move os arquivos e apaga a pasta antiga; acha o app técnico em
   `/opt/<empresa>-tecnico/config/` (ou em `/etc`, nas versões antigas).

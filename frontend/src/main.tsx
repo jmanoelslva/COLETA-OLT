@@ -1,7 +1,8 @@
 import { StrictMode, useCallback, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom'
-import { aplicarAparencia, FolhaConfiguracoes, iniciais, useUsuario } from './componentes/Aparencia'
+import { Avisos } from './componentes/Aviso'
+import { aplicarAparencia, aplicarCorMarca, FolhaConfiguracoes, iniciais, useUsuario } from './componentes/Aparencia'
 import { ProvedorCabecalho, useDadosCabecalho } from './componentes/cabecalho'
 import { Icone, type NomeIcone } from './componentes/Icone'
 import { RegistroHistorico, Voltar } from './componentes/Voltar'
@@ -15,6 +16,7 @@ import { ProvedorParametros } from './parametros'
 import './estilo.css'
 
 aplicarAparencia()
+aplicarCorMarca(import.meta.env.BASE_URL)
 
 const MENU: { para: string; nome: string; icone: NomeIcone }[] = [
   { para: '/', nome: 'Início', icone: 'rede' },
@@ -97,6 +99,7 @@ function Moldura({ children }: { children: ReactNode }) {
         </button>
       </nav>
       {config && <FolhaConfiguracoes aoFechar={fecharConfig} />}
+      <Avisos />
     </div>
   )
 }

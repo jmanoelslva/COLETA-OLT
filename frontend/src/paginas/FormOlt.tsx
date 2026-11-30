@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { api, ErroApi, type CadastroOlt, type Fabricante, type ResultadoTeste } from '../api'
 import { useCabecalho } from '../componentes/cabecalho'
+import { avisar } from '../componentes/Aviso'
 
 const VAZIO: CadastroOlt = {
   id: '', nome: '', fabricante: 'cdata', modelo: '', host: '', porta_ssh: 22, usuario: '',
@@ -89,6 +90,7 @@ export function FormOlt() {
     try {
       const r = novo ? await api.criarOlt(dados) : await api.editarOlt(dados)
       navegar(`/olt/${r.id}`, { replace: true })  // voltar não reabre o formulário
+      avisar(novo ? 'OLT cadastrada.' : 'Cadastro da OLT salvo.')
     } catch (err) {
       if (err instanceof ErroApi && err.campos) setErros(err.campos)
       setMsg(err instanceof Error ? err.message : String(err))
@@ -115,6 +117,7 @@ export function FormOlt() {
     try {
       await api.excluirOlt(f.id, apagarHist)
       navegar('/', { replace: true })
+      avisar('OLT excluída.')
     } catch (err) {
       setMsg(err instanceof Error ? err.message : String(err))
     }

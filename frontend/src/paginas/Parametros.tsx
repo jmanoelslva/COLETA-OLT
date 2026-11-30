@@ -3,6 +3,7 @@ import { TrocarSenhaAdmin } from '../admin'
 import { api, ErroApi, type Parametros as P } from '../api'
 import { useParametros } from '../parametros'
 import { useCabecalho } from '../componentes/cabecalho'
+import { avisar } from '../componentes/Aviso'
 
 interface Campo { chave: string; nome: string; unidade: string; passo?: number; ajuda?: string }
 
@@ -89,10 +90,18 @@ export function Parametros() {
         setMsg({ ok: true, texto: 'Nada mudou.' })
         return
       }
+      // Valores de antes, para o Desfazer do aviso.
+      const antes: P = Object.fromEntries(Object.keys(novos).map(k => [k, (valores as P)[k]]))
       const r = await api.salvarParametros(novos)
       aplicar(r.valores)
       recarregar()
-      setMsg({ ok: true, texto: 'Configurações salvas.' })
+      avisar('Configurações salvas.', {
+        desfazer: () => {
+          api.salvarParametros(antes)
+            .then(v => { aplicar(v.valores); recarregar(); avisar('Configurações voltaram ao que eram.') })
+            .catch(e => avisar(e instanceof Error ? e.message : String(e), { tipo: 'erro' }))
+        },
+      })
     } catch (err) {
       setMsg({ ok: false, texto: err instanceof Error ? err.message : String(err) })
     } finally {

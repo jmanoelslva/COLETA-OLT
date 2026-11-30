@@ -30,7 +30,28 @@ export function aplicarAparencia() {
   if (solLigado()) raiz.setAttribute('data-sol', '1'); else raiz.removeAttribute('data-sol')
   if (textoGrande()) raiz.setAttribute('data-texto', 'grande'); else raiz.removeAttribute('data-texto')
   // Barra do navegador na cor do fundo da página.
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', solLigado() ? '#ffffff' : tema === 'dark' ? '#0d1318' : '#f3f5f8')
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', solLigado() ? '#ffffff' : tema === 'dark' ? '#141a1f' : '#f7f8fa')
+}
+
+const CHAVE_COR = 'coletor-cor-marca'
+const COR_VALIDA = /^#[0-9a-f]{6}$/i
+
+/** Cor de ação da empresa (a mesma do app técnico deste servidor): guardada para não piscar, conferida em /api/saude. */
+export function aplicarCorMarca(base: string) {
+  const usar = (cor: string | null) => {
+    if (cor && COR_VALIDA.test(cor)) document.documentElement.style.setProperty('--acao-base', cor)
+    else document.documentElement.style.removeProperty('--acao-base')
+  }
+  try { usar(localStorage.getItem(CHAVE_COR)) } catch { /* sem armazenamento: usa a cor neutra */ }
+  fetch(`${base}api/saude`, { cache: 'no-store' })
+    .then(r => (r.ok ? r.json() : null))
+    .then((corpo: { cor?: string | null } | null) => {
+      if (!corpo) return
+      const cor = corpo.cor && COR_VALIDA.test(corpo.cor) ? corpo.cor : null
+      usar(cor)
+      try { if (cor) localStorage.setItem(CHAVE_COR, cor); else localStorage.removeItem(CHAVE_COR) } catch { /* idem */ }
+    })
+    .catch(() => {})
 }
 
 const ouvintes = new Set<() => void>()

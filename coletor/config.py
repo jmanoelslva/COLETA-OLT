@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -38,6 +39,8 @@ class Settings:
     tecnico_cookie: str = "TECSESSION"
     # Token do backend do app técnico para /api/integracao/* (vazio = integração desligada).
     servico_token: str = ""
+    # Cor de ação da empresa (#rrggbb), lida do app técnico pelo instalador. Vazio = cor neutra do coletor.
+    cor_marca: str = ""
 
     @property
     def banco(self) -> Path:
@@ -62,7 +65,14 @@ def carregar_settings() -> Settings:
         tecnico_url=os.environ.get("COLETOR_TECNICO_URL", "http://127.0.0.1:8000").rstrip("/"),
         tecnico_cookie=os.environ.get("COLETOR_TECNICO_COOKIE", "TECSESSION"),
         servico_token=os.environ.get("COLETOR_SERVICO_TOKEN", "").strip(),
+        cor_marca=_cor(os.environ.get("COLETOR_COR_MARCA", "")),
     )
+
+
+def _cor(valor: str) -> str:
+    """Só aceita #rrggbb (vai para o CSS da página)."""
+    valor = valor.strip().lower()
+    return valor if re.fullmatch(r"#[0-9a-f]{6}", valor) else ""
 
 
 def carregar_olts(arquivo: Path) -> list[OltConfig]:
