@@ -7,6 +7,8 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não lançado]
 
+## [1.9.3] - 2026-11-30
+
 ### Corrigido
 
 - **Datacom:** leitura de uma posição sem ONU (trocada ou removida) responde 404 "a ONU P/N não existe mais
@@ -518,7 +520,8 @@ SQLite e interface web para o técnico.
 - Testes dos parsers e das coletas contra saídas reais anonimizadas
   (`tests/fixtures`), simulador e OLT de desenvolvimento (`tools/`).
 
-[Não lançado]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.9.2...HEAD
+[Não lançado]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.9.3...HEAD
+[1.9.3]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.9.2...v1.9.3
 [1.9.2]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.9.1...v1.9.2
 [1.9.1]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.9.0...v1.9.1
 [1.9.0]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.8.0...v1.9.0
