@@ -89,13 +89,14 @@ fi
 
 # App técnico instalado neste servidor? (lido num subshell, para as variáveis
 # dele não se misturarem com as nossas)
-TEC_DOMINIO=""; TEC_PORTA=""; TEC_COR=""
+TEC_DOMINIO=""; TEC_PORTA=""; TEC_COR=""; TEC_SLUG=""
 if [ -f "$TECNICO_STATE" ]; then
   TEC_DOMINIO="$( ( source "$TECNICO_STATE"; echo "${DOMINIO_SALVO:-}" ) )"
   TEC_PORTA="$( ( source "$TECNICO_STATE"; echo "${BACKEND_PORT_SALVO:-8000}" ) )"
   # Cor principal do app técnico (primeiro --cor-primaria do index.css): o coletor usa a mesma.
   TEC_DIR="/opt/$(basename "$(dirname "$TECNICO_STATE")")"
   [ "$(basename "$TEC_DIR")" = "config" ] && TEC_DIR="$(dirname "$(dirname "$TECNICO_STATE")")"
+  TEC_SLUG="$(basename "$TEC_DIR")"
   TEC_COR="$(grep -m1 -oE -- '--cor-primaria: *#[0-9a-fA-F]{6}' "$TEC_DIR/frontend/src/index.css" 2>/dev/null | grep -oE '#[0-9a-fA-F]{6}' || true)"
 fi
 
@@ -426,6 +427,7 @@ if [ "$MODO" = "tecnico" ]; then
   definir_env COLETOR_TECNICO_URL "http://127.0.0.1:$TEC_PORTA"
   definir_env COLETOR_TECNICO_COOKIE "TECSESSION"
   definir_env COLETOR_COR_MARCA "$TEC_COR"
+  definir_env COLETOR_TECNICO_SLUG "$TEC_SLUG"
   # Token do backend do app técnico para /api/integracao/* (histórico da ONU
   # na tela do cliente). Gerado uma vez; o app técnico usa o mesmo valor.
   if ! grep -q "^COLETOR_SERVICO_TOKEN=." "$ENV_FILE"; then

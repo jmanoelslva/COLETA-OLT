@@ -7,6 +7,8 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não lançado]
 
+## [1.9.0] - 2026-11-30
+
 ### Corrigido
 
 - Botões de opção (rádio) esticados em oval: a altura mínima dos campos valia também para eles.
@@ -21,6 +23,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
   e de estado iguais às do app, foco do teclado na cor de ação, nenhum texto abaixo de 12 px e sem caixa alta.
 - Fonte Inter e IBM Plex Mono servidas pelo próprio coletor (sem Google Fonts); título da página "Coletor de OLTs".
 - Aviso no rodapé ao salvar o cadastro de OLT e as Configurações; nas Configurações, com Desfazer.
+- Filtros de Ocorrências, Alarmes e ONUs com a contagem em destaque em cima e o nome embaixo.
+- Barras das PONs na lista de OLTs do Início ocupam a linha toda.
+- Nomes com hífen (OLT-CRC, C-DATA): hífen na altura das maiúsculas e espaçamento mais justo.
+- Nome da empresa no menu e chaves de tema, modo sol e texto grande tirados do app técnico do servidor
+  (`COLETOR_TECNICO_SLUG`, entregue em `/api/saude`): o coletor não traz mais o nome de uma empresa fixo.
 - ONU: média de 7 dias, atenuação, TX e temperatura em grade (nome em cima, valor embaixo); variação
   zero aparece como "estável".
 - Gráfico de sinal desenhado na largura real da tela: letras e linhas no tamanho certo no celular, com
@@ -485,7 +492,8 @@ SQLite e interface web para o técnico.
 - Testes dos parsers e das coletas contra saídas reais anonimizadas
   (`tests/fixtures`), simulador e OLT de desenvolvimento (`tools/`).
 
-[Não lançado]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.8.0...HEAD
+[Não lançado]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.9.0...HEAD
+[1.9.0]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.6.8...v1.7.0
 [1.6.8]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.6.7...v1.6.8

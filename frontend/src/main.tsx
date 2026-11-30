@@ -2,7 +2,7 @@ import { StrictMode, useCallback, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom'
 import { Avisos } from './componentes/Aviso'
-import { aplicarAparencia, aplicarCorMarca, FolhaConfiguracoes, iniciais, useUsuario } from './componentes/Aparencia'
+import { aplicarAparencia, aplicarCorMarca, useEmpresa, FolhaConfiguracoes, iniciais, useUsuario } from './componentes/Aparencia'
 import { ProvedorCabecalho, useDadosCabecalho } from './componentes/cabecalho'
 import { Icone, type NomeIcone } from './componentes/Icone'
 import { RegistroHistorico, Voltar } from './componentes/Voltar'
@@ -58,13 +58,14 @@ function BotaoPerfil({ aoAbrir }: { aoAbrir: () => void }) {
 }
 
 function Marca() {
+  const empresa = useEmpresa()
   return (
     <Link to="/" className="marca" aria-label="Início">
       <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true">
         <path d="M3 22c6 0 8-12 14-12h12" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
         <circle cx="27" cy="10" r="3.2" className="marca-ponto" />
       </svg>
-      <span>OLTs <small>HOTNET</small></span>
+      <span>OLTs {empresa && <small>{empresa}</small>}</span>
     </Link>
   )
 }

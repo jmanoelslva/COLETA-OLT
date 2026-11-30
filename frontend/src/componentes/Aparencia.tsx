@@ -5,20 +5,28 @@ import { api, DENTRO_DO_TECNICO } from '../api'
 import { Icone, type NomeIcone } from './Icone'
 
 /* Aparência igual à do app técnico: tema (claro/escuro/automático), modo sol e texto grande.
-   Mesmas chaves do app técnico: no mesmo domínio (/olt/), a escolha vale nos dois. */
+   Mesmas chaves do app técnico deste servidor ("<pasta do app>-tema"): no mesmo domínio (/olt/), vale nos dois. */
 type Escolha = 'light' | 'dark' | 'auto'
-const CHAVE_TEMA = 'hotnet-tecnico-tema'
-const CHAVE_SOL = 'hotnet-tecnico-sol'
-const CHAVE_TEXTO = 'hotnet-tecnico-texto'
 
 const ler = (chave: string) => { try { return localStorage.getItem(chave) } catch { return null } }
+
+// Pasta do app técnico (ex.: "<empresa>-tecnico"), vinda de /api/saude e guardada para a próxima abertura.
+const CHAVE_SLUG = 'coletor-tecnico-slug'
+const SLUG_VALIDO = /^[a-z0-9-]{1,40}$/
+let slug = (() => { const v = ler(CHAVE_SLUG); return v && SLUG_VALIDO.test(v) ? v : 'tecnico' })()
+const CHAVE_TEMA = () => `${slug}-tema`
+const CHAVE_SOL = () => `${slug}-sol`
+const CHAVE_TEXTO = () => `${slug}-texto`
+
+/** Nome da empresa no menu, tirado da pasta do app técnico ("" sem app técnico). */
+export const nomeEmpresa = () => (slug === 'tecnico' ? '' : slug.replace(/-tecnico$/, '').toUpperCase())
 function gravar(chave: string, valor: string | null) {
   try { if (valor == null) localStorage.removeItem(chave); else localStorage.setItem(chave, valor) } catch { /* vale só nesta visita */ }
 }
 
-const escolha = (): Escolha => { const v = ler(CHAVE_TEMA); return v === 'light' || v === 'dark' ? v : 'auto' }
-const solLigado = () => ler(CHAVE_SOL) === '1'
-const textoGrande = () => ler(CHAVE_TEXTO) === 'grande'
+const escolha = (): Escolha => { const v = ler(CHAVE_TEMA()); return v === 'light' || v === 'dark' ? v : 'auto' }
+const solLigado = () => ler(CHAVE_SOL()) === '1'
+const textoGrande = () => ler(CHAVE_TEXTO()) === 'grande'
 const sistemaEscuro = () => matchMedia('(prefers-color-scheme: dark)').matches
 
 /** Aplica no <html>: data-theme, data-sol, data-texto e a cor da barra do navegador. */
@@ -36,7 +44,7 @@ export function aplicarAparencia() {
 const CHAVE_COR = 'coletor-cor-marca'
 const COR_VALIDA = /^#[0-9a-f]{6}$/i
 
-/** Cor de ação da empresa (a mesma do app técnico deste servidor): guardada para não piscar, conferida em /api/saude. */
+/** Cor de ação e pasta do app técnico deste servidor: guardadas para não piscar, conferidas em /api/saude. */
 export function aplicarCorMarca(base: string) {
   const usar = (cor: string | null) => {
     if (cor && COR_VALIDA.test(cor)) document.documentElement.style.setProperty('--acao-base', cor)
@@ -45,8 +53,14 @@ export function aplicarCorMarca(base: string) {
   try { usar(localStorage.getItem(CHAVE_COR)) } catch { /* sem armazenamento: usa a cor neutra */ }
   fetch(`${base}api/saude`, { cache: 'no-store' })
     .then(r => (r.ok ? r.json() : null))
-    .then((corpo: { cor?: string | null } | null) => {
+    .then((corpo: { cor?: string | null; tecnico?: string | null } | null) => {
       if (!corpo) return
+      const novo = corpo.tecnico && SLUG_VALIDO.test(corpo.tecnico) ? corpo.tecnico : 'tecnico'
+      if (novo !== slug) {
+        slug = novo
+        try { localStorage.setItem(CHAVE_SLUG, novo) } catch { /* idem */ }
+        avisar()
+      }
       const cor = corpo.cor && COR_VALIDA.test(corpo.cor) ? corpo.cor : null
       usar(cor)
       try { if (cor) localStorage.setItem(CHAVE_COR, cor); else localStorage.removeItem(CHAVE_COR) } catch { /* idem */ }
@@ -58,6 +72,9 @@ const ouvintes = new Set<() => void>()
 const avisar = () => { aplicarAparencia(); ouvintes.forEach(f => f()) }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { if (escolha() === 'auto') avisar() })
 function inscrever(f: () => void) { ouvintes.add(f); return () => { ouvintes.delete(f) } }
+
+/** Nome da empresa no menu; muda quando /api/saude informa outra pasta do app técnico. */
+export const useEmpresa = () => useSyncExternalStore(inscrever, nomeEmpresa)
 
 const OPCOES: { valor: Escolha; rotulo: string; icone: NomeIcone }[] = [
   { valor: 'light', rotulo: 'Claro', icone: 'claro' },
@@ -107,16 +124,16 @@ export function FolhaConfiguracoes({ aoFechar }: { aoFechar: () => void }) {
         <div className="config-segmentos" role="radiogroup" aria-labelledby="config-tema">
           {OPCOES.map(o => (
             <button key={o.valor} type="button" role="radio" aria-checked={e === o.valor}
-              onClick={() => { gravar(CHAVE_TEMA, o.valor === 'auto' ? null : o.valor); avisar() }}>
+              onClick={() => { gravar(CHAVE_TEMA(), o.valor === 'auto' ? null : o.valor); avisar() }}>
               <Icone nome={o.icone} tamanho={20} />{o.rotulo}
             </button>
           ))}
         </div>
         <div className="config-grupo">
           <Interruptor icone="sol" titulo="Modo sol" dica="Alto contraste para tela no sol" ligado={sol}
-            aoAlternar={() => { gravar(CHAVE_SOL, sol ? null : '1'); avisar() }} />
+            aoAlternar={() => { gravar(CHAVE_SOL(), sol ? null : '1'); avisar() }} />
           <Interruptor icone="texto" titulo="Texto grande" dica="Amplia todo o app" ligado={grande}
-            aoAlternar={() => { gravar(CHAVE_TEXTO, grande ? null : 'grande'); avisar() }} />
+            aoAlternar={() => { gravar(CHAVE_TEXTO(), grande ? null : 'grande'); avisar() }} />
         </div>
 
         {estado && (

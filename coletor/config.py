@@ -41,6 +41,8 @@ class Settings:
     servico_token: str = ""
     # Cor de ação da empresa (#rrggbb), lida do app técnico pelo instalador. Vazio = cor neutra do coletor.
     cor_marca: str = ""
+    # Pasta do app técnico deste servidor (ex.: "<empresa>-tecnico"): nome no menu e chaves de aparência.
+    tecnico_slug: str = ""
 
     @property
     def banco(self) -> Path:
@@ -66,7 +68,13 @@ def carregar_settings() -> Settings:
         tecnico_cookie=os.environ.get("COLETOR_TECNICO_COOKIE", "TECSESSION"),
         servico_token=os.environ.get("COLETOR_SERVICO_TOKEN", "").strip(),
         cor_marca=_cor(os.environ.get("COLETOR_COR_MARCA", "")),
+        tecnico_slug=_slug(os.environ.get("COLETOR_TECNICO_SLUG", "")),
     )
+
+
+def _slug(valor: str) -> str:
+    valor = valor.strip().lower()
+    return valor if re.fullmatch(r"[a-z0-9-]{1,40}", valor) else ""
 
 
 def _cor(valor: str) -> str:

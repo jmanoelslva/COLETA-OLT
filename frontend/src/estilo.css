@@ -109,6 +109,9 @@ input, textarea, select, [contenteditable='true'] { -webkit-user-select: text; u
 a { color: inherit; text-decoration: none; }
 a, img { -webkit-user-drag: none; }
 h1, h2, h3 { font-family: var(--fonte-cond); font-weight: 800; letter-spacing: -0.01em; line-height: 1.15; margin: 0; text-wrap: balance; }
+/* Nomes de OLT/ONU em maiúsculas com hífen: o Inter deixa o hífen baixo e solto entre maiúsculas. */
+h1, h2, h3, .barra-titulo strong, .linha-olt-nome strong, .oc-onde, .onu-linha strong { font-feature-settings: 'case'; }
+.olt-card h3, .barra-titulo strong, .linha-olt-nome strong { letter-spacing: -0.02em; }
 h2 { font-size: 1.15rem; }
 h3 { font-size: 1.05rem; }
 code { font-size: 0.9em; }
@@ -277,6 +280,13 @@ input[type='radio'], input[type='checkbox'] { width: 20px; height: 20px; margin:
 .g-maior b { color: var(--atencao); }
 .g-menor b { color: var(--info); }
 .segmentos button[aria-pressed='true'] b { color: inherit; }
+/* Filtros com contagem: número em destaque em cima e o nome embaixo, como no app técnico. */
+.segmentos-cheios button:has(b, small) {
+  display: flex; flex-direction: column-reverse; align-items: center; justify-content: center; gap: 2px;
+  min-height: 52px; line-height: 1.1; font-size: 0.75rem;
+}
+.segmentos-cheios button:has(b, small) :is(b, small) { margin: 0; font-size: 1.05rem; font-weight: 800; opacity: 1; }
+:where(.segmentos-cheios button) :where(b, small) { color: var(--tinta); }
 
 /* selos, pontos, gravidade */
 .selo {
@@ -387,7 +397,7 @@ a.kpi:hover { border-color: var(--linha-forte); }
 .linha-olt-num { display: grid; justify-items: end; line-height: 1.15; }
 .linha-olt-num b { font: 700 1.15rem var(--fonte-cond); }
 .linha-olt-num small { font-size: 0.75rem; color: var(--sutil); }
-.pons-faixa { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; max-width: 320px; }
+.pons-faixa { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 3px; }
 .pons-faixa i { height: 7px; border-radius: 3px; background: var(--z-bom); }
 .pons-faixa .p-atencao { background: var(--z-atencao); }
 .pons-faixa .p-critico { background: var(--critico); }
@@ -401,7 +411,6 @@ a.kpi:hover { border-color: var(--linha-forte); }
 .olt-topo p { margin: 0; font-size: 0.78rem; color: var(--sutil); }
 .pct { font: 700 1.5rem/1 var(--fonte-cond); white-space: nowrap; text-align: right; flex: none; }
 .pct small { display: block; font: 600 0.75rem var(--fonte); color: var(--sutil); }
-.olt-card .pons-faixa { max-width: none; }
 .olt-rodape { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
 .olt-rodape .sutil { font-size: 0.8rem; }
 
