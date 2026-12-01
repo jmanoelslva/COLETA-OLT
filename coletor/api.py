@@ -517,6 +517,23 @@ async def atualizar_onu(olt_id: str, porta: int, onu_id: int) -> dict:
     return detalhe_onu(olt_id, porta, onu_id)
 
 
+async def _portas_eth(olt_id: str, porta: int, onu_id: int) -> dict:
+    try:
+        futuro = _agendador().ler_portas_eth(olt_id, porta, onu_id)
+    except KeyError:
+        raise HTTPException(409, "a coleta desta OLT está pausada ou o fabricante ainda não é suportado")
+    except ValueError as e:
+        raise HTTPException(409, str(e))
+    return await _esperar(futuro, 45)
+
+
+@app.post("/api/olts/{olt_id}/onus/{porta}/{onu_id}/portas", dependencies=[rotas])
+async def portas_onu(olt_id: str, porta: int, onu_id: int) -> dict:
+    """Portas LAN (lidas ao abrir a ONU). ONU offline: última leitura, `lida` false."""
+    _olt_ou_404(olt_id)
+    return await _portas_eth(olt_id, porta, onu_id)
+
+
 @app.get("/api/olts/{olt_id}/onus/{porta}/{onu_id}/sinais", dependencies=[rotas])
 def sinais_onu(olt_id: str, porta: int, onu_id: int, horas: int = Query(72, ge=1, le=24 * 90)) -> dict:
     _olt_ou_404(olt_id)
@@ -610,6 +627,20 @@ async def integracao_onu_atualizar(
         raise HTTPException(409, "a coleta desta OLT está pausada ou o fabricante ainda não é suportado")
     await _esperar(futuro, 90)
     return _historico_onu(None, onu["olt_id"], onu["porta"], onu["onu_id"], horas)
+
+
+@app.post("/api/integracao/onu/portas", dependencies=[servico])
+async def integracao_onu_portas(sn: str | None = None, olt: str | None = None, porta: int | None = None,
+                                onu_id: int | None = None) -> dict:
+    """Portas LAN da ONU para o app técnico (um comando na OLT)."""
+    with banco.conexao() as c:
+        try:
+            onu = integracao.localizar(c, sn, olt, porta, onu_id)
+        except integracao.NaoEncontrada as e:
+            raise HTTPException(404, str(e))
+        except ValueError as e:
+            raise HTTPException(400, str(e))
+    return await _portas_eth(onu["olt_id"], onu["porta"], onu["onu_id"])
 
 
 # ------------------------------------------------------------------ coleta manual

@@ -96,3 +96,25 @@ def test_rx_olt_desligado_na_cdata(tmp_path):
     a.coletores["cd"] = c
     with pytest.raises(ValueError):
         a.forcar("cd", "rx_olt")
+
+
+def test_portas_eth_online_le_offline_mantem(ambiente):
+    banco, olt, estado = ambiente
+    with banco.conexao() as c:
+        c.execute("INSERT INTO onus (olt_id, porta, onu_id, run_state, primeiro_visto, visto_em) "
+                  "VALUES ('cd', 1, 45, 'online', 'x', 'x')")
+
+    class Eth:
+        def executar(self, comando, view=None, timeout=60):
+            assert comando == "show ont port state 1 45 eth all"
+            return (FIX / "eth_v3.txt").read_text(encoding="utf-8")
+
+    r = coletas.ler_portas_eth(Eth(), olt, banco, estado, 1, 45)
+    assert r["lida"] and r["portas_eth"][0]["link"] == "up" and r["portas_eth_em"]
+    with banco.conexao() as c:
+        c.execute("UPDATE onus SET run_state = 'offline' WHERE onu_id = 45")
+    # Offline: não vai à OLT e devolve a última leitura.
+    r2 = coletas.ler_portas_eth(None, olt, banco, estado, 1, 45)
+    assert not r2["lida"] and r2["portas_eth"] == r["portas_eth"]
+    with pytest.raises(p.OnuAusente):
+        coletas.ler_portas_eth(None, olt, banco, estado, 1, 99)

@@ -312,8 +312,15 @@ class Agendador:
 
     def consultar_onu(self, olt_id: str, porta: int, onu_id: int) -> Future:
         c = self._coletor(olt_id)
-        extra = {"eth": True} if c.driver.portas_eth else {}
+        extra = {"eth": True} if c.driver.ler_portas_eth else {}
         return c.pedir("onu", c.driver.consultar_onu, porta=porta, onu_id=onu_id, **extra)
+
+    def ler_portas_eth(self, olt_id: str, porta: int, onu_id: int) -> Future:
+        """Portas LAN da ONU; ValueError se o fabricante não informa."""
+        c = self._coletor(olt_id)
+        if not c.driver.ler_portas_eth:
+            raise ValueError("este fabricante ainda não informa as portas LAN")
+        return c.pedir("onu", c.driver.ler_portas_eth, porta=porta, onu_id=onu_id)
 
     def status(self, olt_id: str) -> list[dict]:
         c = self.coletores.get(olt_id)

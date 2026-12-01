@@ -10,7 +10,7 @@ from datetime import datetime, timedelta, timezone
 
 from .. import alarmes as cat
 from ..cdata.parsers import OnuAusente
-from ..coletas import EstadoOlt, _gravar_sfp
+from ..coletas import EstadoOlt, _gravar_sfp, ler_eth
 from ..config import OltConfig
 from ..db import Banco, agora_utc, iso, remover_ausentes
 from . import parsers as p
@@ -193,13 +193,6 @@ def coletar_onu(s: SessaoDatacom, olt: OltConfig, banco: Banco, estado: EstadoOl
             raise OnuAusente(f"a ONU {porta}/{onu_id} não existe mais na OLT (trocada ou removida)") from None
         raise
     rx_olt = p.rssi(s.executar(f"show interface gpon 1/1/{porta} onu {onu_id} rssi")) if d["run_state"] == "online" else None
-    # Portas LAN só no "Ler agora" (o rodízio não paga mais um comando por ONU).
-    portas = None
-    if eth and d["run_state"] == "online":
-        try:
-            portas = p.portas_eth(s.executar(f"show interface gpon 1/1/{porta} onu {onu_id} ethernet"))
-        except p.ErroCli as e:
-            log.info("%s: portas ETH da ONU %s/%s não lidas: %s", olt.id, porta, onu_id, e)
     agora = agora_utc()
     agora_s = iso(agora)
     fuso = d["last_down_dt"].tzinfo if d["last_down_dt"] else timezone(timedelta(hours=-3))
@@ -219,9 +212,6 @@ def coletar_onu(s: SessaoDatacom, olt: OltConfig, banco: Banco, estado: EstadoOl
         )
         c.execute("INSERT INTO sinais_onu (olt_id, porta, onu_id, coletado_em, rx, tx) VALUES (?,?,?,?,?,?)",
                   (olt.id, porta, onu_id, agora_s, d["rx"], d["tx"]))
-        if portas is not None:
-            c.execute("UPDATE onus SET portas_eth = ?, portas_eth_em = ? WHERE olt_id = ? AND porta = ? AND onu_id = ?",
-                      (json.dumps(portas), agora_s, olt.id, porta, onu_id))
         if rx_olt is not None:
             c.execute("INSERT INTO sinais_olt (olt_id, porta, onu_id, coletado_em, rx_olt) VALUES (?,?,?,?,?)",
                       (olt.id, porta, onu_id, agora_s, rx_olt))
@@ -234,8 +224,17 @@ def coletar_onu(s: SessaoDatacom, olt: OltConfig, banco: Banco, estado: EstadoOl
                 eventos += _inserir_evento(c, olt.id, _chave(queda_local, porta, onu_id, "volta"),
                                            _local(volta_dt.astimezone(fuso)), volta_dt, True, porta, onu_id,
                                            "ONU voltou", acao="normalizou")
+    # Portas LAN só no "Ler agora" (o rodízio não paga mais um comando por ONU).
+    if eth:
+        ler_portas_eth(s, olt, banco, estado, porta, onu_id)
     return {"detalhe": {k: (v.isoformat() if isinstance(v, datetime) else v) for k, v in d.items()},
             "rx_olt": rx_olt, "eventos_novos": eventos}
+
+
+def ler_portas_eth(s: SessaoDatacom, olt: OltConfig, banco: Banco, estado: EstadoOlt, porta: int, onu_id: int) -> dict:
+    """Só as portas LAN (abrir a ONU). Offline a DmOS mostra link down antigo: ler_eth pula."""
+    return ler_eth(banco, olt, porta, onu_id, lambda: p.portas_eth(
+        s.executar(f"show interface gpon 1/1/{porta} onu {onu_id} ethernet", timeout=30)))
 
 
 def itens_rodizio(olt: OltConfig, banco: Banco, estado: EstadoOlt, portas: list[int] | None = None) -> list[dict]:

@@ -175,6 +175,9 @@ export const api = {
   buscar: (q: string) => pedir<ResultadoBusca[]>(`/busca?q=${encodeURIComponent(q)}`),
   onus: (id: string, porta?: number) => pedir<Onu[]>(`/olts/${id}/onus${porta ? `?porta=${porta}` : ''}`),
   onu: (id: string, porta: number, onu: number) => pedir<Onu>(`/olts/${id}/onus/${porta}/${onu}`),
+  portasOnu: (id: string, porta: number, onu: number) =>
+    pedir<{ portas_eth: PortaEth[] | null; portas_eth_em: string | null; lida: boolean }>(
+      `/olts/${id}/onus/${porta}/${onu}/portas`, { method: 'POST' }),
   atualizarOnu: (id: string, porta: number, onu: number) =>
     pedir<Onu>(`/olts/${id}/onus/${porta}/${onu}/atualizar`, { method: 'POST' }),
   sinais: (id: string, porta: number, onu: number, horas: number) =>

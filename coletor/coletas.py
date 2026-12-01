@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
 
@@ -272,17 +273,9 @@ def consultar_onu(s: SessaoCData, olt: OltConfig, banco: Banco, estado: EstadoOl
         sg = p.optical_uma(s.executar(f"show ont optical-info {porta} {onu_id}", VIEW_GPON))
     except p.ErroCli:
         sg = {"rx": None, "tx": None, "tensao": None, "bias": None, "temp": None}  # offline
-    # Portas LAN só com a ONU online; offline mantém a última leitura.
-    portas = None
-    if eth and d.get("run_state") == "online":
-        try:
-            portas = p.portas_eth(s.executar(f"show ont port state {porta} {onu_id} eth all", VIEW_GPON, timeout=30))
-        except p.ErroCli as e:
-            log.info("%s: portas ETH da ONU %s/%s não lidas: %s", olt.id, porta, onu_id, e)
+    if eth:
+        ler_portas_eth(s, olt, banco, estado, porta, onu_id)
     with banco.conexao() as c:
-        if portas is not None:
-            c.execute("UPDATE onus SET portas_eth = ?, portas_eth_em = ? WHERE olt_id = ? AND porta = ? AND onu_id = ?",
-                      (json.dumps(portas), iso(agora_utc()), olt.id, porta, onu_id))
         c.execute(
             "INSERT INTO sinais_onu (olt_id, porta, onu_id, coletado_em, rx, tx, tensao, bias, temp) "
             "VALUES (?,?,?,?,?,?,?,?,?)",
@@ -292,6 +285,34 @@ def consultar_onu(s: SessaoCData, olt: OltConfig, banco: Banco, estado: EstadoOl
             c.execute("INSERT INTO sinais_olt (olt_id, porta, onu_id, coletado_em, rx_olt) VALUES (?,?,?,?,?)",
                       (olt.id, porta, onu_id, iso(agora_utc()), sg["rx_olt"]))
     return {"detalhe": d, "sinal": sg}
+
+
+def ler_eth(banco: Banco, olt: OltConfig, porta: int, onu_id: int, ler: Callable[[], list[dict]]) -> dict:
+    """Portas LAN: lê na OLT só com a ONU online (base do último ciclo); senão devolve a última leitura."""
+    sql = "SELECT run_state, portas_eth, portas_eth_em FROM onus WHERE olt_id = ? AND porta = ? AND onu_id = ?"
+    with banco.conexao() as c:
+        r = c.execute(sql, (olt.id, porta, onu_id)).fetchone()
+    if not r:
+        raise p.OnuAusente(f"a ONU {porta}/{onu_id} não existe na OLT")
+    lida = False
+    if r["run_state"] == "online":
+        try:
+            portas = ler()
+            with banco.conexao() as c:
+                c.execute("UPDATE onus SET portas_eth = ?, portas_eth_em = ? WHERE olt_id = ? AND porta = ? AND onu_id = ?",
+                          (json.dumps(portas), iso(agora_utc()), olt.id, porta, onu_id))
+                r = c.execute(sql, (olt.id, porta, onu_id)).fetchone()
+            lida = True
+        except p.ErroCli as e:
+            log.info("%s: portas LAN da ONU %s/%s não lidas: %s", olt.id, porta, onu_id, e)
+    return {"portas_eth": json.loads(r["portas_eth"]) if r["portas_eth"] else None,
+            "portas_eth_em": r["portas_eth_em"], "lida": lida}
+
+
+def ler_portas_eth(s: SessaoCData, olt: OltConfig, banco: Banco, estado: EstadoOlt, porta: int, onu_id: int) -> dict:
+    """Só as portas LAN (abrir a ONU): um comando."""
+    return ler_eth(banco, olt, porta, onu_id, lambda: p.portas_eth(
+        s.executar(f"show ont port state {porta} {onu_id} eth all", VIEW_GPON, timeout=30)))
 
 
 # ------------------------------------------------------------------ RX na OLT (lento)

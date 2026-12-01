@@ -33,8 +33,8 @@ class Driver:
     consultar_onu: Rotina
     # Ciclo próprio de "RX OLT" ligado? (C-DATA: desligado, ver abaixo)
     coleta_rx_olt: bool = True
-    # consultar_onu aceita eth=True (portas LAN no "Ler agora")?
-    portas_eth: bool = False
+    # Portas LAN da ONU (um comando); com ela, consultar_onu aceita eth=True.
+    ler_portas_eth: Rotina | None = None
 
 
 CDATA = Driver(
@@ -50,7 +50,7 @@ CDATA = Driver(
     consultar_onu=cdata.consultar_onu,
     # Desligado: na V1.x o `ddm-info ... with-onu-optical` pesa na CPU; na V3.x o RX OLT vem no ciclo de ONUs.
     coleta_rx_olt=False,
-    portas_eth=True,
+    ler_portas_eth=cdata.ler_portas_eth,
 )
 
 DATACOM = Driver(
@@ -64,7 +64,7 @@ DATACOM = Driver(
     itens_rx=datacom.itens_rodizio,
     funcao_rx=datacom.coletar_onu,
     consultar_onu=datacom.coletar_onu,
-    portas_eth=True,
+    ler_portas_eth=datacom.ler_portas_eth,
 )
 
 INTELBRAS = Driver(

@@ -14,6 +14,8 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
   Porta Gigabit abaixo de 1000 Mbps ou em half duplex fica em atenção. A leitura fica guardada e some na
   troca da ONU. Comandos: C-DATA `show ont port state <pon> <onu> eth all`; Datacom
   `show interface gpon 1/1/<pon> onu <onu> ethernet`. O rodízio da Datacom não ganha comando extra.
+- Portas LAN lidas sozinhas ao abrir a ONU (só o comando das portas; ONU offline devolve a última leitura).
+  Rotas `POST /api/olts/<id>/onus/<pon>/<onu>/portas` e, para o app técnico, `POST /api/integracao/onu/portas`.
 
 ### Corrigido
 

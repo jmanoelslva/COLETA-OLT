@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { api } from '../api'
 import { GraficoSinal } from '../componentes/GraficoSinal'
@@ -37,6 +37,19 @@ export function Onu() {
   const [atualizando, setAtualizando] = useState(false)
   const [erroAtualizar, setErroAtualizar] = useState<string | null>(null)
   const { dados: onu, erro, carregando, recarregar, setDados } = useDados(() => api.onu(id, porta, onuId), [id, porta, onuId])
+  // Portas LAN lidas sozinhas ao abrir a ONU (um comando na OLT).
+  const [lendoPortas, setLendoPortas] = useState(false)
+  const online = onu?.online
+  useEffect(() => {
+    if (!comEth || !online) return
+    let vivo = true
+    setLendoPortas(true)
+    api.portasOnu(id, porta, onuId)
+      .then(r => vivo && setDados(d => (d ? { ...d, portas_eth: r.portas_eth, portas_eth_em: r.portas_eth_em } : d)))
+      .catch(() => { /* fica a última leitura */ })
+      .finally(() => vivo && setLendoPortas(false))
+    return () => { vivo = false }
+  }, [comEth, online, id, porta, onuId, setDados])
   const sinais = useDados(() => api.sinais(id, porta, onuId, horas), [id, porta, onuId, horas])
 
   const atualizar = async () => {
@@ -193,7 +206,7 @@ export function Onu() {
               </dl>
             </section>
 
-            {comEth && <PortasLan portas={onu.portas_eth ?? null} em={onu.portas_eth_em ?? null} online={onu.online} />}
+            {comEth && <PortasLan portas={onu.portas_eth ?? null} em={onu.portas_eth_em ?? null} online={onu.online} lendo={lendoPortas || atualizando} />}
 
             <section className="cartao" aria-label="Eventos desta ONU">
               <h2>Eventos desta ONU</h2>
@@ -224,14 +237,14 @@ function Medidor({ rotulo, valor, classe, critico, atencao, saturado }: {
 const NOME_TIPO: Record<string, string> = { GE: 'Gigabit', FE: '100 Mbps' }
 
 /** Portas LAN da ONU (lidas no "Ler agora na OLT"). */
-function PortasLan({ portas, em, online }: { portas: PortaEth[] | null; em: string | null; online: boolean }) {
+function PortasLan({ portas, em, online, lendo }: { portas: PortaEth[] | null; em: string | null; online: boolean; lendo: boolean }) {
   // Linha só com "-": porta que a ONU não tem ou não informa.
   const lidas = portas?.filter(pe => pe.link || pe.tipo)
   return (
     <section className="cartao cartao-lista" aria-label="Portas LAN">
       <h2>Portas LAN</h2>
       {!portas ? (
-        <p className="nota">{online ? 'Toque em "Ler agora na OLT" para ver as portas LAN.' : 'A OLT só informa as portas com a ONU online.'}</p>
+        <p className="nota">{lendo ? 'Lendo as portas na OLT…' : online ? 'A OLT não respondeu as portas. Toque em "Ler agora na OLT".' : 'A OLT só informa as portas com a ONU online.'}</p>
       ) : (
         <>
           {!lidas?.length && <p className="nota">A ONU não informou o estado das portas.</p>}
@@ -254,7 +267,7 @@ function PortasLan({ portas, em, online }: { portas: PortaEth[] | null; em: stri
               )
             })}
           </dl>
-          <p className="nota">Lido {ha(em)}{online ? '' : ', antes da ONU cair'}.</p>
+          <p className="nota">{lendo ? 'Atualizando na OLT…' : `Lido ${ha(em)}${online ? '' : ', antes da ONU cair'}.`}</p>
         </>
       )}
     </section>
