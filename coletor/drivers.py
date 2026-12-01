@@ -107,6 +107,7 @@ VSOL = Driver(
     itens_rx=lambda olt, banco, estado, portas=None: [],
     funcao_rx=vsol.coletar_onus,
     consultar_onu=vsol.consultar_onu,
+    ler_portas_eth=vsol.ler_portas_eth,
     # O RX na OLT vem no `show pon onu all rx-power` do ciclo de ONUs.
     coleta_rx_olt=False,
 )

@@ -1,0 +1,75 @@
+# show onu 73 eth (interface gpon 0/6; ONU de 4 portas)
+
+Interface:          eth_0/1
+Speed status:       full-1000
+Admin status:       enable
+Link status:        up
+ARC:                0
+ARC interval:       0
+Expect type:        47
+Speed config:       auto
+Ethernet loop:      disable
+Max frame:          1632
+Pause time:         0
+Wiring:             dce
+Bridge or IP:       l2
+PPPoE filter:       disable
+Power control:      disable
+Status changes:     0
+
+
+Interface:          eth_0/2
+Speed status:       unknown
+Admin status:       enable
+Link status:        down
+ARC:                0
+ARC interval:       0
+Expect type:        47
+Speed config:       auto
+Ethernet loop:      disable
+Max frame:          1632
+Pause time:         0
+Wiring:             dce
+Bridge or IP:       l2
+PPPoE filter:       disable
+Power control:      disable
+Status changes:     0
+
+
+Interface:          eth_0/3
+Speed status:       unknown
+Admin status:       enable
+Link status:        down
+ARC:                0
+ARC interval:       0
+Expect type:        47
+Speed config:       auto
+Ethernet loop:      disable
+Max frame:          1632
+Pause time:         0
+Wiring:             dce
+Bridge or IP:       l2
+PPPoE filter:       disable
+Power control:      disable
+Status changes:     0
+
+
+Interface:          eth_0/4
+Speed status:       unknown
+Admin status:       enable
+Link status:        down
+ARC:                0
+ARC interval:       0
+Expect type:        47
+Speed config:       auto
+Ethernet loop:      disable
+Max frame:          1632
+Pause time:         0
+Wiring:             dce
+Bridge or IP:       l2
+PPPoE filter:       disable
+Power control:      disable
+Status changes:     0
+
+show onu 73 eth
+OLT-TESTE(config-pon-0/6)# 

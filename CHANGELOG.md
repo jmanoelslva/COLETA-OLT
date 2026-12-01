@@ -11,6 +11,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 - **ZTE:** quadro "Últimas entradas e saídas na OLT" na ONU com as 10 linhas que a OLT guarda (subida, queda
   e motivo), sem limite de período.
+- **Portas LAN da ONU na VSOL:** `show onu <onu> eth` dentro de `interface gpon 0/<pon>` (várias portas por ONU).
 - **Portas LAN da ONU na ZTE:** `show gpon remote-onu interface eth gpon_onu-<shelf>/<slot>/<pon>:<onu>`,
   com shelf/slot da placa GPON do cadastro ou do `show card`.
 - **Portas LAN da ONU** (C-DATA e Datacom): "Ler agora na OLT" lê o estado de cada porta (conectada ou sem

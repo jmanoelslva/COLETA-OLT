@@ -29,6 +29,14 @@ def test_cursor_vira_espaco():
     assert _sem_ansi("1\x1b[12C-19.13\x1b[22C-25.23") == "1" + " " * 12 + "-19.13" + " " * 22 + "-25.23"
 
 
+def test_portas_eth():
+    portas = p.portas_eth(fx("eth"))
+    assert portas[0] == {"porta": 1, "tipo": None, "velocidade_mbps": 1000, "duplex": "full", "link": "up"}
+    assert [x["link"] for x in portas] == ["up", "down", "down", "down"] and portas[3]["velocidade_mbps"] is None
+    desativada = fx("eth").replace("Admin status:       enable", "Admin status:       disable", 1)
+    assert p.portas_eth(desativada)[0]["link"] == "disabled"
+
+
 def test_estado_e_horarios():
     est = p.estado(fx("estado"))
     assert len(est) == 41

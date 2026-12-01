@@ -7,7 +7,7 @@ import json
 from datetime import datetime, timedelta, timezone
 
 from .. import alarmes as cat
-from ..coletas import EstadoOlt, _gravar_sfp
+from ..coletas import EstadoOlt, _gravar_sfp, ler_eth
 from ..config import OltConfig
 from ..db import Banco, agora_utc, iso, remover_ausentes
 from . import parsers as p
@@ -87,6 +87,8 @@ def _gravar(c, olt: OltConfig, porta: int, lista: list[dict], hor: dict[int, dic
                  distancia_m = COALESCE(excluded.distancia_m, CASE WHEN onus.sn = excluded.sn THEN onus.distancia_m END),
                  modelo_onu = COALESCE(excluded.modelo_onu, CASE WHEN onus.sn = excluded.sn THEN onus.modelo_onu END),
                  visto_em = excluded.visto_em, detalhe_em = excluded.visto_em,
+                 portas_eth = CASE WHEN onus.sn = excluded.sn THEN onus.portas_eth END,
+                 portas_eth_em = CASE WHEN onus.sn = excluded.sn THEN onus.portas_eth_em END,
                  sn_desde = CASE WHEN onus.sn = excluded.sn THEN onus.sn_desde ELSE excluded.sn_desde END""",
             (olt.id, porta, o["onu_id"], o["sn"], x.get("descricao"), o["run_state"], o["fase"], causa,
              _txt(h.get("queda")), _txt(h.get("queda")) if causa == "dying-gasp" else None, _txt(h.get("registro")),
@@ -206,7 +208,14 @@ def coletar_sistema(s: SessaoVsol, olt: OltConfig, banco: Banco, estado: EstadoO
     return {"portas_sfp": len(sfps), "desvio_relogio_s": estado.desvio_s}
 
 
-def consultar_onu(s: SessaoVsol, olt: OltConfig, banco: Banco, estado: EstadoOlt, porta: int, onu_id: int) -> dict:
+def ler_portas_eth(s: SessaoVsol, olt: OltConfig, banco: Banco, estado: EstadoOlt, porta: int, onu_id: int) -> dict:
+    """Só as portas LAN (abrir a ONU); offline devolve a última leitura (ler_eth)."""
+    return ler_eth(banco, olt, porta, onu_id, lambda: p.portas_eth(
+        s.executar(f"show onu {onu_id} eth", view=s.view_pon(porta), timeout=40)))
+
+
+def consultar_onu(s: SessaoVsol, olt: OltConfig, banco: Banco, estado: EstadoOlt, porta: int, onu_id: int,
+                  eth: bool = False) -> dict:
     v = s.view_pon(porta)
     lista = [o for o in p.estado(s.executar("show onu state", view=v)) if o["onu_id"] == onu_id]
     hor = p.horarios(s.executar(f"show onu {onu_id} time-stamp", view=v))
@@ -221,4 +230,6 @@ def consultar_onu(s: SessaoVsol, olt: OltConfig, banco: Banco, estado: EstadoOlt
         if sg.get("rx_olt") is not None:
             c.execute("INSERT INTO sinais_olt (olt_id, porta, onu_id, coletado_em, rx_olt) VALUES (?,?,?,?,?)",
                       (olt.id, porta, onu_id, iso(agora), sg["rx_olt"]))
+    if eth:
+        ler_portas_eth(s, olt, banco, estado, porta, onu_id)
     return {"status": lista[0] if lista else None, "horarios": hor.get(onu_id), "sinal": sg, "distancia_m": dist}

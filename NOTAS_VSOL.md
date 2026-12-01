@@ -54,3 +54,8 @@ chassi), `show sys power` (fontes), `show time` + `show sys timezone`.
   `Onu Los` = LOS. Volta: hora do último registro.
 - ONU offline = alarme ativo com o motivo da última queda.
 - RX na OLT vem no ciclo de ONUs: sem ciclo próprio de RX OLT.
+
+## Portas LAN da ONU
+
+`show onu <onu> eth` dentro de `interface gpon 0/<pon>`: um bloco por porta (`Interface: eth_0/N`),
+`Speed status` (`full-1000` ou `unknown` sem cabo), `Link status` (up/down), `Admin status` (enable/disable).

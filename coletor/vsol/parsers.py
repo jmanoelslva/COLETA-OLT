@@ -130,6 +130,25 @@ def _campo(saida: str, rotulo: str) -> str | None:
     return m[1] if m else None
 
 
+def portas_eth(saida: str) -> list[dict]:
+    """`show onu <id> eth` (em interface gpon 0/N) → portas LAN. Speed status "full-1000" ou "unknown";
+    Link status up/down; Admin status disable = desativada."""
+    checar_erro(saida)
+    out = []
+    for bloco in re.split(r"^\s*(?=Interface\s*:)", saida.replace("\r", ""), flags=re.M)[1:]:
+        n = re.search(r"Interface\s*:\s*\S*?(\d+)\s*$", bloco, re.M)
+        if not n:
+            continue
+        vel = re.match(r"(full|half)-(\d+)", _campo(bloco, "Speed status") or "", re.I)
+        up = (_campo(bloco, "Link status") or "").lower() == "up"
+        desativada = (_campo(bloco, "Admin status") or "").lower() == "disable"
+        out.append({"porta": int(n[1]), "tipo": None,
+                    "velocidade_mbps": int(vel[2]) if vel and up else None,
+                    "duplex": vel[1].lower() if vel and up else None,
+                    "link": "disabled" if desativada else "up" if up else "down"})
+    return out
+
+
 def sfp_pon(saida: str) -> dict:
     """`show pon optical transceiver` (modo PON) → SFP da PON (sem RX)."""
     checar_erro(saida)
