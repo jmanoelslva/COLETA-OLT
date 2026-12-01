@@ -7,6 +7,20 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não lançado]
 
+### Adicionado
+
+- **Portas LAN da ONU** (C-DATA e Datacom): "Ler agora na OLT" lê o estado de cada porta (conectada ou sem
+  cabo, velocidade e duplex negociados, tipo GE/FE na C-DATA) e mostra no cartão "Portas LAN" da ONU.
+  Porta Gigabit abaixo de 1000 Mbps ou em half duplex fica em atenção. A leitura fica guardada e some na
+  troca da ONU. Comandos: C-DATA `show ont port state <pon> <onu> eth all`; Datacom
+  `show interface gpon 1/1/<pon> onu <onu> ethernet`. O rodízio da Datacom não ganha comando extra.
+
+### Corrigido
+
+- Tela branca ao atualizar no celular: puxar para atualizar recarregava a página inteira e disparava com
+  pouco arraste. Agora recarrega só os dados da tela, com o mesmo gesto do app técnico (arraste maior).
+- Erro ao montar uma tela mostra aviso com "Recarregar" em vez de tela branca.
+
 ## [1.9.3] - 2026-11-30
 
 ### Corrigido
