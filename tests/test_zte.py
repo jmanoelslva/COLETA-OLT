@@ -1,5 +1,6 @@
 """ZTE C610: parsers e coletas contra fixtures reais anonimizadas."""
 
+import json
 import re
 from datetime import datetime
 from pathlib import Path
@@ -153,8 +154,11 @@ def test_detalhe_grava_energia_motivo_e_historico(ambiente):
                   "'2026-09-29T16:35:00Z')")
         zt._gravar_detalhe(c, olt, 4, 6, d)
         zt._gravar_detalhe(c, olt, 4, 6, d)  # releitura não duplica
-        o = c.execute("SELECT last_down_cause, last_dying_gasp, last_down FROM onus WHERE onu_id = 6").fetchone()
+        o = c.execute("SELECT last_down_cause, last_dying_gasp, last_down, historico_olt FROM onus "
+                      "WHERE onu_id = 6").fetchone()
         ev = c.execute("SELECT acao, codigo FROM alarmes_eventos WHERE chave LIKE 'detalhe|%'").fetchall()
+    tab = json.loads(o["historico_olt"])
+    assert len(tab) == 10 and tab[0] == {"entrou": "2026-09-29 11:07:57", "saiu": "2026-09-29 13:34:12", "causa": "LOS"}
     assert (o["last_down_cause"], o["last_dying_gasp"], o["last_down"]) == (
         "LOS", "2026-09-29 11:07:03", "2026-09-29 13:34:12")
     assert sum(e["acao"] == "alarme" for e in ev) == 9 and sum(e["acao"] == "normalizou" for e in ev) == 10

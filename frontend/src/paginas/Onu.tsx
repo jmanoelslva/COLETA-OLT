@@ -210,6 +210,23 @@ export function Onu() {
 
             {comEth && <PortasLan portas={onu.portas_eth ?? null} em={onu.portas_eth_em ?? null} online={onu.online} lendo={lendoPortas || atualizando} />}
 
+            {onu.historico_olt && onu.historico_olt.length > 0 && (
+              <section className="cartao cartao-lista" aria-label="Últimas entradas e saídas na OLT">
+                <h2>Últimas entradas e saídas na OLT</h2>
+                <dl className="linhas">
+                  {onu.historico_olt.map((h, i) => (
+                    <div key={i}>
+                      <dt>{h.saiu ? `Caiu ${dataOlt(h.saiu)}` : 'Online'}</dt>
+                      <dd>
+                        {h.saiu ? (h.causa ? (textoOffline(h.causa).replace(/^Offline,? ?/, '') || h.causa) : 'sem motivo') : ''}
+                        {h.entrou && <small> · subiu {dataOlt(h.entrou)}</small>}
+                      </dd>
+                    </div>
+                  ))}
+                </dl>
+              </section>
+            )}
+
             <section className="cartao" aria-label="Eventos desta ONU">
               <h2>Eventos desta ONU</h2>
               <AbaHistorico olt={{ id, portas_pon: [porta] }} porta={porta} onuId={onuId} />

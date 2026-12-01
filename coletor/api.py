@@ -423,6 +423,7 @@ def _onus_avaliadas(c, olt_id: str, porta: int | None = None) -> list[dict]:
         d = dict(r)
         d["rx_media_7d"] = medias.get((d["porta"], d["onu_id"]))
         d["portas_eth"] = json.loads(d["portas_eth"]) if d.get("portas_eth") else None
+        d["historico_olt"] = json.loads(d["historico_olt"]) if d.get("historico_olt") else None
         out.append({**d, **analise.avaliar_onu(d, par)})
     return out
 

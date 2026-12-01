@@ -67,6 +67,8 @@ export interface Onu {
   line_profile: string | null; service_profile: string | null; detalhe_em: string | null; visto_em: string
   modelo_onu?: string | null; versao_onu?: string | null
   portas_eth?: PortaEth[] | null; portas_eth_em?: string | null
+  /** Entradas/saídas guardadas pela OLT (ZTE: 10), mais recente primeiro; hora local da OLT. */
+  historico_olt?: { entrou: string | null; saiu: string | null; causa: string | null }[] | null
   rx: number | null; tx: number | null; temp: number | null; tensao: number | null; bias: number | null
   sinal_em: string | null; rx_olt: number | null; rx_olt_em: string | null
   rx_media_7d: number | null; eventos_1h: number; sfp_tx: number | null

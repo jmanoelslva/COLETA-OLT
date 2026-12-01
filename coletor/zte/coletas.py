@@ -157,6 +157,7 @@ def _gravar_onus(c, olt: OltConfig, porta: int, lista: list[dict], base: dict, a
                  last_dying_gasp = CASE WHEN onus.sn = excluded.sn THEN onus.last_dying_gasp END,
                  portas_eth = CASE WHEN onus.sn = excluded.sn THEN onus.portas_eth END,
                  portas_eth_em = CASE WHEN onus.sn = excluded.sn THEN onus.portas_eth_em END,
+                 historico_olt = CASE WHEN onus.sn = excluded.sn THEN onus.historico_olt END,
                  sn_desde = CASE WHEN onus.sn = excluded.sn THEN onus.sn_desde ELSE excluded.sn_desde END""",
             (olt.id, porta, o["onu_id"], b.get("sn"), o["run_state"], o["fase"], o["last_down_cause"],
              b.get("modelo"), agora_s, agora_s, agora_s),
@@ -193,16 +194,23 @@ def coletar_onus(s: SessaoZte, olt: OltConfig, banco: Banco, estado: EstadoOlt,
     return {"onus": total, "sinais": sinais, "removidas": removidas}
 
 
+def _historico_json(hist: list[dict]) -> str | None:
+    """Tabela Authpass/Offline/Cause da OLT, mais recente primeiro; hora local da OLT."""
+    linhas = sorted(hist, key=lambda h: h["entrou"] or h["saiu"], reverse=True)
+    return json.dumps([{"entrou": _txt(h["entrou"]), "saiu": _txt(h["saiu"]), "causa": p.causa_queda(h["causa"])}
+                       for h in linhas]) if linhas else None
+
+
 def _gravar_detalhe(c, olt: OltConfig, porta: int, onu_id: int, d: dict) -> None:
     c.execute(
         """UPDATE onus SET descricao = COALESCE(?, descricao), distancia_m = COALESCE(?, distancia_m),
                online_seg = ?, last_up = ?, last_down = ?,
                last_down_cause = COALESCE(?, last_down_cause),
-               last_dying_gasp = COALESCE(?, last_dying_gasp), detalhe_em = ?
+               last_dying_gasp = COALESCE(?, last_dying_gasp), historico_olt = ?, detalhe_em = ?
            WHERE olt_id = ? AND porta = ? AND onu_id = ?""",
         (d["descricao"], d["distancia_m"], d["online_seg"] or None, _txt(d["ultima_entrada"]),
-         _txt(d["ultima_saida"]), d["causa_saida"], _txt(d["ultimo_dying_gasp"]), iso(agora_utc()),
-         olt.id, porta, onu_id),
+         _txt(d["ultima_saida"]), d["causa_saida"], _txt(d["ultimo_dying_gasp"]), _historico_json(d["historico"]),
+         iso(agora_utc()), olt.id, porta, onu_id),
     )
     _gravar_historico(c, olt.id, porta, onu_id, d["historico"])
 

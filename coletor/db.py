@@ -184,7 +184,8 @@ MIGRACOES = {
     "olt_status": [("sensores", "TEXT"), ("plataforma", "TEXT")],  # JSON (Datacom)
     # sn_desde: quando o serial atual apareceu nesta posição (troca de ONU zera o histórico dela).
     "onus": [("modelo_onu", "TEXT"), ("versao_onu", "TEXT"), ("sn_desde", "TEXT"),
-             ("portas_eth", "TEXT"), ("portas_eth_em", "TEXT")],  # portas_eth: JSON, lida sob demanda
+             ("portas_eth", "TEXT"), ("portas_eth_em", "TEXT"),  # portas_eth: JSON, lida sob demanda
+             ("historico_olt", "TEXT")],  # JSON: entradas/saídas que a própria OLT guarda (ZTE: 10)
     "pon_sfp": [("admin", "TEXT"), ("link", "TEXT")],  # estado da porta PON (Datacom)
 }
 
