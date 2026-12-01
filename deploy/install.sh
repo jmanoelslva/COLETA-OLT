@@ -242,6 +242,11 @@ done
 if systemctl list-unit-files "$SERVICE_NAME.service" 2>/dev/null | grep -q "$SERVICE_NAME.service"; then
   info "Parando $SERVICE_NAME temporariamente durante a atualização..."
   systemctl stop "$SERVICE_NAME" || true
+  # Porta pode demorar a liberar após o stop.
+  for _ in $(seq 1 15); do
+    ss -ltn "( sport = :$BACKEND_PORT )" 2>/dev/null | grep -q LISTEN || break
+    sleep 1
+  done
 fi
 if ss -ltn "( sport = :$BACKEND_PORT )" 2>/dev/null | grep -q LISTEN; then
   err "A porta $BACKEND_PORT já está em uso por outro processo. Rode de novo escolhendo outra porta."
