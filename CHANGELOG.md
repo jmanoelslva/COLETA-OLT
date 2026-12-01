@@ -16,6 +16,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
   `show interface gpon 1/1/<pon> onu <onu> ethernet`. O rodízio da Datacom não ganha comando extra.
 - Portas LAN lidas sozinhas ao abrir a ONU (só o comando das portas; ONU offline devolve a última leitura).
   Rotas `POST /api/olts/<id>/onus/<pon>/<onu>/portas` e, para o app técnico, `POST /api/integracao/onu/portas`.
+- Identificação da ONU com motivo da última queda, última queda, última subida, última falta de energia e
+  tempo online, cada um em sua linha.
+
+### Removido
+
+- Nota "O fundo mostra as faixas de crítico e atenção do sinal na ONU." do gráfico de sinal.
 
 ### Corrigido
 

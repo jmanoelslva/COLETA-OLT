@@ -185,7 +185,6 @@ export function Onu() {
                   />
                 )}
               </Estado>
-              <p className="nota">O fundo mostra as faixas de crítico e atenção do sinal na ONU.</p>
             </section>
 
             </div>
@@ -200,8 +199,11 @@ export function Onu() {
                 {(onu.line_profile || onu.service_profile) && (
                   <div><dt>Perfis</dt><dd>{[onu.line_profile, onu.service_profile].filter(Boolean).join(' · ')}</dd></div>
                 )}
-                <div><dt>Última queda</dt><dd>{dataOlt(onu.last_down)}{onu.last_down_cause ? ` (${textoOffline(onu.last_down_cause).replace(/^Offline,? ?/, '') || onu.last_down_cause})` : ''}</dd></div>
-                {onu.last_dying_gasp && <div><dt>Falta de energia</dt><dd>{dataOlt(onu.last_dying_gasp)}</dd></div>}
+                <div><dt>Motivo da última queda</dt><dd>{onu.last_down_cause ? (textoOffline(onu.last_down_cause).replace(/^Offline,? ?/, '') || onu.last_down_cause) : '—'}</dd></div>
+                <div><dt>Última queda</dt><dd>{dataOlt(onu.last_down)}</dd></div>
+                <div><dt>Última subida</dt><dd>{dataOlt(onu.last_up)}</dd></div>
+                <div><dt>Última falta de energia</dt><dd>{dataOlt(onu.last_dying_gasp)}</dd></div>
+                <div><dt>Tempo online</dt><dd>{onu.online && onu.online_seg != null ? duracao(onu.online_seg) : '—'}</dd></div>
                 <div><dt>Na OLT</dt><dd>{[onu.control_flag, onu.config_state, onu.match_state].filter(Boolean).map(v => estadoOlt(v!)).join(', ') || '—'}</dd></div>
               </dl>
             </section>
