@@ -22,6 +22,8 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Tela branca ao atualizar no celular: puxar para atualizar recarregava a página inteira e disparava com
   pouco arraste. Agora recarrega só os dados da tela, com o mesmo gesto do app técnico (arraste maior).
 - Erro ao montar uma tela mostra aviso com "Recarregar" em vez de tela branca.
+- **C-DATA:** RX na OLT "-inf" (OLT não mediu a ONU) vira sem leitura. Antes o diagnóstico mostrava
+  "RX OLT perde inf dB a mais que o RX ONU".
 
 ## [1.9.3] - 2026-11-30
 
