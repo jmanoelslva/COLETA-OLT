@@ -30,8 +30,8 @@ export function Onu() {
   const onuId = Number(n)
   const { limites, valores } = useParametros()
   const { olts } = useRede()
-  // Portas LAN: C-DATA e Datacom.
-  const comEth = ['cdata', 'datacom'].includes(olts?.find(o => o.id === id)?.fabricante ?? '')
+  // Portas LAN: C-DATA, Datacom e ZTE.
+  const comEth = ['cdata', 'datacom', 'zte'].includes(olts?.find(o => o.id === id)?.fabricante ?? '')
   const periodos = PERIODOS.filter(x => x.h <= 24 * (valores?.retencao_dias ?? 90))
   const [horas, setHoras] = useState(72)
   const [atualizando, setAtualizando] = useState(false)

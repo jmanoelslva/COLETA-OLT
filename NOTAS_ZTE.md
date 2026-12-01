@@ -32,6 +32,7 @@ captura de 29/11/2026 numa C610 V1.2.2 (placa GVGH de 16 portas no slot 3,
 | `show pon power olt-rx gpon_olt-1/3/P` | RX na OLT de toda a porta; offline = `no signal` |
 | `show pon power attenuation gpon_onu-...` | RX/TX na OLT e na ONU de uma ONU, com atenuação |
 | `show gpon onu detail-info gpon_onu-...` | Nome, descrição, distância (m), tempo online e as 10 últimas entradas/saídas com causa (`DyingGasp`, `LOS`) |
+| `show gpon remote-onu interface eth gpon_onu-<shelf>/<slot>/<pon>:<onu>` | Portas LAN: `Speed status` (`full-1000`, `full-100`, `unknown` sem cabo), `Operate status` (enable/disable), `Admin status` (lock = desativada) |
 | `show pon onu offline information gpon_olt-...` | Só contagem de quedas (dia/hora) |
 | `show alarm current` | Alarmes ativos: ID, código, nível, `occurred at HH:MM:SS MM-DD-AAAA`, texto com `(rack 1 shelf 1 slot 3 port 5 onu 25)` |
 | `show alarm history start-time MM-DD-AAAA HH:MM:SS` | Histórico desde a data: início e `cleared at` (fim). Sem filtro é enorme |

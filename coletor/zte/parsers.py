@@ -214,3 +214,22 @@ def relogio(saida: str) -> datetime | None:
     checar_erro(saida)
     m = re.search(r"(\d\d:\d\d:\d\d)\s+\S+\s+\w+\s+(\w+ \d+ \d{4})", saida)
     return datetime.strptime(f"{m[2]} {m[1]}", "%b %d %Y %H:%M:%S") if m else None
+
+
+def portas_eth(saida: str) -> list[dict]:
+    """`show gpon remote-onu interface eth gpon_onu-...` → portas LAN. Speed status "full-1000",
+    "half-100" ou "unknown" (sem cabo); Operate status enable/disable; Admin status lock = desativada."""
+    checar_erro(saida)
+    out = []
+    for bloco in re.split(r"^\s*(?=Interface\s*:)", saida, flags=re.M)[1:]:
+        n = re.search(r"Interface\s*:\s*\S*?(\d+)\s*$", bloco, re.M)
+        if not n:
+            continue
+        vel = re.match(r"(full|half)-(\d+)", _campo(bloco, "Speed status") or "", re.I)
+        operando = (_campo(bloco, "Operate status") or "").lower() == "enable"
+        travada = (_campo(bloco, "Admin status") or "").lower() == "lock"
+        out.append({"porta": int(n[1]), "tipo": None,
+                    "velocidade_mbps": int(vel[2]) if vel and operando else None,
+                    "duplex": vel[1].lower() if vel and operando else None,
+                    "link": "disabled" if travada else "up" if operando else "down"})
+    return out

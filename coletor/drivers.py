@@ -123,6 +123,7 @@ ZTE = Driver(
     consultar_onu=zte.consultar_onu,
     # O RX na OLT vem no `show pon power olt-rx` do ciclo de ONUs.
     coleta_rx_olt=False,
+    ler_portas_eth=zte.ler_portas_eth,
 )
 
 DRIVERS: dict[str, Driver] = {"cdata": CDATA, "datacom": DATACOM, "intelbras": INTELBRAS,

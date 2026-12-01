@@ -9,7 +9,7 @@ from datetime import datetime, timedelta, timezone
 
 from .. import alarmes as cat
 from ..cdata.parsers import ErroCli
-from ..coletas import EstadoOlt, _gravar_sfp
+from ..coletas import EstadoOlt, _gravar_sfp, ler_eth
 from ..config import OltConfig
 from ..db import Banco, agora_utc, iso, remover_ausentes
 from ..integracao import CODIGOS_QUEDA
@@ -154,6 +154,9 @@ def _gravar_onus(c, olt: OltConfig, porta: int, lista: list[dict], base: dict, a
                                             CASE WHEN onus.sn = excluded.sn THEN onus.last_down_cause END),
                  modelo_onu = COALESCE(excluded.modelo_onu, onus.modelo_onu), visto_em = excluded.visto_em,
                  detalhe_em = CASE WHEN onus.sn = excluded.sn THEN onus.detalhe_em END,
+                 last_dying_gasp = CASE WHEN onus.sn = excluded.sn THEN onus.last_dying_gasp END,
+                 portas_eth = CASE WHEN onus.sn = excluded.sn THEN onus.portas_eth END,
+                 portas_eth_em = CASE WHEN onus.sn = excluded.sn THEN onus.portas_eth_em END,
                  sn_desde = CASE WHEN onus.sn = excluded.sn THEN onus.sn_desde ELSE excluded.sn_desde END""",
             (olt.id, porta, o["onu_id"], b.get("sn"), o["run_state"], o["fase"], o["last_down_cause"],
              b.get("modelo"), agora_s, agora_s, agora_s),
@@ -254,7 +257,15 @@ def coletar_sistema(s: SessaoZte, olt: OltConfig, banco: Banco, estado: EstadoOl
     return {"portas_sfp": len(sfps), "placa": placa}
 
 
-def consultar_onu(s: SessaoZte, olt: OltConfig, banco: Banco, estado: EstadoOlt, porta: int, onu_id: int) -> dict:
+def ler_portas_eth(s: SessaoZte, olt: OltConfig, banco: Banco, estado: EstadoOlt, porta: int, onu_id: int) -> dict:
+    """Só as portas LAN (abrir a ONU); offline devolve a última leitura (ler_eth)."""
+    placa = _placa(s, olt, estado)
+    return ler_eth(banco, olt, porta, onu_id, lambda: p.portas_eth(
+        s.executar(f"show gpon remote-onu interface eth gpon_onu-{placa}/{porta}:{onu_id}", timeout=40)))
+
+
+def consultar_onu(s: SessaoZte, olt: OltConfig, banco: Banco, estado: EstadoOlt, porta: int, onu_id: int,
+                  eth: bool = False) -> dict:
     placa = _placa(s, olt, estado)
     onu = f"gpon_onu-{placa}/{porta}:{onu_id}"
     pon = f"gpon_olt-{placa}/{porta}"
@@ -273,5 +284,7 @@ def consultar_onu(s: SessaoZte, olt: OltConfig, banco: Banco, estado: EstadoOlt,
         if sg["rx_olt"] is not None:
             c.execute("INSERT INTO sinais_olt (olt_id, porta, onu_id, coletado_em, rx_olt) VALUES (?,?,?,?,?)",
                       (olt.id, porta, onu_id, agora_s, sg["rx_olt"]))
+    if eth:
+        ler_portas_eth(s, olt, banco, estado, porta, onu_id)
     return {"status": lista[0] if lista else None, "sinal": sg,
             "detalhe": {k: v for k, v in d.items() if k != "historico"}}

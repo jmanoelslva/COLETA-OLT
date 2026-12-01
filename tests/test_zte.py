@@ -49,6 +49,15 @@ def test_atenuacao_e_detalhe():
     assert p.detalhe("  Online Duration:      2d 3h 0m 5s\n")["online_seg"] == 2 * 86400 + 3 * 3600 + 5
 
 
+def test_portas_eth():
+    assert p.portas_eth(fx("eth")) == [
+        {"porta": 1, "tipo": None, "velocidade_mbps": 1000, "duplex": "full", "link": "up"}]
+    assert p.portas_eth(fx("eth_sem_cabo")) == [
+        {"porta": 1, "tipo": None, "velocidade_mbps": None, "duplex": None, "link": "down"}]
+    travada = fx("eth").replace("Admin status   : unlock", "Admin status   : lock")
+    assert p.portas_eth(travada)[0]["link"] == "disabled"
+
+
 def test_alarmes():
     ativos = p.alarmes(fx("alarmes"))
     assert len(ativos) == 18
@@ -91,6 +100,7 @@ RESPOSTAS = [
     (r"show card", "placas"), (r"show processor", "processador"), (r"show software", "software"),
     (r"show temperature detail 1", "temperatura"), (r"show optical-module-info gpon_olt-1/3/\d+", "sfp"),
     (r"show clock", "relogio"),
+    (r"show gpon remote-onu interface eth gpon_onu-1/3/4:\d+", "eth"),
 ]
 
 
@@ -161,6 +171,16 @@ def test_alarme_substitui_queda_do_detalhe(ambiente):
         zt._evento(c, "zt", a, False)
         chaves = [r[0] for r in c.execute("SELECT chave FROM alarmes_eventos")]
     assert chaves == ["7|alarme"]
+
+
+def test_consultar_onu_le_portas_lan(ambiente):
+    banco, olt, estado = ambiente
+    s = OltFalsa()
+    zt.consultar_onu(s, olt, banco, estado, 4, 1, eth=True)
+    assert "show gpon remote-onu interface eth gpon_onu-1/3/4:1" in s.comandos  # placa do `show card`
+    with banco.conexao() as c:
+        o = c.execute("SELECT portas_eth, portas_eth_em FROM onus WHERE onu_id = 1").fetchone()
+    assert '"velocidade_mbps": 1000' in o["portas_eth"] and o["portas_eth_em"]
 
 
 def test_coletar_alarmes(ambiente):

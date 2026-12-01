@@ -9,6 +9,8 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ### Adicionado
 
+- **Portas LAN da ONU na ZTE:** `show gpon remote-onu interface eth gpon_onu-<shelf>/<slot>/<pon>:<onu>`,
+  com shelf/slot da placa GPON do cadastro ou do `show card`.
 - **Portas LAN da ONU** (C-DATA e Datacom): "Ler agora na OLT" lê o estado de cada porta (conectada ou sem
   cabo, velocidade e duplex negociados, tipo GE/FE na C-DATA) e mostra no cartão "Portas LAN" da ONU.
   Porta Gigabit abaixo de 1000 Mbps ou em half duplex fica em atenção. A leitura fica guardada e some na
