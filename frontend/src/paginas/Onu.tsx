@@ -225,6 +225,8 @@ const NOME_TIPO: Record<string, string> = { GE: 'Gigabit', FE: '100 Mbps' }
 
 /** Portas LAN da ONU (lidas no "Ler agora na OLT"). */
 function PortasLan({ portas, em, online }: { portas: PortaEth[] | null; em: string | null; online: boolean }) {
+  // Linha só com "-": porta que a ONU não tem ou não informa.
+  const lidas = portas?.filter(pe => pe.link || pe.tipo)
   return (
     <section className="cartao cartao-lista" aria-label="Portas LAN">
       <h2>Portas LAN</h2>
@@ -232,8 +234,9 @@ function PortasLan({ portas, em, online }: { portas: PortaEth[] | null; em: stri
         <p className="nota">{online ? 'Toque em "Ler agora na OLT" para ver as portas LAN.' : 'A OLT só informa as portas com a ONU online.'}</p>
       ) : (
         <>
+          {!lidas?.length && <p className="nota">A ONU não informou o estado das portas.</p>}
           <dl className="linhas">
-            {portas.map(pe => {
+            {lidas?.map(pe => {
               const up = pe.link === 'up'
               // GE que negociou abaixo de 1000: cabo ou equipamento do cliente limitando.
               const lenta = up && pe.tipo === 'GE' && pe.velocidade_mbps != null && pe.velocidade_mbps < 1000
@@ -243,7 +246,7 @@ function PortasLan({ portas, em, online }: { portas: PortaEth[] | null; em: stri
                   <dt><span className={`ponto ${up ? (lenta || meia ? 'ponto-atencao' : 'ponto-ok') : 'ponto-cinza'}`} aria-hidden="true" /> LAN {pe.porta}</dt>
                   <dd>
                     {up ? `Conectada a ${pe.velocidade_mbps ?? '?'} Mbps${pe.duplex ? ` (${pe.duplex === 'full' ? 'full' : 'half'})` : ''}`
-                      : pe.link === 'down' ? 'Sem cabo conectado' : pe.link === 'disabled' ? 'Desativada na OLT' : 'Sem leitura'}
+                      : pe.link === 'disabled' ? 'Desativada na OLT' : 'Sem cabo conectado'}
                     {pe.tipo && <small className="sutil"> · porta {NOME_TIPO[pe.tipo] ?? pe.tipo}</small>}
                     {(lenta || meia) && <small className="ruim"> · verificar cabo e equipamento do cliente</small>}
                   </dd>
