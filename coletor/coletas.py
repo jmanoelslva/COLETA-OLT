@@ -204,6 +204,8 @@ def coletar_onus(s: SessaoCData, olt: OltConfig, banco: Banco, estado: EstadoOlt
                          descricao = COALESCE(excluded.descricao,
                                               CASE WHEN onus.sn = excluded.sn THEN onus.descricao END),
                          detalhe_em = CASE WHEN onus.sn = excluded.sn THEN onus.detalhe_em END,
+                         portas_eth = CASE WHEN onus.sn = excluded.sn THEN onus.portas_eth END,
+                         portas_eth_em = CASE WHEN onus.sn = excluded.sn THEN onus.portas_eth_em END,
                          sn_desde = CASE WHEN onus.sn = excluded.sn THEN onus.sn_desde ELSE excluded.sn_desde END""",
                     (olt.id, porta, o["onu_id"], o["sn"], o.get("descricao"), o["control_flag"], o["run_state"],
                      o["config_state"],
@@ -261,7 +263,8 @@ def _gravar_detalhe(banco: Banco, olt: OltConfig, d: dict) -> None:
         )
 
 
-def consultar_onu(s: SessaoCData, olt: OltConfig, banco: Banco, estado: EstadoOlt, porta: int, onu_id: int) -> dict:
+def consultar_onu(s: SessaoCData, olt: OltConfig, banco: Banco, estado: EstadoOlt, porta: int, onu_id: int,
+                  eth: bool = False) -> dict:
     """Leitura sob demanda de uma ONU (tela de detalhe → "Atualizar agora")."""
     d = p.ont_info_uma(s.executar(f"show ont info {porta} {onu_id}", VIEW_GPON))
     _gravar_detalhe(banco, olt, d)
@@ -269,7 +272,17 @@ def consultar_onu(s: SessaoCData, olt: OltConfig, banco: Banco, estado: EstadoOl
         sg = p.optical_uma(s.executar(f"show ont optical-info {porta} {onu_id}", VIEW_GPON))
     except p.ErroCli:
         sg = {"rx": None, "tx": None, "tensao": None, "bias": None, "temp": None}  # offline
+    # Portas LAN só com a ONU online; offline mantém a última leitura.
+    portas = None
+    if eth and d.get("run_state") == "online":
+        try:
+            portas = p.portas_eth(s.executar(f"show ont port state {porta} {onu_id} eth all", VIEW_GPON, timeout=30))
+        except p.ErroCli as e:
+            log.info("%s: portas ETH da ONU %s/%s não lidas: %s", olt.id, porta, onu_id, e)
     with banco.conexao() as c:
+        if portas is not None:
+            c.execute("UPDATE onus SET portas_eth = ?, portas_eth_em = ? WHERE olt_id = ? AND porta = ? AND onu_id = ?",
+                      (json.dumps(portas), iso(agora_utc()), olt.id, porta, onu_id))
         c.execute(
             "INSERT INTO sinais_onu (olt_id, porta, onu_id, coletado_em, rx, tx, tensao, bias, temp) "
             "VALUES (?,?,?,?,?,?,?,?,?)",

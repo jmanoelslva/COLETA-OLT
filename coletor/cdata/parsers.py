@@ -200,6 +200,18 @@ def optical_uma(saida: str) -> dict:
     }
 
 
+# "0/0 1  45  1    GE   1000        full   up  [disable]"; "-" = sem leitura.
+_LINHA_ETH = re.compile(r"(?m)^\s*\d+/\d+\s+\d+\s+\d+\s+(\d+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)")
+
+
+def portas_eth(saida: str) -> list[dict]:
+    """`show ont port state <porta> <id> eth all` → portas LAN da ONU (offline → ErroCli)."""
+    checar_erro(saida)
+    sem = lambda v: None if v == "-" else v  # noqa: E731
+    return [{"porta": int(n), "tipo": sem(tipo), "velocidade_mbps": _int(vel), "duplex": sem(duplex), "link": sem(link)}
+            for n, tipo, vel, duplex, link in _LINHA_ETH.findall(saida)]
+
+
 _LINHA_RX_OLT = re.compile(r"^\s*(\d+)\s+(-?\d+(?:\.\d+)?|--)\s*$")
 
 

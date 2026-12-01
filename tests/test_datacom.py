@@ -82,3 +82,12 @@ def test_equipamento():
     up = d.uptime(ler("datacom_uptime.txt"))
     assert up["uptime_s"] == ((40 * 24 + 12) * 60 + 31) * 60 and up["load1"] == 0.95
     assert d.contagem_global(ler("datacom_contagem.txt")) == {"total": 643, "nao_provisionadas": 0, "up": 615, "down": 28}
+
+
+def test_portas_eth_datacom():
+    assert d.portas_eth(ler("datacom_eth.txt")) == [
+        {"porta": 1, "tipo": None, "velocidade_mbps": 1000, "duplex": "full", "link": "up"},
+        {"porta": 2, "tipo": None, "velocidade_mbps": None, "duplex": None, "link": "down"},
+    ]
+    cem = "Physical interface  : ethernet 1, Disabled, Physical link is up\n  Status Negotiation: 100 Mbit/s Half-Duplex\n"
+    assert d.portas_eth(cem)[0] == {"porta": 1, "tipo": None, "velocidade_mbps": 100, "duplex": "half", "link": "disabled"}

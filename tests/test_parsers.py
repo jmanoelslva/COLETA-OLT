@@ -224,3 +224,14 @@ def test_compactar_sinais_em_media_por_hora(tmp_path):
         recentes = c.execute("SELECT COUNT(*) FROM sinais_onu WHERE coletado_em >= ?", (db.iso(novo),)).fetchone()[0]
     assert [(r[0], r[1]) for r in antigas] == [(db.iso(velho), -21.5)]
     assert recentes == 4  # últimos 7 dias ficam completos
+
+
+def test_portas_eth():
+    v1 = p.portas_eth(ler("eth_v1.txt"))
+    assert v1 == [{"porta": 1, "tipo": None, "velocidade_mbps": None, "duplex": None, "link": None},
+                  {"porta": 2, "tipo": "GE", "velocidade_mbps": None, "duplex": None, "link": "down"}]
+    v3 = p.portas_eth(ler("eth_v3.txt"))
+    assert v3[0] == {"porta": 1, "tipo": "GE", "velocidade_mbps": 1000, "duplex": "full", "link": "up"}
+    assert len(v3) == 2
+    with pytest.raises(p.ErroCli):
+        p.portas_eth("show ont port state 1 22 eth all\nerror:  ONU is not online !\nOLT#")

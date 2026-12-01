@@ -312,7 +312,8 @@ class Agendador:
 
     def consultar_onu(self, olt_id: str, porta: int, onu_id: int) -> Future:
         c = self._coletor(olt_id)
-        return c.pedir("onu", c.driver.consultar_onu, porta=porta, onu_id=onu_id)
+        extra = {"eth": True} if c.driver.portas_eth else {}
+        return c.pedir("onu", c.driver.consultar_onu, porta=porta, onu_id=onu_id, **extra)
 
     def status(self, olt_id: str) -> list[dict]:
         c = self.coletores.get(olt_id)

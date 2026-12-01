@@ -4,6 +4,8 @@ import { ROTULO_SEV } from '../formatos'
 import { Icone } from './Icone'
 
 /** Carrega dados e recarrega sozinho a cada `intervaloMs` (se dado). */
+export const EVENTO_ATUALIZAR = 'coletor:atualizar'
+
 export function useDados<T>(carregar: () => Promise<T>, deps: unknown[], intervaloMs?: number) {
   const [dados, setDados] = useState<T | null>(null)
   const [erro, setErro] = useState<string | null>(null)
@@ -22,6 +24,13 @@ export function useDados<T>(carregar: () => Promise<T>, deps: unknown[], interva
       setCarregando(false)
     }
   }, [])
+
+  // Puxar para atualizar (main.tsx): cada tela aberta recarrega os próprios dados.
+  useEffect(() => {
+    const aoPuxar = (e: Event) => (e as CustomEvent<Promise<void>[]>).detail.push(recarregar())
+    window.addEventListener(EVENTO_ATUALIZAR, aoPuxar)
+    return () => window.removeEventListener(EVENTO_ATUALIZAR, aoPuxar)
+  }, [recarregar])
 
   useEffect(() => {
     setDados(null)

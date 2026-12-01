@@ -55,6 +55,10 @@ export interface Alarme {
   codigos?: string[]; agrupado?: boolean
 }
 
+export interface PortaEth {
+  porta: number; tipo: string | null; velocidade_mbps: number | null; duplex: string | null; link: string | null
+}
+
 export interface Onu {
   olt_id: string; porta: number; onu_id: number; sn: string | null; descricao: string | null
   control_flag: string | null; run_state: string | null; config_state: string | null; match_state: string | null
@@ -62,6 +66,7 @@ export interface Onu {
   last_up: string | null; last_down: string | null; last_dying_gasp: string | null; online_seg: number | null
   line_profile: string | null; service_profile: string | null; detalhe_em: string | null; visto_em: string
   modelo_onu?: string | null; versao_onu?: string | null
+  portas_eth?: PortaEth[] | null; portas_eth_em?: string | null
   rx: number | null; tx: number | null; temp: number | null; tensao: number | null; bias: number | null
   sinal_em: string | null; rx_olt: number | null; rx_olt_em: string | null
   rx_media_7d: number | null; eventos_1h: number; sfp_tx: number | null

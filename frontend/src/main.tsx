@@ -1,7 +1,8 @@
-import { StrictMode, useCallback, useState, type ReactNode } from 'react'
+import { Component, StrictMode, useCallback, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter, Link, Route, Routes, useLocation } from 'react-router-dom'
 import { Avisos } from './componentes/Aviso'
+import { EVENTO_ATUALIZAR } from './componentes/comum'
 import { aplicarAparencia, aplicarCorMarca, useEmpresa, FolhaConfiguracoes, iniciais, useUsuario } from './componentes/Aparencia'
 import { ProvedorCabecalho, useDadosCabecalho } from './componentes/cabecalho'
 import { Icone, type NomeIcone } from './componentes/Icone'
@@ -91,7 +92,7 @@ function Moldura({ children }: { children: ReactNode }) {
           </span>
           {cab?.acao}
         </header>
-        {children}
+        <ProtecaoErro>{children}</ProtecaoErro>
       </div>
       <nav className="navegacao" aria-label="Menu">
         <ItensMenu />
@@ -103,6 +104,26 @@ function Moldura({ children }: { children: ReactNode }) {
       <Avisos />
     </div>
   )
+}
+
+/** Erro de render vira aviso com Recarregar em vez de tela branca. */
+class ProtecaoErro extends Component<{ children: ReactNode }, { erro: boolean }> {
+  state = { erro: false }
+  static getDerivedStateFromError() { return { erro: true } }
+  componentDidCatch(e: unknown) { console.error(e) }
+  render() {
+    if (!this.state.erro) return this.props.children
+    return (
+      <main className="pagina">
+        <div className="aviso aviso-erro" role="alert">
+          <div>
+            <p>Esta tela falhou ao abrir.</p>
+            <button className="botao-sec" onClick={() => window.location.reload()}>Recarregar</button>
+          </div>
+        </div>
+      </main>
+    )
+  }
 }
 
 function App() {
@@ -140,7 +161,8 @@ for (const ev of ['gesturestart', 'gesturechange', 'gestureend']) {
 document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault() }, { passive: false })
 
 // Puxar para atualizar próprio: o do navegador arrasta a barra fixa (desligado por overscroll-behavior no CSS).
-const LIMIAR_PX = 80
+// Como no app técnico: indicador anda metade do dedo e aciona com 64 px (128 px de arraste).
+const LIMIAR_PX = 64
 const indicador = document.createElement('div')
 indicador.className = 'puxar'
 indicador.setAttribute('aria-hidden', 'true')
@@ -156,13 +178,13 @@ const dentroDeRolagemPropria = (alvo: EventTarget | null) => {
   return false
 }
 document.addEventListener('touchstart', e => {
-  inicioY = window.scrollY <= 0 && e.touches.length === 1 && !dentroDeRolagemPropria(e.target) ? e.touches[0].clientY : null
+  inicioY = !atualizando && window.scrollY <= 0 && e.touches.length === 1 && !dentroDeRolagemPropria(e.target) ? e.touches[0].clientY : null
   puxado = 0
 }, { passive: true })
 document.addEventListener('touchmove', e => {
   if (inicioY === null) return
-  puxado = Math.max(0, e.touches[0].clientY - inicioY)
-  if (window.scrollY > 0 || puxado <= 0) { inicioY = null; puxado = 0 }
+  puxado = Math.max(0, (e.touches[0].clientY - inicioY) * 0.5)
+  if (e.touches.length > 1 || window.scrollY > 0 || puxado <= 0) { inicioY = null; puxado = 0 }
   // Cancela o gesto nativo enquanto puxa (iPhone sem overscroll-behavior arrastaria a página).
   else e.preventDefault()
   const p = Math.min(puxado / LIMIAR_PX, 1)
@@ -170,17 +192,27 @@ document.addEventListener('touchmove', e => {
   indicador.style.opacity = String(p)
   indicador.classList.toggle('pronto', p >= 1)
 }, { passive: false })
-document.addEventListener('touchend', () => {
-  if (inicioY !== null && puxado >= LIMIAR_PX) {
-    indicador.classList.add('girando')
-    window.location.reload()
-    return
-  }
+let atualizando = false
+const recolher = () => {
   inicioY = null
+  puxado = 0
   indicador.style.opacity = '0'
   indicador.style.transform = ''
-  indicador.classList.remove('pronto')
-}, { passive: true })
+  indicador.classList.remove('pronto', 'girando')
+}
+// Sem reload da página: cada tela recarrega os dados (useDados), sem tela branca.
+const soltar = () => {
+  if (atualizando) return
+  if (inicioY === null || puxado < LIMIAR_PX) { recolher(); return }
+  inicioY = null
+  atualizando = true
+  indicador.classList.add('girando')
+  const pendentes: Promise<void>[] = []
+  window.dispatchEvent(new CustomEvent(EVENTO_ATUALIZAR, { detail: pendentes }))
+  Promise.allSettled(pendentes).finally(() => { atualizando = false; recolher() })
+}
+document.addEventListener('touchend', soltar, { passive: true })
+document.addEventListener('touchcancel', () => { if (!atualizando) recolher() }, { passive: true })
 
 createRoot(document.getElementById('raiz')!).render(
   <StrictMode>

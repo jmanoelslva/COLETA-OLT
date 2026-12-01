@@ -1,0 +1,16 @@
+show interface gpon 1/1/1 onu 10 ethernet
+Physical interface  : ethernet 1, Enabled, Physical link is up
+  GPON Information  : gpon-1/1/1, ONU 10
+  Link-level type   : Ethernet
+  Speed/Duplex      : Auto
+  Status Negotiation: 1 Gbit/s Full-Duplex
+  Native VLAN/CoS   : 1/0
+  MAC limit         : Unlimited
+Physical interface  : ethernet 2, Enabled, Physical link is down
+  GPON Information  : gpon-1/1/1, ONU 10
+  Link-level type   : Ethernet
+  Speed/Duplex      : Auto
+  Status Negotiation:  
+  Native VLAN/CoS   : 1/0
+  MAC limit         : Unlimited
+OLT# 

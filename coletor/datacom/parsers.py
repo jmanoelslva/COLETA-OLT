@@ -313,3 +313,21 @@ def uptime(saida: str) -> dict:
     la = re.search(r"load average:\s*([\d.]+),\s*([\d.]+),\s*([\d.]+)", saida)
     return {"uptime_s": seg, "load1": float(la[1]) if la else None, "load5": float(la[2]) if la else None,
             "load15": float(la[3]) if la else None}
+
+
+# "Physical interface  : ethernet 1, Enabled, Physical link is up" + bloco até a próxima porta.
+_ETH = re.compile(r"Physical interface\s*:\s*ethernet\s+(\d+),\s*(\w+),\s*Physical link is (\w+)(.*?)(?=Physical interface|\Z)", re.S)
+_NEGOCIADO = re.compile(r"Status Negotiation\s*:\s*(\d+)\s*(G|M)bit/s\s+(\w+)-Duplex", re.I)
+
+
+def portas_eth(saida: str) -> list[dict]:
+    """`show interface gpon 1/1/<p> onu <id> ethernet` → portas LAN (DmOS não informa o tipo GE/FE)."""
+    checar_erro(saida)
+    out = []
+    for n, admin, link, resto in _ETH.findall(saida):
+        m = _NEGOCIADO.search(resto)
+        out.append({"porta": int(n), "tipo": None,
+                    "velocidade_mbps": int(m[1]) * (1000 if m[2].upper() == "G" else 1) if m else None,
+                    "duplex": m[3].lower() if m else None,
+                    "link": "disabled" if admin.lower() == "disabled" else link.lower()})
+    return out

@@ -148,6 +148,8 @@ def coletar_onus(s: SessaoDatacom, olt: OltConfig, banco: Banco, estado: EstadoO
                          sn = excluded.sn, descricao = excluded.descricao, run_state = excluded.run_state,
                          last_down_cause = excluded.last_down_cause, visto_em = excluded.visto_em,
                          detalhe_em = CASE WHEN onus.sn = excluded.sn THEN onus.detalhe_em END,
+                         portas_eth = CASE WHEN onus.sn = excluded.sn THEN onus.portas_eth END,
+                         portas_eth_em = CASE WHEN onus.sn = excluded.sn THEN onus.portas_eth_em END,
                          sn_desde = CASE WHEN onus.sn = excluded.sn THEN onus.sn_desde ELSE excluded.sn_desde END""",
                     (olt.id, porta, o["onu_id"], o["sn"], o["descricao"], o["run_state"], o["last_down_cause"],
                      agora, agora, agora),
@@ -179,7 +181,8 @@ def _local(dt: datetime | None) -> str | None:
     return dt.strftime("%Y-%m-%d %H:%M:%S") if dt else None
 
 
-def coletar_onu(s: SessaoDatacom, olt: OltConfig, banco: Banco, estado: EstadoOlt, porta: int, onu_id: int) -> dict:
+def coletar_onu(s: SessaoDatacom, olt: OltConfig, banco: Banco, estado: EstadoOlt, porta: int, onu_id: int,
+                eth: bool = False) -> dict:
     """Detalhe + RSSI de uma ONU (rodízio e "Ler agora"). Registra a queda se a
     hora da última queda mudou desde a visita anterior."""
     try:
@@ -190,6 +193,13 @@ def coletar_onu(s: SessaoDatacom, olt: OltConfig, banco: Banco, estado: EstadoOl
             raise OnuAusente(f"a ONU {porta}/{onu_id} não existe mais na OLT (trocada ou removida)") from None
         raise
     rx_olt = p.rssi(s.executar(f"show interface gpon 1/1/{porta} onu {onu_id} rssi")) if d["run_state"] == "online" else None
+    # Portas LAN só no "Ler agora" (o rodízio não paga mais um comando por ONU).
+    portas = None
+    if eth and d["run_state"] == "online":
+        try:
+            portas = p.portas_eth(s.executar(f"show interface gpon 1/1/{porta} onu {onu_id} ethernet"))
+        except p.ErroCli as e:
+            log.info("%s: portas ETH da ONU %s/%s não lidas: %s", olt.id, porta, onu_id, e)
     agora = agora_utc()
     agora_s = iso(agora)
     fuso = d["last_down_dt"].tzinfo if d["last_down_dt"] else timezone(timedelta(hours=-3))
@@ -209,6 +219,9 @@ def coletar_onu(s: SessaoDatacom, olt: OltConfig, banco: Banco, estado: EstadoOl
         )
         c.execute("INSERT INTO sinais_onu (olt_id, porta, onu_id, coletado_em, rx, tx) VALUES (?,?,?,?,?,?)",
                   (olt.id, porta, onu_id, agora_s, d["rx"], d["tx"]))
+        if portas is not None:
+            c.execute("UPDATE onus SET portas_eth = ?, portas_eth_em = ? WHERE olt_id = ? AND porta = ? AND onu_id = ?",
+                      (json.dumps(portas), agora_s, olt.id, porta, onu_id))
         if rx_olt is not None:
             c.execute("INSERT INTO sinais_olt (olt_id, porta, onu_id, coletado_em, rx_olt) VALUES (?,?,?,?,?)",
                       (olt.id, porta, onu_id, agora_s, rx_olt))
