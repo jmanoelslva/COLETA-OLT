@@ -12,6 +12,7 @@ from ..cdata.parsers import ErroCli
 from ..coletas import EstadoOlt, _gravar_sfp
 from ..config import OltConfig
 from ..db import Banco, agora_utc, iso, remover_ausentes
+from ..integracao import CODIGOS_QUEDA
 from . import parsers as p
 from .sessao import SessaoZte
 
@@ -20,6 +21,9 @@ log = logging.getLogger(__name__)
 FUSO = timezone(timedelta(hours=-3))
 DETALHES_POR_CICLO = 40
 NIVEL = {1: "critico", 2: "maior", 3: "menor", 4: "menor", 5: "info"}
+# Mesma queda vista no alarme e no detail-info: tolerância entre as horas.
+JANELA_S = 180
+CAUSA_MSG = {"dying-gasp": "Dying gasp", "LOS": "LOS"}
 
 
 def _placa(s: SessaoZte, olt: OltConfig, estado: EstadoOlt) -> str:
@@ -48,9 +52,51 @@ def _classificar(a: dict) -> tuple[cat.Classificacao, str]:
     return cl, (NIVEL.get(a["nivel"], "menor") if cl.codigo == "outro" else cl.severidade)
 
 
+def _vizinhos(olt_id: str, porta, onu_id, quando: datetime, acao: str, so_detalhe: bool) -> tuple[str, tuple]:
+    """WHERE de eventos de queda/volta da mesma ONU a até JANELA_S do instante (hora local)."""
+    return ("FROM alarmes_eventos WHERE olt_id = ? AND porta = ? AND onu_id = ? AND acao = ? "
+            f"AND codigo IN ({','.join('?' * len(CODIGOS_QUEDA))}) AND data_utc BETWEEN ? AND ?"
+            + (" AND chave LIKE 'detalhe|%'" if so_detalhe else "")), \
+        (olt_id, porta, onu_id, acao, *CODIGOS_QUEDA, iso(_utc(quando - timedelta(seconds=JANELA_S))),
+         iso(_utc(quando + timedelta(seconds=JANELA_S))))
+
+
+def _gravar_historico(c, olt_id: str, porta: int, onu_id: int, hist: list[dict]) -> int:
+    """Entradas/saídas do detail-info viram quedas e voltas, sem repetir as do histórico de alarmes."""
+    novos = 0
+    for h in hist:
+        for quando, acao in ((h["saiu"], "alarme"), (h["entrou"], "normalizou")):
+            if not quando:
+                continue
+            sql, args = _vizinhos(olt_id, porta, onu_id, quando, acao, False)
+            if c.execute(f"SELECT 1 {sql} LIMIT 1", args).fetchone():
+                continue
+            if acao == "alarme":
+                causa = p.causa_queda(h["causa"])
+                msg = f"ONU caiu ({CAUSA_MSG.get(causa, causa or 'motivo desconhecido')})"
+            else:
+                msg = "ONU voltou"
+            cl = cat.classificar(msg)
+            novos += c.execute(
+                """INSERT OR IGNORE INTO alarmes_eventos
+                   (olt_id, chave, data_olt, data_utc, data_estimada, porta, onu_id, uni, mensagem, codigo, acao,
+                    severidade, visto_em)
+                   VALUES (?,?,?,?,0,?,?,NULL,?,?,?,?,?)""",
+                (olt_id, f"detalhe|{porta}|{onu_id}|{_txt(quando)}|{acao}", _txt(quando), iso(_utc(quando)),
+                 porta, onu_id, msg, cl.codigo, acao, "info" if acao == "normalizou" else cl.severidade,
+                 iso(agora_utc())),
+            ).rowcount
+    return novos
+
+
 def _evento(c, olt_id: str, a: dict, normalizou: bool) -> int:
     cl, sev = _classificar(a)
     quando = a["fim"] if normalizou else a["inicio"]
+    # Alarme tem a hora exata: substitui a mesma queda/volta vinda do detail-info.
+    if quando and a["onu_id"] is not None and cl.codigo in CODIGOS_QUEDA:
+        sql, args = _vizinhos(olt_id, a["porta"], a["onu_id"], quando,
+                              "normalizou" if normalizou else "alarme", True)
+        c.execute(f"DELETE {sql}", args)
     return c.execute(
         """INSERT OR IGNORE INTO alarmes_eventos
            (olt_id, chave, data_olt, data_utc, data_estimada, porta, onu_id, uni, mensagem, codigo, acao,
@@ -148,11 +194,14 @@ def _gravar_detalhe(c, olt: OltConfig, porta: int, onu_id: int, d: dict) -> None
     c.execute(
         """UPDATE onus SET descricao = COALESCE(?, descricao), distancia_m = COALESCE(?, distancia_m),
                online_seg = ?, last_up = ?, last_down = ?,
-               last_down_cause = COALESCE(last_down_cause, ?), detalhe_em = ?
+               last_down_cause = COALESCE(?, last_down_cause),
+               last_dying_gasp = COALESCE(?, last_dying_gasp), detalhe_em = ?
            WHERE olt_id = ? AND porta = ? AND onu_id = ?""",
         (d["descricao"], d["distancia_m"], d["online_seg"] or None, _txt(d["ultima_entrada"]),
-         _txt(d["ultima_saida"]), d["causa_saida"], iso(agora_utc()), olt.id, porta, onu_id),
+         _txt(d["ultima_saida"]), d["causa_saida"], _txt(d["ultimo_dying_gasp"]), iso(agora_utc()),
+         olt.id, porta, onu_id),
     )
+    _gravar_historico(c, olt.id, porta, onu_id, d["historico"])
 
 
 def _completar_detalhes(s: SessaoZte, olt: OltConfig, banco: Banco, placa: str) -> None:

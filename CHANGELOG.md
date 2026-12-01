@@ -17,7 +17,10 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Portas LAN lidas sozinhas ao abrir a ONU (só o comando das portas; ONU offline devolve a última leitura).
   Rotas `POST /api/olts/<id>/onus/<pon>/<onu>/portas` e, para o app técnico, `POST /api/integracao/onu/portas`.
 - Identificação da ONU com motivo da última queda, última queda, última subida, última falta de energia e
-  tempo online, cada um em sua linha.
+  tempo online, cada um em sua linha. Tempo online em dias, horas, minutos e segundos.
+- **ZTE:** as 10 últimas entradas e saídas do `show gpon onu detail-info` viram quedas e voltas no histórico
+  da ONU. A mesma queda vinda do histórico de alarmes (até 3 min de diferença) não se repete; o alarme,
+  com hora exata, prevalece.
 
 ### Removido
 
@@ -30,6 +33,8 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Erro ao montar uma tela mostra aviso com "Recarregar" em vez de tela branca.
 - **C-DATA:** RX na OLT "-inf" (OLT não mediu a ONU) vira sem leitura. Antes o diagnóstico mostrava
   "RX OLT perde inf dB a mais que o RX ONU".
+- **ZTE:** última falta de energia preenchida pela saída `DyingGasp` mais recente do detail-info; motivo da
+  última queda agora é o da queda mais recente (antes mantinha o primeiro gravado). Tempo online aceita dias.
 
 ## [1.9.3] - 2026-11-30
 

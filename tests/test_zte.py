@@ -45,6 +45,8 @@ def test_atenuacao_e_detalhe():
     los = p.detalhe(fx("detalhe_los"))
     assert (los["fase"], los["distancia_m"], los["causa_saida"]) == ("LOS", 3784, "LOS")
     assert len(los["historico"]) == 10
+    assert los["ultimo_dying_gasp"] == datetime(2026, 9, 29, 11, 7, 3)
+    assert p.detalhe("  Online Duration:      2d 3h 0m 5s\n")["online_seg"] == 2 * 86400 + 3 * 3600 + 5
 
 
 def test_alarmes():
@@ -126,6 +128,39 @@ def test_coletar_onus(ambiente):
         n_olt = c.execute("SELECT COUNT(*) FROM sinais_olt").fetchone()[0]
     assert (o6["run_state"], o6["last_down_cause"], o6["distancia_m"]) == ("offline", "LOS", 3784)
     assert o6["detalhe_em"] is not None and n_olt == 20
+
+
+def test_detalhe_grava_energia_motivo_e_historico(ambiente):
+    banco, olt, _ = ambiente
+    d = p.detalhe(fx("detalhe_los"))
+    with banco.conexao() as c:
+        c.execute("INSERT INTO onus (olt_id, porta, onu_id, last_down_cause, primeiro_visto, visto_em) "
+                  "VALUES ('zt', 4, 6, 'dying-gasp', 'x', 'x')")
+        # Mesma queda já vinda do histórico de alarmes (hora exata, 20 s de diferença): não repete.
+        c.execute("INSERT INTO alarmes_eventos (olt_id, chave, data_olt, data_utc, data_estimada, porta, onu_id, "
+                  "mensagem, codigo, acao, severidade, visto_em) VALUES ('zt', '99|alarme', '2026-09-29 13:34:32', "
+                  "'2026-09-29T16:34:32Z', 0, 4, 6, 'GPON alarm link olt losi(lobi)', 'losi', 'alarme', 'critico', "
+                  "'2026-09-29T16:35:00Z')")
+        zt._gravar_detalhe(c, olt, 4, 6, d)
+        zt._gravar_detalhe(c, olt, 4, 6, d)  # releitura não duplica
+        o = c.execute("SELECT last_down_cause, last_dying_gasp, last_down FROM onus WHERE onu_id = 6").fetchone()
+        ev = c.execute("SELECT acao, codigo FROM alarmes_eventos WHERE chave LIKE 'detalhe|%'").fetchall()
+    assert (o["last_down_cause"], o["last_dying_gasp"], o["last_down"]) == (
+        "LOS", "2026-09-29 11:07:03", "2026-09-29 13:34:12")
+    assert sum(e["acao"] == "alarme" for e in ev) == 9 and sum(e["acao"] == "normalizou" for e in ev) == 10
+    assert {e["codigo"] for e in ev if e["acao"] == "alarme"} == {"dgi"}
+
+
+def test_alarme_substitui_queda_do_detalhe(ambiente):
+    banco, olt, _ = ambiente
+    with banco.conexao() as c:
+        zt._gravar_historico(c, "zt", 4, 6, [{"entrou": None, "saiu": datetime(2026, 9, 29, 13, 34, 12),
+                                              "causa": "LOSi"}])
+        a = {"id": 7, "inicio": datetime(2026, 9, 29, 13, 34, 40), "fim": None, "porta": 4, "onu_id": 6,
+             "mensagem": "GPON alarm link olt losi(lobi)", "nivel": 1}
+        zt._evento(c, "zt", a, False)
+        chaves = [r[0] for r in c.execute("SELECT chave FROM alarmes_eventos")]
+    assert chaves == ["7|alarme"]
 
 
 def test_coletar_alarmes(ambiente):

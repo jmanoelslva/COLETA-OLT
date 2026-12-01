@@ -59,6 +59,16 @@ export function duracao(seg: number | null | undefined): string {
   return `${m} min`
 }
 
+// Segundos → "2 d 3 h 15 min 8 s" (unidades zeradas saem).
+export function duracaoCompleta(seg: number | null | undefined): string {
+  if (seg == null || seg < 0) return '—'
+  const partes: [number, string][] = [
+    [Math.floor(seg / 86400), 'd'], [Math.floor((seg % 86400) / 3600), 'h'],
+    [Math.floor((seg % 3600) / 60), 'min'], [Math.floor(seg % 60), 's'],
+  ]
+  return partes.filter(([n]) => n).map(([n, u]) => `${n} ${u}`).join(' ') || '0 s'
+}
+
 // Vírgula decimal, como no resto do app (93,4%).
 export function dbm(v: number | null | undefined): string {
   return v == null ? '—' : v.toFixed(2).replace('.', ',')

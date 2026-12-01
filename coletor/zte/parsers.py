@@ -97,7 +97,10 @@ def detalhe(saida: str) -> dict:
     """`show gpon onu detail-info gpon_onu-...` → nome, distância, tempo online e últimas
     entradas/saídas (até 10, com causa)."""
     checar_erro(saida)
-    dur = re.search(r"Online Duration:\s*(\d+)h\s*(\d+)m\s*(\d+)s", saida)
+    # "143h 55m 57s"; aceita dias ("3d 4h ...").
+    dur = re.search(r"Online Duration:[ \t]*([\ddhms \t]+)", saida)
+    _UN = {"d": 86400, "h": 3600, "m": 60, "s": 1}
+    seg = sum(int(n) * _UN[u] for n, u in re.findall(r"(\d+)\s*([dhms])", dur[1])) if dur else None
     dist = re.search(r"ONU Distance:\s*(\d+)\s*m", saida)
     hist = []
     for m in re.finditer(r"^\s*\d+\s+(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)\s+(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d)\s*(\S*)\s*$",
@@ -114,11 +117,13 @@ def detalhe(saida: str) -> dict:
     return {
         "descricao": rotulo,
         "distancia_m": int(dist[1]) if dist else None,
-        "online_seg": (int(dur[1]) * 3600 + int(dur[2]) * 60 + int(dur[3])) if dur else None,
+        "online_seg": seg,
         "fase": _campo(saida, "Phase state"),
         "ultima_entrada": max((h["entrou"] for h in hist if h["entrou"]), default=None),
         "ultima_saida": ultima_saida["saiu"] if ultima_saida else None,
         "causa_saida": causa_queda(ultima_saida["causa"]) if ultima_saida else None,
+        "ultimo_dying_gasp": max((h["saiu"] for h in hist if h["saiu"] and causa_queda(h["causa"]) == "dying-gasp"),
+                                 default=None),
         "historico": hist,
     }
 

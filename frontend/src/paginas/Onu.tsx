@@ -4,7 +4,7 @@ import { api } from '../api'
 import { GraficoSinal } from '../componentes/GraficoSinal'
 import { Berco } from '../componentes/Berco'
 import { BotaoCopiar, Estado, Regua, useDados } from '../componentes/comum'
-import { ROTULO_CLASSE, ROTULO_MOTIVO, dataOlt, dbm, duracao, estadoOlt, ha, haDataOlt, motivoOffline, num, textoOffline, type MotivoOffline } from '../formatos'
+import { ROTULO_CLASSE, ROTULO_MOTIVO, dataOlt, dbm, duracao, duracaoCompleta, estadoOlt, ha, haDataOlt, motivoOffline, num, textoOffline, type MotivoOffline } from '../formatos'
 import { useParametros } from '../parametros'
 import { AbaHistorico } from './abas/AbaHistorico'
 import { useCabecalho } from '../componentes/cabecalho'
@@ -203,7 +203,7 @@ export function Onu() {
                 <div><dt>Última queda</dt><dd>{dataOlt(onu.last_down)}</dd></div>
                 <div><dt>Última subida</dt><dd>{dataOlt(onu.last_up)}</dd></div>
                 <div><dt>Última falta de energia</dt><dd>{dataOlt(onu.last_dying_gasp)}</dd></div>
-                <div><dt>Tempo online</dt><dd>{onu.online && onu.online_seg != null ? duracao(onu.online_seg) : '—'}</dd></div>
+                <div><dt>Tempo online</dt><dd>{onu.online && onu.online_seg != null ? duracaoCompleta(onu.online_seg) : '—'}</dd></div>
                 <div><dt>Na OLT</dt><dd>{[onu.control_flag, onu.config_state, onu.match_state].filter(Boolean).map(v => estadoOlt(v!)).join(', ') || '—'}</dd></div>
               </dl>
             </section>
