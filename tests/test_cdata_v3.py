@@ -41,6 +41,12 @@ def test_optical_todas_traz_rx_olt():
     assert 20 < s1["temp"] < 60 and 3 < s1["tensao"] < 3.6 and 5 < s1["bias"] < 30
 
 
+def test_optical_todas_rx_olt_inf_vira_sem_leitura():
+    saida = "ONT  Rx(dBm)  Tx(dBm)  OLT Rx(dBm)  Temp  V  mA\n19  -21.30  2.10  -inf  40.0  3.30  10.0\n"
+    s = p.optical_todas(saida, porta=3)[0]
+    assert s["rx_olt"] is None and s["rx"] == -21.3
+
+
 def test_optical_uma():
     s = p.optical_uma(ler("v3_optical_uma.txt"))
     assert s["onu_id"] == 1 and s["rx"] is not None and s["rx_olt"] is not None

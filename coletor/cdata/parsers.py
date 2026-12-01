@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 import re
 from datetime import datetime
 
@@ -30,9 +31,11 @@ def _num(v: str | None) -> float | None:
     if not v or v.startswith("-") and set(v) == {"-"}:
         return None
     try:
-        return float(v)
+        n = float(v)
     except ValueError:
         return None
+    # OLT manda "-inf" quando não mede o RX da ONU: sem leitura.
+    return n if math.isfinite(n) else None
 
 
 def _int(v: str | None) -> int | None:
