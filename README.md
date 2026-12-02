@@ -2,8 +2,8 @@
 
 Serviço que entra nas OLTs por SSH, coleta alarmes, sinais das ONUs e
 saúde do equipamento, guarda o histórico em SQLite e mostra tudo numa
-interface web pensada para o técnico em campo. Depois será integrado ao
-app técnico pela API.
+interface web pensada para o técnico em campo. Integrado ao app técnico
+pela API (histórico do sinal, quedas e portas LAN).
 
 Fabricantes suportados: **C-DATA FD16xx** (testado na FD1616GS), **Datacom
 DmOS** (testado no DM4610, DmOS 12.6), **Intelbras GPON 8820i** (firmware
@@ -68,7 +68,9 @@ git clone https://github.com/jmanoelslva/COLETA-OLT.git /tmp/coleta-olt
 sudo bash /tmp/coleta-olt/deploy/install.sh
 ```
 
-O servidor precisa ter o IP liberado no SSH das OLTs.
+O servidor precisa ter o IP liberado no SSH das OLTs. Para atualizar, rode o mesmo
+`install.sh`: ele baixa a versão nova antes das perguntas e recomeça sozinho se o próprio
+instalador mudou; se parar no meio, o serviço volta a subir com a versão anterior.
 
 ## Rodando local
 
@@ -131,6 +133,7 @@ Testes: `python -m pytest`.
 | GET | `/api/olts/{id}/onus?porta=&busca=` | ONUs com sinal, classes e alertas |
 | GET | `/api/olts/{id}/onus/{porta}/{onu}` | uma ONU |
 | POST | `/api/olts/{id}/onus/{porta}/{onu}/atualizar` | lê a ONU na OLT agora |
+| POST | `/api/olts/{id}/onus/{porta}/{onu}/portas` | lê só as portas LAN da ONU (offline: última leitura) |
 | GET | `/api/olts/{id}/onus/{porta}/{onu}/sinais?horas=` | série histórica |
 | POST | `/api/olts/{id}/coletar/{alarmes\|sistema\|onus\|rx_olt}?porta=` | força uma coleta |
 | GET/PUT | `/api/parametros` | intervalos, faixas, retenção (PUT só admin) |
@@ -153,9 +156,11 @@ não usa o login do técnico nem o `X-Api-Token`.
 | GET | `/api/integracao/onu?sn=&horas=72` | ONU avaliada, sinais (RX/TX da ONU e RX na OLT), quedas com motivo/hora/duração, eventos, alarmes ativos e situação da PON |
 | GET | `/api/integracao/onu?olt=&porta=&onu_id=` | o mesmo, pela posição (`olt` = id ou nome, como o `olt_name` do Controllr) |
 | POST | `/api/integracao/onu/atualizar?sn=` | lê só essa ONU na OLT agora e devolve o mesmo conteúdo |
+| POST | `/api/integracao/onu/portas?sn=` | portas LAN da ONU (lidas na OLT; offline, a última leitura) |
 
 Se a ONU foi trocada na mesma posição, o histórico começa na troca
-(`historico_desde`), para não misturar o sinal do aparelho antigo.
+(`historico_desde`), para não misturar o sinal do aparelho antigo. Na ZTE, `onu.historico_olt`
+traz as últimas entradas e saídas que a própria OLT guarda.
 
 ## Versões
 

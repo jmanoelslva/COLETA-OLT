@@ -7,25 +7,26 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não lançado]
 
+## [1.10.0] - 2026-12-02
+
 ### Adicionado
 
-- **ZTE:** as 10 entradas e saídas que a OLT guarda ficam na ONU (`historico_olt`) para o app técnico, que as
-  junta às quedas do Coletor numa lista só.
-- **Portas LAN da ONU na VSOL:** `show onu <onu> eth` dentro de `interface gpon 0/<pon>` (várias portas por ONU).
-- **Portas LAN da ONU na ZTE:** `show gpon remote-onu interface eth gpon_onu-<shelf>/<slot>/<pon>:<onu>`,
-  com shelf/slot da placa GPON do cadastro ou do `show card`.
-- **Portas LAN da ONU** (C-DATA e Datacom): "Ler agora na OLT" lê o estado de cada porta (conectada ou sem
-  cabo, velocidade e duplex negociados, tipo GE/FE na C-DATA) e mostra no cartão "Portas LAN" da ONU.
-  Porta Gigabit abaixo de 1000 Mbps ou em half duplex fica em atenção. A leitura fica guardada e some na
-  troca da ONU. Comandos: C-DATA `show ont port state <pon> <onu> eth all`; Datacom
-  `show interface gpon 1/1/<pon> onu <onu> ethernet`. O rodízio da Datacom não ganha comando extra.
-- Portas LAN lidas sozinhas ao abrir a ONU (só o comando das portas; ONU offline devolve a última leitura).
-  Rotas `POST /api/olts/<id>/onus/<pon>/<onu>/portas` e, para o app técnico, `POST /api/integracao/onu/portas`.
-- Identificação da ONU com motivo da última queda, última queda, última subida, última falta de energia e
-  tempo online, cada um em sua linha. Tempo online em dias, horas, minutos e segundos.
-- **ZTE:** as 10 últimas entradas e saídas do `show gpon onu detail-info` viram quedas e voltas no histórico
-  da ONU. A mesma queda vinda do histórico de alarmes (até 3 min de diferença) não se repete; o alarme,
-  com hora exata, prevalece.
+- **Portas LAN da ONU** na C-DATA, Datacom, ZTE e VSOL: estado de cada porta (conectada ou sem cabo), velocidade e
+  duplex negociados (tipo GE/FE na C-DATA). Porta Gigabit abaixo de 1000 Mbps ou em half duplex fica em atenção.
+  Lidas sozinhas ao abrir a ONU e no "Ler agora na OLT"; ONU offline devolve a última leitura, que some na troca da
+  ONU. Comandos: C-DATA `show ont port state <pon> <onu> eth all`; Datacom `show interface gpon 1/1/<pon> onu <onu>
+  ethernet`; ZTE `show gpon remote-onu interface eth gpon_onu-<shelf>/<slot>/<pon>:<onu>`; VSOL `show onu <onu> eth`
+  em `interface gpon 0/<pon>`. Rotas `POST /api/olts/<id>/onus/<pon>/<onu>/portas` e `POST /api/integracao/onu/portas`.
+- **ZTE:** as 10 últimas entradas e saídas do `show gpon onu detail-info` viram quedas e voltas no histórico da ONU
+  e ficam na ONU (`historico_olt`) para o app técnico. A mesma queda vinda do histórico de alarmes (até 3 min de
+  diferença) não se repete; o alarme, com hora exata, prevalece.
+- **Identificação da ONU:** motivo da última queda, última queda, última subida, última falta de energia e tempo
+  online, cada um em sua linha; tempo online em dias, horas, minutos e segundos.
+
+### Alterado
+
+- **Instalador:** espera a porta liberar depois de parar o serviço; erro em repositório de terceiros no `apt` vira
+  aviso; em qualquer erro o serviço volta a subir com a versão anterior.
 
 ### Removido
 
@@ -33,14 +34,16 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ### Corrigido
 
-- Tela branca ao atualizar no celular: puxar para atualizar recarregava a página inteira e disparava com
-  pouco arraste. Agora recarrega só os dados da tela, com o mesmo gesto do app técnico (arraste maior).
-- Erro ao montar uma tela mostra aviso com "Recarregar" em vez de tela branca.
-- **C-DATA:** RX na OLT "-inf" (OLT não mediu a ONU) vira sem leitura. Antes o diagnóstico mostrava
-  "RX OLT perde inf dB a mais que o RX ONU".
-- **Segurança:** mínimos fastapi 0.162 / starlette 1.10 (correções do starlette); o srv4e88 estava no 1.7.
-- **ZTE:** última falta de energia preenchida pela saída `DyingGasp` mais recente do detail-info; motivo da
-  última queda agora é o da queda mais recente (antes mantinha o primeiro gravado). Tempo online aceita dias.
+- **C-DATA:** RX na OLT "-inf" (OLT não mediu a ONU) vira sem leitura. Antes o diagnóstico mostrava "RX OLT perde
+  inf dB a mais que o RX ONU".
+- **ZTE:** última falta de energia preenchida pela saída `DyingGasp` mais recente; motivo da última queda é o da queda
+  mais recente (antes mantinha o primeiro gravado); tempo online aceita dias.
+- **Celular:** puxar para atualizar recarregava a página inteira (tela branca) e disparava com pouco arraste; agora
+  recarrega só os dados, com o gesto do app técnico. Erro ao montar uma tela mostra "Recarregar" em vez de tela branca.
+
+### Segurança
+
+- **Dependências:** mínimos fastapi 0.162 e starlette 1.10 (correções do starlette).
 
 ## [1.9.3] - 2026-11-30
 
@@ -555,7 +558,8 @@ SQLite e interface web para o técnico.
 - Testes dos parsers e das coletas contra saídas reais anonimizadas
   (`tests/fixtures`), simulador e OLT de desenvolvimento (`tools/`).
 
-[Não lançado]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.9.3...HEAD
+[não lançado]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.10.0...HEAD
+[1.10.0]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.9.3...v1.10.0
 [1.9.3]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.9.2...v1.9.3
 [1.9.2]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.9.1...v1.9.2
 [1.9.1]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.9.0...v1.9.1
