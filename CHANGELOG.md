@@ -38,6 +38,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - Erro ao montar uma tela mostra aviso com "Recarregar" em vez de tela branca.
 - **C-DATA:** RX na OLT "-inf" (OLT não mediu a ONU) vira sem leitura. Antes o diagnóstico mostrava
   "RX OLT perde inf dB a mais que o RX ONU".
+- **Segurança:** mínimos fastapi 0.162 / starlette 1.10 (correções do starlette); o srv4e88 estava no 1.7.
 - **ZTE:** última falta de energia preenchida pela saída `DyingGasp` mais recente do detail-info; motivo da
   última queda agora é o da queda mais recente (antes mantinha o primeiro gravado). Tempo online aceita dias.
 

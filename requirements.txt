@@ -1,4 +1,6 @@
 # C-DATA FD1616GS só oferece host key ssh-rsa/ssh-dss (SHA-1); paramiko 4+ removeu.
 paramiko>=3.5,<4
-fastapi>=0.115
-uvicorn[standard]>=0.30
+# Mínimos com as correções de segurança do starlette (iguais ao app técnico).
+fastapi>=0.162
+starlette>=1.10
+uvicorn[standard]>=0.54
