@@ -89,7 +89,9 @@ def situacao_pon(c, olt_id: str, porta: int, desde_15min: str) -> dict:
         "SELECT COUNT(DISTINCT onu_id) n FROM alarmes_eventos WHERE olt_id = ? AND porta = ? AND acao = 'alarme' "
         f"AND codigo IN ({','.join('?' * len(CODIGOS_QUEDA))}) AND data_utc >= ?",
         (olt_id, porta, *CODIGOS_QUEDA, desde_15min)).fetchone()
-    sfp = c.execute("SELECT link, admin FROM pon_sfp WHERE olt_id = ? AND porta = ? ORDER BY coletado_em DESC LIMIT 1",
-                    (olt_id, porta)).fetchone()
+    sfp = c.execute("SELECT link, admin, tx, coletado_em FROM pon_sfp WHERE olt_id = ? AND porta = ? "
+                    "ORDER BY coletado_em DESC LIMIT 1", (olt_id, porta)).fetchone()
     return {"porta": porta, "total": r["total"] or 0, "online": r["online"] or 0, "caidas_15min": caidas["n"] or 0,
-            "link": sfp["link"] if sfp else None, "admin": sfp["admin"] if sfp else None}
+            "link": sfp["link"] if sfp else None, "admin": sfp["admin"] if sfp else None,
+            # TX do SFP da PON (dBm), última leitura.
+            "tx": sfp["tx"] if sfp else None, "tx_em": sfp["coletado_em"] if sfp else None}

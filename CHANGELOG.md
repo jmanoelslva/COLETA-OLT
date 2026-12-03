@@ -7,6 +7,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não lançado]
 
+### Adicionado
+
+- **Integração:** `/api/integracao/onu` devolve em `pon` o TX do SFP da porta PON (`tx`, dBm) e a hora da leitura
+  (`tx_em`).
+
 ## [1.10.0] - 2026-12-02
 
 ### Adicionado
