@@ -16,7 +16,7 @@ from typing import Callable
 
 from . import coletas
 from .cdata.parsers import ErroCli
-from .cdata.sessao import ErroSessao
+from .cdata.sessao import ErroSessao, SessaoEncerrada
 from .config import OltConfig, Settings
 from .db import Banco, agora_utc, de_iso, iso
 from .drivers import DRIVERS, Driver
@@ -200,7 +200,12 @@ class ColetorOlt(threading.Thread):
                 ).lastrowid
         ok, erro, resultado = False, None, {}
         try:
-            resultado = funcao(self.sessao, self.olt, self.banco, self.estado, **kwargs)
+            try:
+                resultado = funcao(self.sessao, self.olt, self.banco, self.estado, **kwargs)
+            except SessaoEncerrada:
+                # Conexão reaproveitada já caída: uma nova tentativa com sessão nova.
+                self.sessao.fechar()
+                resultado = funcao(self.sessao, self.olt, self.banco, self.estado, **kwargs)
             ok = True
             return resultado
         except ErroSessao as e:

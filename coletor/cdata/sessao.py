@@ -37,6 +37,10 @@ class ErroSessao(Exception):
     """Falha de conexão/login/timeout — a sessão deve ser descartada."""
 
 
+class SessaoEncerrada(ErroSessao):
+    """OLT fechou a conexão (ociosa ou derrubada): vale refazer com conexão nova."""
+
+
 class SessaoCData:
     checar_erro = staticmethod(checar_erro)
 
@@ -125,18 +129,24 @@ class SessaoCData:
                     self._canal.send(" ")
                 continue
             if self._canal.closed:
-                raise ErroSessao("OLT encerrou a sessão")
+                raise SessaoEncerrada("OLT encerrou a sessão")
             if time.monotonic() - ultimo_dado > 0.5:
                 limpo = _sem_ansi(buf).rstrip(" ")
                 ultima = limpo.splitlines()[-1] if limpo.splitlines() else ""
                 if _PROMPT.match(ultima) or _PEDE_LOGIN.search(ultima) or _PEDE_SENHA.search(ultima):
                     return _LIXO.sub("", _sem_ansi(buf))
             time.sleep(0.05)
-        raise ErroSessao(f"timeout de {timeout:.0f}s esperando o prompt")
+        linhas = _sem_ansi(buf).strip().splitlines()
+        fim_txt = linhas[-1][-60:] if linhas else ""
+        raise ErroSessao(f"timeout de {timeout:.0f}s esperando o prompt (última linha: {fim_txt!r}, "
+                         f"{len(buf)} bytes)")
 
     def _enviar(self, texto: str, timeout: float) -> str:
         assert self._canal
-        self._canal.send(texto + "\n")
+        try:
+            self._canal.send(texto + "\n")
+        except OSError as e:
+            raise SessaoEncerrada(f"OLT encerrou a sessão ({e})") from e
         saida = self._ler_ate_prompt(timeout)
         self._view_do_prompt(saida)
         return saida

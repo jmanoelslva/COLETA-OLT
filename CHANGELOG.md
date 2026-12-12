@@ -12,6 +12,12 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - **Integração:** `/api/integracao/onu` devolve em `pon` o TX do SFP da porta PON (`tx`, dBm) e a hora da leitura
   (`tx_em`).
 
+### Corrigido
+
+- **Sessão caída:** quando a OLT já fechou a conexão reaproveitada ("OLT encerrou a sessão"), a coleta refaz uma
+  vez com conexão nova em vez de perder o ciclo.
+- **Timeout esperando o prompt:** o erro traz a última linha recebida e o tamanho da saída, para achar a causa.
+
 ## [1.10.0] - 2026-12-02
 
 ### Adicionado
