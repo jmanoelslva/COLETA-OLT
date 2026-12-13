@@ -656,6 +656,9 @@ EOF
       -e "s/127\.0\.0\.1:8090/127.0.0.1:$BACKEND_PORT/g" \
       -e "s|^ *# @IPS_LIBERADOS@$|$REGRAS_NGINX|" \
       "$TEMPLATE_DIR/nginx.conf.example" > "/etc/nginx/sites-available/$VHOST.conf"
+    # Nginx < 1.25.1 não conhece "http2 on;": volta para "listen ... http2".
+    printf '%s\n' 1.25.1 "$(nginx -v 2>&1 | grep -oE '[0-9]+(\.[0-9]+)+')" | sort -V -C ||
+      sed -i -e '/^ *http2 on;$/d' -e 's/\(listen .*443 ssl\);/\1 http2;/' "/etc/nginx/sites-available/$VHOST.conf"
     ln -sf "/etc/nginx/sites-available/$VHOST.conf" "/etc/nginx/sites-enabled/$VHOST.conf"
   else
     sed \

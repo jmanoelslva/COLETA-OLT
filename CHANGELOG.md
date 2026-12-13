@@ -7,10 +7,17 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não lançado]
 
+## [1.11.0] - 2026-12-12
+
 ### Adicionado
 
 - **Integração:** `/api/integracao/onu` devolve em `pon` o TX do SFP da porta PON (`tx`, dBm) e a hora da leitura
   (`tx_em`).
+
+### Alterado
+
+- **Instalador (Nginx):** vhost com `http2 on;` no lugar de `listen ... http2`, que gera aviso desde o Nginx 1.25.1;
+  em Nginx mais antigo o instalador volta para a forma anterior.
 
 ### Corrigido
 
@@ -570,6 +577,7 @@ SQLite e interface web para o técnico.
   (`tests/fixtures`), simulador e OLT de desenvolvimento (`tools/`).
 
 [não lançado]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.10.0...HEAD
+[1.11.0]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.9.3...v1.10.0
 [1.9.3]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.9.2...v1.9.3
 [1.9.2]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.9.1...v1.9.2
