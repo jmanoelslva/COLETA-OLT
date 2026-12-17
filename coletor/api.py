@@ -609,6 +609,12 @@ def integracao_onu(
     return _historico_onu(sn, olt, porta, onu_id, horas)
 
 
+@app.get("/api/integracao/limites", dependencies=[servico])
+def integracao_limites() -> dict:
+    """Faixas de sinal (dBm) configuradas no coletor, para o app técnico usar as mesmas."""
+    return {k: v for k, v in banco.parametros().items() if k.startswith("rx_")}
+
+
 @app.post("/api/integracao/onu/atualizar", dependencies=[servico])
 async def integracao_onu_atualizar(
     sn: str | None = None, olt: str | None = None, porta: int | None = None, onu_id: int | None = None,

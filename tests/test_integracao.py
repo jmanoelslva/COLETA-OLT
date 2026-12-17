@@ -99,3 +99,9 @@ def test_api_historico(cliente):
     assert cliente.get("/api/integracao/onu", params={"sn": "XXXX00000000"}, headers=h).status_code == 404
     assert cliente.get("/api/integracao/onu", params={"olt": "OLT-CD", "porta": 1, "onu_id": 1},
                        headers=h).json()["onu"]["sn"] == SN
+
+
+def test_api_limites(cliente):
+    assert cliente.get("/api/integracao/limites").status_code == 401
+    r = cliente.get("/api/integracao/limites", headers={"X-Servico-Token": "segredo"})
+    assert r.status_code == 200 and r.json()["rx_onu_critico"] == -25.0 and "intervalo_onus_s" not in r.json()

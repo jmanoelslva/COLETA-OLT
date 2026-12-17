@@ -7,6 +7,10 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não lançado]
 
+### Adicionado
+
+- **Faixas de sinal na integração:** `GET /api/integracao/limites` devolve as faixas configuradas (`rx_*`), para o app técnico usar o mesmo limite de sinal crítico.
+
 ## [1.11.0] - 2026-12-12
 
 ### Adicionado
