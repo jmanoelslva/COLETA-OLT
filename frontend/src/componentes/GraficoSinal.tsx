@@ -71,7 +71,7 @@ export function GraficoSinal({ series, faixas = [], unidade, min, max }: Props) 
   const tiques = Array.from({ length: nTiques }, (_, i) => t0 + ((t1 - t0) * i) / (nTiques - 1))
 
   const pertoDe = (t: number) =>
-    series.map(s => {
+    series.filter(s => s.pontos.length).map(s => {
       let melhor = s.pontos[0]
       for (const p of s.pontos) if (Math.abs(p.t - t) < Math.abs(melhor.t - t)) melhor = p
       return { s, p: melhor }

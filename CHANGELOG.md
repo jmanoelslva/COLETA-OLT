@@ -11,6 +11,11 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 - **Faixas de sinal na integração:** `GET /api/integracao/limites` devolve as faixas configuradas (`rx_*`), para o app técnico usar o mesmo limite de sinal crítico.
 
+### Corrigido
+
+- **Tela da ONU:** passar o mouse ou o dedo no gráfico "Sinal no tempo" derrubava a tela ("Esta tela falhou ao abrir")
+  em ONU sem leitura de "Sinal na OLT".
+
 ## [1.11.0] - 2026-12-12
 
 ### Adicionado
