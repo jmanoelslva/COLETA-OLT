@@ -219,7 +219,7 @@ code { font-size: 0.9em; }
 .colunas { display: grid; gap: 1.25rem; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); align-items: start; }
 @media (max-width: 1100px) { .colunas { grid-template-columns: minmax(0, 1fr); } }
 .coluna { display: grid; gap: 1.25rem; min-width: 0; align-content: start; }
-.secao { display: grid; gap: 0.65rem; min-width: 0; align-content: start; }
+.secao { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.65rem; min-width: 0; align-content: start; }
 .secao-titulo { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; min-height: 28px; }
 .secao-titulo small { font-size: 0.82rem; color: var(--sutil); }
 .secao-titulo a { margin-left: auto; color: var(--acao); font-weight: 700; font-size: 0.88rem; }
@@ -462,7 +462,7 @@ a.kpi:hover { border-color: var(--linha-forte); }
 
 /* ---------- listas de ONUs ---------- */
 
-.barra-filtros { display: grid; gap: 0.6rem; }
+.barra-filtros { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.6rem; }
 .linha-busca { display: flex; gap: 0.5rem; }
 .campo-busca {
   flex: 1; min-width: 0; display: flex; align-items: center; gap: 0.5rem; min-height: 46px; padding: 0 0.75rem;

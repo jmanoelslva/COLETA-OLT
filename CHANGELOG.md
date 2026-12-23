@@ -7,6 +7,8 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 ## [Não lançado]
 
+## [1.12.0] - 2026-12-23
+
 ### Adicionado
 
 - **Faixas de sinal na integração:** `GET /api/integracao/limites` devolve as faixas configuradas (`rx_*`), para o app técnico usar o mesmo limite de sinal crítico.
@@ -21,6 +23,7 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 - **Diagnóstico sem resposta:** o Início e as Ocorrências avisam quais OLTs não responderam, em vez de "Nenhum problema".
 - **Queda em massa sem motivo (EPON):** várias ONUs da mesma PON caindo juntas geram ocorrência.
 - **C-DATA:** leitura zerada de ONU iniciando (RX -30 dBm, tensão 0 V) conta como sem leitura.
+- **ONUs no celular:** a lista e os filtros não encostam mais na borda direita.
 - **ONU trocada:** gráfico, último sinal e média de 7 dias usam só as leituras da ONU atual; na ZTE, o nome e a
   distância do cliente anterior são apagados.
 - **Troca rápida de PON:** resposta atrasada da porta anterior é descartada.
@@ -597,6 +600,7 @@ SQLite e interface web para o técnico.
   (`tests/fixtures`), simulador e OLT de desenvolvimento (`tools/`).
 
 [não lançado]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.10.0...HEAD
+[1.12.0]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.9.3...v1.10.0
 [1.9.3]: https://github.com/jmanoelslva/COLETA-OLT/compare/v1.9.2...v1.9.3
