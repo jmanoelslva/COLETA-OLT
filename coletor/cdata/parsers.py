@@ -161,6 +161,13 @@ _LINHA_OPT_V1 = re.compile(
 _LINHA_OPT_V3 = re.compile(r"^\s*(\d+)(?:\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+)\s+(\S+))?\s*$")
 
 
+def _sem_leitura_zerada(sg: dict) -> dict:
+    """ONU iniciando: a OLT devolve RX -30 com o resto zerado. Tensão 0 V com a ONU no ar não existe: sem leitura."""
+    if sg["tensao"] == 0 and sg["bias"] == 0 and sg["temp"] == 0:
+        return {**sg, **dict.fromkeys(("rx", "tx", "tensao", "bias", "temp"))}
+    return sg
+
+
 def optical_todas(saida: str, porta: int | None = None) -> list[dict]:
     """`show ont optical-info <porta> all`. ONU offline vem só com o ID (ou "--").
     Em V3 a linha não traz a porta (vem de `porta`) e traz o RX na OLT."""
@@ -172,18 +179,18 @@ def optical_todas(saida: str, porta: int | None = None) -> list[dict]:
             m = _LINHA_OPT_V3.match(linha)
             if not m:
                 continue
-            out.append({
+            out.append(_sem_leitura_zerada({
                 "porta": porta, "onu_id": int(m[1]), "rx": _num(m[2]), "tx": _num(m[3]), "rx_olt": _num(m[4]),
                 "temp": _num(m[5]), "tensao": _num(m[6]), "bias": _num(m[7]),
-            })
+            }))
         else:
             m = _LINHA_OPT_V1.match(linha)
             if not m:
                 continue
-            out.append({
+            out.append(_sem_leitura_zerada({
                 "porta": int(m[1]), "onu_id": int(m[2]), "tensao": _num(m[3]), "tx": _num(m[4]),
                 "rx": _num(m[5]), "bias": _num(m[6]), "temp": _num(m[7]),
-            })
+            }))
     return out
 
 
@@ -191,7 +198,7 @@ def optical_uma(saida: str) -> dict:
     """`show ont optical-info <porta> <id>` (ONU offline → ErroCli)."""
     checar_erro(saida)
     kv = chave_valor(saida)
-    return {
+    return _sem_leitura_zerada({
         "porta": _int(kv.get("Port")),
         "onu_id": _int(kv.get("ONT-ID")),
         "tensao": _num(kv.get("Voltage(V)")),
@@ -200,7 +207,7 @@ def optical_uma(saida: str) -> dict:
         "bias": _num(kv.get("Laser bias current(mA)")),
         "temp": _num(kv.get("Temperature(C)")),
         "rx_olt": _num(_kv(kv, "OLT Rx ONT optical power(dBm)", "OLT Rx optical power(dBm)")),
-    }
+    })
 
 
 # "0/0 1  45  1    GE   1000        full   up  [disable]"; "-" = sem leitura.

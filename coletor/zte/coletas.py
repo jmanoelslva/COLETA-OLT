@@ -26,6 +26,10 @@ JANELA_S = 180
 CAUSA_MSG = {"dying-gasp": "Dying gasp", "LOS": "LOS"}
 
 
+# Serial ausente em uma das leituras não é troca de ONU.
+MESMA_ONU = "COALESCE(onus.sn = excluded.sn, 1)"
+
+
 def _placa(s: SessaoZte, olt: OltConfig, estado: EstadoOlt) -> str:
     """"shelf/slot" da placa GPON: do cadastro ou, no padrão "0/0", do `show card`."""
     if olt.frame_slot != "0/0":
@@ -143,7 +147,7 @@ def _gravar_onus(c, olt: OltConfig, porta: int, lista: list[dict], base: dict, a
     for o in lista:
         b = base.get(o["onu_id"], {})
         c.execute(
-            """INSERT INTO onus (olt_id, porta, onu_id, sn, run_state, config_state, last_down_cause, modelo_onu,
+            f"""INSERT INTO onus (olt_id, porta, onu_id, sn, run_state, config_state, last_down_cause, modelo_onu,
                                  primeiro_visto, visto_em, sn_desde)
                VALUES (?,?,?,?,?,?,?,?,?,?,?)
                ON CONFLICT(olt_id, porta, onu_id) DO UPDATE SET
@@ -151,14 +155,18 @@ def _gravar_onus(c, olt: OltConfig, porta: int, lista: list[dict], base: dict, a
                  config_state = excluded.config_state,
                  -- online: guarda o último motivo de queda conhecido
                  last_down_cause = COALESCE(excluded.last_down_cause,
-                                            CASE WHEN onus.sn = excluded.sn THEN onus.last_down_cause END),
-                 modelo_onu = COALESCE(excluded.modelo_onu, onus.modelo_onu), visto_em = excluded.visto_em,
-                 detalhe_em = CASE WHEN onus.sn = excluded.sn THEN onus.detalhe_em END,
-                 last_dying_gasp = CASE WHEN onus.sn = excluded.sn THEN onus.last_dying_gasp END,
-                 portas_eth = CASE WHEN onus.sn = excluded.sn THEN onus.portas_eth END,
-                 portas_eth_em = CASE WHEN onus.sn = excluded.sn THEN onus.portas_eth_em END,
-                 historico_olt = CASE WHEN onus.sn = excluded.sn THEN onus.historico_olt END,
-                 sn_desde = CASE WHEN onus.sn = excluded.sn THEN onus.sn_desde ELSE excluded.sn_desde END""",
+                                            CASE WHEN {MESMA_ONU} THEN onus.last_down_cause END),
+                 modelo_onu = COALESCE(excluded.modelo_onu, CASE WHEN {MESMA_ONU} THEN onus.modelo_onu END),
+                 -- ONU trocada: nome e distância do cliente anterior não valem mais
+                 descricao = CASE WHEN {MESMA_ONU} THEN onus.descricao END,
+                 distancia_m = CASE WHEN {MESMA_ONU} THEN onus.distancia_m END,
+                 visto_em = excluded.visto_em,
+                 detalhe_em = CASE WHEN {MESMA_ONU} THEN onus.detalhe_em END,
+                 last_dying_gasp = CASE WHEN {MESMA_ONU} THEN onus.last_dying_gasp END,
+                 portas_eth = CASE WHEN {MESMA_ONU} THEN onus.portas_eth END,
+                 portas_eth_em = CASE WHEN {MESMA_ONU} THEN onus.portas_eth_em END,
+                 historico_olt = CASE WHEN {MESMA_ONU} THEN onus.historico_olt END,
+                 sn_desde = CASE WHEN {MESMA_ONU} THEN onus.sn_desde ELSE excluded.sn_desde END""",
             (olt.id, porta, o["onu_id"], b.get("sn"), o["run_state"], o["fase"], o["last_down_cause"],
              b.get("modelo"), agora_s, agora_s, agora_s),
         )

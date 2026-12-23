@@ -26,6 +26,27 @@ _CURSOR_FRENTE = re.compile(r"\x1b\[(\d*)C")
 
 def _sem_ansi(texto: str) -> str:
     return _ANSI.sub("", _CURSOR_FRENTE.sub(lambda m: " " * int(m[1] or 1), texto))
+# Sem dados novos por este tempo: procura o prompt antes da última linha.
+SILENCIO_PROMPT_S = 3.0
+_PROMPT_INICIAL = re.compile(r"^\s*([A-Za-z0-9]\S*?(?:\([^)]*\))?[>#])\s*$")
+
+
+def cortar_no_prompt(texto: str, hostname: str | None, comando: str = "") -> str | None:
+    """Mensagem espontânea da OLT ("ONT online", "User ... log in") impressa depois do prompt: devolve a saída
+    até ele. Eco do comando não conta. Sem prompt → None."""
+    padrao = re.compile(rf"^\s*({re.escape(hostname)}(?:\([^)]*\))?[>#])(.*)$") if hostname else _PROMPT_INICIAL
+    linhas = texto.splitlines()
+    for i in range(len(linhas) - 1, -1, -1):
+        m = padrao.match(linhas[i])
+        if not m:
+            continue
+        resto = m[2].strip() if hostname else ""
+        if resto and comando and (comando.startswith(resto) or resto.startswith(comando)):
+            return None  # eco: o comando ainda está rodando
+        return "\n".join([*linhas[:i], m[1]])
+    return None
+
+
 _PEDE_LOGIN = re.compile(r"(user ?name|login)(\([^)]*\))?\s*:\s*$", re.I)
 _PEDE_SENHA = re.compile(r"password(\([^)]*\))?\s*:\s*$", re.I)
 
@@ -113,7 +134,13 @@ class SessaoCData:
 
     # ------------------------------------------------------------ I/O
 
-    def _ler_ate_prompt(self, timeout: float) -> str:
+    def _descartar_pendente(self) -> None:
+        """Mensagem que chegou com a sessão ociosa não pode contar como resposta do próximo comando."""
+        while self._canal.recv_ready():
+            if not self._canal.recv(65535):
+                break
+
+    def _ler_ate_prompt(self, timeout: float, comando: str = "") -> str:
         assert self._canal
         buf = ""
         fim = time.monotonic() + timeout
@@ -135,6 +162,10 @@ class SessaoCData:
                 ultima = limpo.splitlines()[-1] if limpo.splitlines() else ""
                 if _PROMPT.match(ultima) or _PEDE_LOGIN.search(ultima) or _PEDE_SENHA.search(ultima):
                     return _LIXO.sub("", _sem_ansi(buf))
+            if time.monotonic() - ultimo_dado > SILENCIO_PROMPT_S:
+                cortada = cortar_no_prompt(_LIXO.sub("", _sem_ansi(buf)), self.hostname, comando)
+                if cortada is not None:
+                    return cortada
             time.sleep(0.05)
         linhas = _sem_ansi(buf).strip().splitlines()
         fim_txt = linhas[-1][-60:] if linhas else ""
@@ -144,10 +175,11 @@ class SessaoCData:
     def _enviar(self, texto: str, timeout: float) -> str:
         assert self._canal
         try:
+            self._descartar_pendente()
             self._canal.send(texto + "\n")
         except OSError as e:
             raise SessaoEncerrada(f"OLT encerrou a sessão ({e})") from e
-        saida = self._ler_ate_prompt(timeout)
+        saida = self._ler_ate_prompt(timeout, texto.strip())
         self._view_do_prompt(saida)
         return saida
 

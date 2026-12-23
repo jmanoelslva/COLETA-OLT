@@ -15,6 +15,17 @@ e este projeto adere ao [Versionamento Semântico](https://semver.org/lang/pt-BR
 
 - **Tela da ONU:** passar o mouse ou o dedo no gráfico "Sinal no tempo" derrubava a tela ("Esta tela falhou ao abrir")
   em ONU sem leitura de "Sinal na OLT".
+- **Tela de erro:** trocar de tela pelo menu limpa o aviso, sem precisar recarregar.
+- **Coleta perdida por mensagem da OLT:** aviso espontâneo ("ONT online", "User ... log in") depois do prompt não
+  prende mais a coleta por até 180 s.
+- **Diagnóstico sem resposta:** o Início e as Ocorrências avisam quais OLTs não responderam, em vez de "Nenhum problema".
+- **Queda em massa sem motivo (EPON):** várias ONUs da mesma PON caindo juntas geram ocorrência.
+- **C-DATA:** leitura zerada de ONU iniciando (RX -30 dBm, tensão 0 V) conta como sem leitura.
+- **ONU trocada:** gráfico, último sinal e média de 7 dias usam só as leituras da ONU atual; na ZTE, o nome e a
+  distância do cliente anterior são apagados.
+- **Troca rápida de PON:** resposta atrasada da porta anterior é descartada.
+- **Falha momentânea:** os dados continuam na tela, com aviso de que podem estar desatualizados.
+- **Configurações:** campo em branco é recusado (antes era salvo como 0).
 
 ## [1.11.0] - 2026-12-12
 

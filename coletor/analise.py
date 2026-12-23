@@ -128,7 +128,7 @@ def avaliar_onu(o: dict, par: dict[str, Any]) -> dict:
 def diagnosticar_olt(onus: list[dict], ativos: list[dict], quedas_15min: list[dict],
                      status: dict | None, par: dict[str, Any], portas: list[dict] | None = None) -> list[dict]:
     """Incidentes da OLT, do mais grave ao menos grave. `onus` com `avaliar_onu` mesclado;
-    `quedas_15min`: eventos LOSi/DGi dos últimos 15 min."""
+    `quedas_15min`: eventos LOSi/DGi/queda sem motivo dos últimos 15 min."""
     inc: list[dict] = []
     por_porta: dict[int, list[dict]] = defaultdict(list)
     for o in onus:
@@ -154,18 +154,24 @@ def diagnosticar_olt(onus: list[dict], ativos: list[dict], quedas_15min: list[di
                             porta=pt["porta"]))
 
     # Várias ONUs da mesma porta caindo juntas.
-    quedas: dict[int, dict[str, set[int]]] = defaultdict(lambda: {"losi": set(), "dgi": set()})
+    quedas: dict[int, dict[str, set[int]]] = defaultdict(lambda: {"losi": set(), "dgi": set(), "queda": set()})
     for ev in quedas_15min:
         if ev["porta"] is not None and ev["onu_id"] is not None:
             quedas[ev["porta"]][ev["codigo"]].add(ev["onu_id"])
     for porta, q in quedas.items():
-        afetadas = q["losi"] | q["dgi"]
+        afetadas = q["losi"] | q["dgi"] | q["queda"]
         total = len(por_porta.get(porta, [])) or len(afetadas)
         if len(afetadas) >= 3 and len(afetadas) >= 0.3 * total:
             if len(q["dgi"]) >= 0.6 * len(afetadas):
                 inc.append(_inc("maior", "queda_energia", f"Queda de energia na região da PON {porta}",
                                 f"{len(afetadas)} ONUs caíram juntas com dying gasp nos últimos 15 min: falta de "
                                 "energia no bairro, não problema de fibra.", porta=porta, onus=sorted(afetadas)))
+            elif len(q["queda"] - q["losi"] - q["dgi"]) > 0.5 * len(afetadas):
+                # EPON: a OLT não diz por que a ONU caiu.
+                inc.append(_inc("critico", "queda_massa", f"Queda em massa na PON {porta}",
+                                f"{len(afetadas)} ONUs caíram juntas nos últimos 15 min, sem motivo informado pela "
+                                "OLT. Verificar energia na região e rompimento em trecho comum.", porta=porta,
+                                onus=sorted(afetadas)))
             else:
                 inc.append(_inc("critico", "queda_fibra", f"Queda em massa por LOS na PON {porta}",
                                 f"{len(afetadas)} ONUs perderam sinal juntas nos últimos 15 min sem dying gasp: "

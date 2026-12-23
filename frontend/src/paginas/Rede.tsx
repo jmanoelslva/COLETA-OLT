@@ -25,29 +25,38 @@ interface DadosRede {
   olts: ResumoOlt[] | null
   incidentes: Record<string, Incidente[]>
   analisado: boolean
+  /** Nomes das OLTs cujo diagnóstico não respondeu. */
+  semDiagnostico: string[]
   erro: string | null
   carregando: boolean
   recarregar: () => void
 }
-const Ctx = createContext<DadosRede>({ olts: null, incidentes: {}, analisado: false, erro: null, carregando: true, recarregar: () => {} })
+const Ctx = createContext<DadosRede>({ olts: null, incidentes: {}, analisado: false, semDiagnostico: [], erro: null, carregando: true, recarregar: () => {} })
 export const useRede = () => useContext(Ctx)
 
 export function ProvedorRede({ children }: { children: ReactNode }) {
   const { dados, erro, carregando, recarregar } = useDados(api.olts, [], 30_000)
   const [incidentes, setIncidentes] = useState<Record<string, Incidente[]>>({})
   const [analisado, setAnalisado] = useState(false)
-  // Refaz o diagnóstico só quando alguma coleta terminou.
+  const [semDiagnostico, setSemDiagnostico] = useState<string[]>([])
+  // Refaz o diagnóstico só quando alguma coleta terminou, ou a cada leitura enquanto houver falha.
   const chave = dados?.map(o => `${o.id}:${Object.values(o.coletas).map(c => c.ultimo_ok).join()}`).join('|')
   useEffect(() => {
     if (!dados) return
     let vivo = true
     Promise.all(dados.filter(o => o.coleta_suportada).map(o =>
-      api.diagnostico(o.id).then(d => [o.id, d] as const).catch(() => [o.id, [] as Incidente[]] as const),
-    )).then(r => { if (vivo) { setIncidentes(Object.fromEntries(r)); setAnalisado(true) } })
+      api.diagnostico(o.id).then(d => ({ o, d })).catch(() => ({ o, d: null })),
+    )).then(r => {
+      if (!vivo) return
+      // Falhou: mantém o último diagnóstico conhecido da OLT.
+      setIncidentes(antes => Object.fromEntries(r.map(({ o, d }) => [o.id, d ?? antes[o.id] ?? []])))
+      setSemDiagnostico(r.filter(x => !x.d).map(x => x.o.nome))
+      setAnalisado(true)
+    })
     return () => { vivo = false }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [chave])
-  return <Ctx.Provider value={{ olts: dados, incidentes, analisado, erro, carregando, recarregar }}>{children}</Ctx.Provider>
+  }, [chave, semDiagnostico.length ? dados : null])
+  return <Ctx.Provider value={{ olts: dados, incidentes, analisado, semDiagnostico, erro, carregando, recarregar }}>{children}</Ctx.Provider>
 }
 
 function saudeDa(o: ResumoOlt, inc: Incidente[] | undefined): Saude {
@@ -79,7 +88,7 @@ const ordenarOlts = (olts: ResumoOlt[], inc: Record<string, Incidente[]>) => olt
 /* ---------- Início ---------- */
 
 export function Rede() {
-  const { olts, incidentes, analisado, erro, carregando, recarregar } = useRede()
+  const { olts, incidentes, analisado, semDiagnostico, erro, carregando, recarregar } = useRede()
   const ultima = olts?.flatMap(o => Object.values(o.coletas).map(c => c.ultimo_ok)).filter(Boolean).sort().pop()
   useCabecalho({ titulo: 'Início', subtitulo: olts ? `atualizado ${ha(ultima)}` : undefined }, [ultima, !!olts])
   const graves = ocorrenciasGraves(olts, incidentes)
@@ -98,8 +107,9 @@ export function Rede() {
                   <h2>Precisa de ação</h2>{graves.length > 0 && <span className="contador-sec">{graves.length}</span>}
                   {graves.length > 5 && <Link to="/ocorrencias">Ver todas</Link>}
                 </div>
+                <SemDiagnostico nomes={semDiagnostico} />
                 {analisando ? <p className="carregando">Analisando as OLTs…</p>
-                  : graves.length === 0 ? <TudoCerto texto="Nenhum problema de PON ou de OLT agora." />
+                  : graves.length === 0 ? !semDiagnostico.length && <TudoCerto texto="Nenhum problema de PON ou de OLT agora." />
                   : <ListaOcorrencias itens={graves.slice(0, 5)} />}
               </section>
               <section className="secao" aria-label="OLTs">
@@ -118,6 +128,12 @@ export function Rede() {
 
 function SemOlts() {
   return <p className="vazio">Nenhuma OLT cadastrada ainda. O admin do coletor cadastra em OLTs → Cadastrar OLT.</p>
+}
+
+/** Sem resposta do diagnóstico não é "nenhum problema". */
+function SemDiagnostico({ nomes }: { nomes: string[] }) {
+  if (!nomes.length) return null
+  return <p className="aviso-campo" role="status">Diagnóstico sem resposta: {nomes.join(', ')}. Nova tentativa em até 30 s.</p>
 }
 
 function TudoCerto({ texto }: { texto: string }) {
@@ -246,7 +262,7 @@ function FaixaPons({ o }: { o: ResumoOlt }) {
 type FiltroOc = 'todas' | 'critico' | 'maior' | 'onus'
 
 export function Ocorrencias() {
-  const { olts, incidentes, analisado, erro, carregando, recarregar } = useRede()
+  const { olts, incidentes, analisado, semDiagnostico, erro, carregando, recarregar } = useRede()
   const [filtro, setFiltro] = useState<FiltroOc>('todas')
   useCabecalho({ titulo: 'Ocorrências', subtitulo: 'todas as OLTs' }, [])
   const nome = Object.fromEntries((olts ?? []).map(o => [o.id, o.nome]))
@@ -266,10 +282,11 @@ export function Ocorrencias() {
             <button key={id} type="button" aria-pressed={filtro === id} onClick={() => setFiltro(id)}>{rotulo}<b>{n[id]}</b></button>
           ))}
         </div>
+        <SemDiagnostico nomes={semDiagnostico} />
         {!analisado ? <p className="carregando">Analisando as OLTs…</p>
           : filtro === 'onus'
-            ? (deOnus.length === 0 ? <TudoCerto texto="Nenhuma ONU com problema." /> : <ListaOnusProblema itens={deOnus} />)
-            : (lista.length === 0 ? <TudoCerto texto="Nada nesta categoria agora." /> : <ListaOcorrencias itens={lista} />)}
+            ? (deOnus.length === 0 ? !semDiagnostico.length && <TudoCerto texto="Nenhuma ONU com problema." /> : <ListaOnusProblema itens={deOnus} />)
+            : (lista.length === 0 ? !semDiagnostico.length && <TudoCerto texto="Nada nesta categoria agora." /> : <ListaOcorrencias itens={lista} />)}
       </Estado>
     </main>
   )

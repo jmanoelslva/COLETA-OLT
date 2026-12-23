@@ -53,6 +53,7 @@ export function AbaVisao({ olt }: { olt: DetalheOlt }) {
           <section className="secao" aria-label="Ocorrências">
             <div className="secao-titulo"><h2>Ocorrências</h2>{gerais.length > 0 && <small>{gerais.length}</small>}</div>
             {diag.carregando && !diag.dados ? <p className="carregando">Analisando…</p>
+              : diag.erro && !diag.dados ? <p className="aviso-campo" role="status">Diagnóstico sem resposta. {diag.erro}</p>
               : gerais.length === 0 ? <p className="tudo-certo"><Icone nome="vazio" tamanho={18} />Nada fora do normal nas PONs e no equipamento.</p>
               : <ListaOcorrencias itens={gerais.map(i => ({ oltId: olt.id, i }))} />}
           </section>

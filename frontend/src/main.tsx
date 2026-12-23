@@ -76,6 +76,7 @@ function Moldura({ children }: { children: ReactNode }) {
   const cab = useDadosCabecalho()
   const fecharConfig = useCallback(() => setConfig(false), [])
   const [config, setConfig] = useState(false)
+  const { pathname } = useLocation()
   return (
     <div className="app">
       <aside className="lateral" aria-label="Menu">
@@ -92,7 +93,7 @@ function Moldura({ children }: { children: ReactNode }) {
           </span>
           {cab?.acao}
         </header>
-        <ProtecaoErro>{children}</ProtecaoErro>
+        <ProtecaoErro rota={pathname}>{children}</ProtecaoErro>
       </div>
       <nav className="navegacao" aria-label="Menu">
         <ItensMenu />
@@ -106,11 +107,14 @@ function Moldura({ children }: { children: ReactNode }) {
   )
 }
 
-/** Erro de render vira aviso com Recarregar em vez de tela branca. */
-class ProtecaoErro extends Component<{ children: ReactNode }, { erro: boolean }> {
+/** Erro de render vira aviso com Recarregar em vez de tela branca; trocar de tela limpa o erro. */
+class ProtecaoErro extends Component<{ children: ReactNode; rota: string }, { erro: boolean }> {
   state = { erro: false }
   static getDerivedStateFromError() { return { erro: true } }
   componentDidCatch(e: unknown) { console.error(e) }
+  componentDidUpdate(antes: { rota: string }) {
+    if (this.state.erro && antes.rota !== this.props.rota) this.setState({ erro: false })
+  }
   render() {
     if (!this.state.erro) return this.props.children
     return (

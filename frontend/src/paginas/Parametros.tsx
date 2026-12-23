@@ -49,6 +49,11 @@ const GRUPOS: { titulo: string; texto: string; campos: Campo[] }[] = [
   },
 ]
 
+const nomeCampo = (k: string) => {
+  const g = GRUPOS.find(x => x.campos.some(c => c.chave === k))
+  return g ? `${g.titulo}: ${g.campos.find(c => c.chave === k)!.nome}` : k
+}
+
 const emMin = (k: string) => k.startsWith('intervalo_')
 
 // acl_ips é lista; o resto dos parâmetros é número.
@@ -82,7 +87,8 @@ export function Parametros() {
       const novos: P = {}
       for (const [k, v] of Object.entries(form)) {
         const n = Number(v.replace(',', '.'))
-        if (Number.isNaN(n)) throw new Error(`Valor inválido em ${k}`)
+        // Number('') é 0: campo em branco não pode virar limite 0.
+        if (!v.trim() || !Number.isFinite(n)) throw new Error(`Preencha um número em "${nomeCampo(k)}".`)
         const final = emMin(k) ? Math.round(n * 60) : n
         if (valores && final !== valores[k]) novos[k] = final
       }

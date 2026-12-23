@@ -12,16 +12,21 @@ export function useDados<T>(carregar: () => Promise<T>, deps: unknown[], interva
   const [carregando, setCarregando] = useState(true)
   const ref = useRef(carregar)
   ref.current = carregar
+  // Muda com `deps`: resposta atrasada da porta/ONU anterior é descartada.
+  const geracao = useRef(0)
 
   const recarregar = useCallback(async () => {
+    const minha = geracao.current
     setCarregando(true)
     try {
-      setDados(await ref.current())
+      const novos = await ref.current()
+      if (minha !== geracao.current) return
+      setDados(novos)
       setErro(null)
     } catch (e) {
-      setErro(e instanceof Error ? e.message : String(e))
+      if (minha === geracao.current) setErro(e instanceof Error ? e.message : String(e))
     } finally {
-      setCarregando(false)
+      if (minha === geracao.current) setCarregando(false)
     }
   }, [])
 
@@ -33,7 +38,9 @@ export function useDados<T>(carregar: () => Promise<T>, deps: unknown[], interva
   }, [recarregar])
 
   useEffect(() => {
+    geracao.current++
     setDados(null)
+    setErro(null)
     recarregar()
     if (!intervaloMs) return
     const id = setInterval(() => document.visibilityState === 'visible' && recarregar(), intervaloMs)
@@ -47,6 +54,18 @@ export function useDados<T>(carregar: () => Promise<T>, deps: unknown[], interva
 export function Estado({ erro, carregando, vazio, children, tentar }: {
   erro: string | null; carregando: boolean; vazio?: boolean; children: ReactNode; tentar?: () => void
 }) {
+  // Já há dados na tela: a falha vira aviso e o conteúdo fica.
+  if (erro && vazio === false) {
+    return (
+      <>
+        <div className="aviso-campo aviso-desatualizado" role="status">
+          <span>Dados podem estar desatualizados. {erro}</span>
+          {tentar && <button type="button" className="botao-sec" onClick={tentar}>Tentar de novo</button>}
+        </div>
+        {children}
+      </>
+    )
+  }
   if (erro) {
     return (
       <div className="aviso aviso-erro" role="alert">

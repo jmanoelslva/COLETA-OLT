@@ -201,11 +201,11 @@ def coletar_onu(s: SessaoDatacom, olt: OltConfig, banco: Banco, estado: EstadoOl
     eventos = 0
     with banco.conexao() as c:
         c.execute(
-            """UPDATE onus SET sn = COALESCE(?, sn), descricao = COALESCE(?, descricao), run_state = COALESCE(?, run_state),
+            """UPDATE onus SET sn_desde = CASE WHEN ? <> sn THEN ? ELSE sn_desde END, sn = COALESCE(?, sn), descricao = COALESCE(?, descricao), run_state = COALESCE(?, run_state),
                    control_flag = ?, last_down_cause = ?, distancia_m = ?, last_down = ?, last_up = ?, online_seg = ?,
                    line_profile = ?, service_profile = ?, modelo_onu = ?, versao_onu = ?, detalhe_em = ?
                WHERE olt_id = ? AND porta = ? AND onu_id = ?""",
-            (d["sn"], d["descricao"], d["run_state"], d["control_flag"], d["last_down_cause"], d["distancia_m"],
+            (d["sn"], agora_s, d["sn"], d["descricao"], d["run_state"], d["control_flag"], d["last_down_cause"], d["distancia_m"],
              queda_local, _local(volta_dt.astimezone(fuso)) if volta_dt else None, d["online_seg"],
              d["line_profile"], d["service_profile"], d["modelo_onu"], d["versao_onu"], agora_s,
              olt.id, porta, onu_id),

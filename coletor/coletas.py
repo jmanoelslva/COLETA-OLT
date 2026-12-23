@@ -251,13 +251,13 @@ def _completar_descricoes(s: SessaoCData, olt: OltConfig, banco: Banco, limite: 
 def _gravar_detalhe(banco: Banco, olt: OltConfig, d: dict) -> None:
     with banco.conexao() as c:
         c.execute(
-            """UPDATE onus SET sn = COALESCE(?, sn), descricao = ?, control_flag = COALESCE(?, control_flag),
+            """UPDATE onus SET sn_desde = CASE WHEN ? <> sn THEN ? ELSE sn_desde END, sn = COALESCE(?, sn), descricao = ?, control_flag = COALESCE(?, control_flag),
                    run_state = COALESCE(?, run_state), config_state = COALESCE(?, config_state),
                    match_state = COALESCE(?, match_state), last_down_cause = ?, distancia_m = ?,
                    last_up = ?, last_down = ?, last_dying_gasp = ?, online_seg = ?,
                    line_profile = ?, service_profile = ?, detalhe_em = ?
                WHERE olt_id = ? AND porta = ? AND onu_id = ?""",
-            (d["sn"], d["descricao"], d["control_flag"], d["run_state"], d["config_state"], d["match_state"],
+            (d["sn"], iso(agora_utc()), d["sn"], d["descricao"], d["control_flag"], d["run_state"], d["config_state"], d["match_state"],
              d["last_down_cause"], d["distancia_m"], d["last_up"], d["last_down"], d["last_dying_gasp"],
              d["online_seg"], d["line_profile"], d["service_profile"], iso(agora_utc()),
              olt.id, d["porta"], d["onu_id"]),

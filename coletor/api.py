@@ -406,10 +406,10 @@ def _onus_avaliadas(c, olt_id: str, porta: int | None = None) -> list[dict]:
         -- varria os 90 dias da OLT inteira: ~4 s numa OLT de 600 ONUs).
         LEFT JOIN sinais_onu so ON so.rowid = (
             SELECT s.rowid FROM sinais_onu s WHERE s.olt_id = o.olt_id AND s.porta = o.porta
-              AND s.onu_id = o.onu_id AND s.coletado_em >= :d2 ORDER BY s.coletado_em DESC LIMIT 1)
+              AND s.onu_id = o.onu_id AND s.coletado_em >= MAX(:d2, COALESCE(o.sn_desde, '')) ORDER BY s.coletado_em DESC LIMIT 1)
         LEFT JOIN sinais_olt sl ON sl.rowid = (
             SELECT s.rowid FROM sinais_olt s WHERE s.olt_id = o.olt_id AND s.porta = o.porta
-              AND s.onu_id = o.onu_id AND s.coletado_em >= :d2 ORDER BY s.coletado_em DESC LIMIT 1)
+              AND s.onu_id = o.onu_id AND s.coletado_em >= MAX(:d2, COALESCE(o.sn_desde, '')) ORDER BY s.coletado_em DESC LIMIT 1)
         LEFT JOIN ev ON ev.porta = o.porta AND ev.onu_id = o.onu_id
         LEFT JOIN sfp ON sfp.porta = o.porta
         WHERE o.olt_id = :olt {filtro_porta}
@@ -421,7 +421,9 @@ def _onus_avaliadas(c, olt_id: str, porta: int | None = None) -> list[dict]:
     out = []
     for r in rows:
         d = dict(r)
-        d["rx_media_7d"] = medias.get((d["porta"], d["onu_id"]))
+        # Média em cache calculada antes de uma troca de ONU não serve para a nova.
+        sn_media, media = medias.get((d["porta"], d["onu_id"]), (None, None))
+        d["rx_media_7d"] = media if sn_media == d["sn"] else None
         d["portas_eth"] = json.loads(d["portas_eth"]) if d.get("portas_eth") else None
         d["historico_olt"] = json.loads(d["historico_olt"]) if d.get("historico_olt") else None
         out.append({**d, **analise.avaliar_onu(d, par)})
@@ -433,14 +435,16 @@ _MEDIAS_TTL_S = 600
 _medias_cache: dict[str, tuple[float, dict]] = {}
 
 
-def _medias_7d(c, olt_id: str, d7: str) -> dict[tuple[int, int], float]:
+def _medias_7d(c, olt_id: str, d7: str) -> dict[tuple[int, int], tuple[str | None, float]]:
     agora = time.monotonic()
     em_cache = _medias_cache.get(olt_id)
     if em_cache and agora - em_cache[0] < _MEDIAS_TTL_S:
         return em_cache[1]
-    medias = {(r["porta"], r["onu_id"]): r["m"] for r in c.execute(
-        "SELECT porta, onu_id, ROUND(AVG(rx), 2) m FROM sinais_onu INDEXED BY ix_sinais_onu_tempo "
-        "WHERE olt_id = ? AND coletado_em >= ? AND rx IS NOT NULL GROUP BY porta, onu_id", (olt_id, d7))}
+    medias = {(r["porta"], r["onu_id"]): (r["sn"], r["m"]) for r in c.execute(
+        "SELECT s.porta, s.onu_id, o.sn, ROUND(AVG(s.rx), 2) m FROM sinais_onu s INDEXED BY ix_sinais_onu_tempo "
+        "CROSS JOIN onus o ON o.olt_id = s.olt_id AND o.porta = s.porta AND o.onu_id = s.onu_id "
+        "WHERE s.olt_id = ? AND s.coletado_em >= ? AND s.rx IS NOT NULL AND s.coletado_em >= COALESCE(o.sn_desde, '') "
+        "GROUP BY s.porta, s.onu_id", (olt_id, d7))}
     _medias_cache[olt_id] = (agora, medias)
     return medias
 
@@ -465,7 +469,8 @@ def buscar_onus(q: str = Query(..., min_length=2, max_length=64), limite: int = 
             """SELECT o.olt_id, l.nome AS olt_nome, o.porta, o.onu_id, o.sn, o.descricao, o.run_state,
                       o.last_down_cause,
                       (SELECT s.rx FROM sinais_onu s WHERE s.olt_id = o.olt_id AND s.porta = o.porta
-                         AND s.onu_id = o.onu_id ORDER BY s.coletado_em DESC LIMIT 1) AS rx
+                         AND s.onu_id = o.onu_id AND s.coletado_em >= COALESCE(o.sn_desde, '')
+                         ORDER BY s.coletado_em DESC LIMIT 1) AS rx
                FROM onus o JOIN olts l ON l.id = o.olt_id
                WHERE lower(COALESCE(o.descricao, '')) LIKE :t OR lower(COALESCE(o.sn, '')) LIKE :t
                ORDER BY (lower(COALESCE(o.descricao, '')) LIKE :ini) DESC, o.descricao, l.nome, o.porta, o.onu_id
@@ -487,7 +492,7 @@ def diagnostico(olt_id: str) -> list[dict]:
         ativos = [dict(r) for r in c.execute("SELECT * FROM alarmes_ativos WHERE olt_id = ?", (olt_id,))]
         quedas = [dict(r) for r in c.execute(
             "SELECT porta, onu_id, codigo FROM alarmes_eventos WHERE olt_id = ? AND acao = 'alarme' "
-            "AND codigo IN ('losi', 'dgi') AND data_utc >= ?", (olt_id, m15))]
+            "AND codigo IN ('losi', 'dgi', 'queda') AND data_utc >= ?", (olt_id, m15))]
         status = _status_mais_recente(c, olt_id)
         portas = [dict(r) for r in c.execute(
             "SELECT p.porta, p.admin, p.link FROM pon_sfp p JOIN (SELECT porta, MAX(coletado_em) m FROM pon_sfp "
@@ -540,6 +545,10 @@ def sinais_onu(olt_id: str, porta: int, onu_id: int, horas: int = Query(72, ge=1
     _olt_ou_404(olt_id)
     desde = iso(agora_utc() - timedelta(hours=horas))
     with banco.conexao() as c:
+        r = c.execute("SELECT sn_desde FROM onus WHERE olt_id = ? AND porta = ? AND onu_id = ?",
+                      (olt_id, porta, onu_id)).fetchone()
+        # Antes da troca, o sinal é de outra ONU.
+        desde = max(desde, (r["sn_desde"] if r else None) or "")
         onu = [dict(r) for r in c.execute(
             "SELECT coletado_em, rx, tx, temp, tensao, bias FROM sinais_onu "
             "WHERE olt_id = ? AND porta = ? AND onu_id = ? AND coletado_em >= ? ORDER BY coletado_em",
